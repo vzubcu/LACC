@@ -193,7 +193,7 @@ function main() {
     console.log(JSON.stringify(proxyConfigurationDiagnostics(), null, 2));
     return 0;
   }
-  if (!nodeSupported()) {
+  if (!offlineLocal && !nodeSupported()) {
     console.log('UNVERIFIED: Node 22.20+ required for pinned installer');
     return 3;
   }
@@ -232,6 +232,7 @@ function main() {
     // Neither mode supplies SSO credentials; a 407 can still persist.
   }
   const modes = copyOnly ? ['copy'] : ['copy', 'link'];
+  let incompleteLink = false;
   for (const mode of modes) {
     const target = fs.mkdtempSync(path.join(os.tmpdir(), 'lacc-install-smoke-'));
     try {
@@ -244,6 +245,7 @@ function main() {
         if (mode === 'link' && process.platform === 'win32' &&
           /EPERM|EACCES|privilege|symlink/i.test(error.message)) {
           console.log('UNVERIFIED: link mode blocked by Windows symlink privileges');
+          incompleteLink = true;
           continue;
         }
         throw error;
@@ -259,7 +261,7 @@ function main() {
       fs.rmSync(target, { recursive: true, force: true });
     }
   }
-  return 0;
+  return incompleteLink ? 3 : 0;
 }
 try { process.exitCode = main(); }
 catch (error) {

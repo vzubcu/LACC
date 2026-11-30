@@ -2,7 +2,7 @@
   "schema": 1,
   "baseline_commit": "e98ae971692c1ed510c9f041e91f2214aff1eb04",
   "status": "REVIEW_PENDING",
-  "note": "Candidate suites are related coverage, not assertion-level parity or executed acceptance. No historical test is deleted.",
+  "note": "Historical methods are preserved in pinned Git history, not current checkout. Related Node suites are candidate coverage only; per-assertion equivalence is UNVERIFIED.",
   "families": [
     {
       "path": "tests/test_batch_health.py",
@@ -268,5 +268,6 @@
       ],
       "acceptance": "UNVERIFIED"
     }
-  ]
+  ],
+  "history_commit": "4dfe286d803b97fcaaa9daecbdd7a3e4ebb2c960"
 }

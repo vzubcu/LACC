@@ -9,9 +9,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const manifest = JSON.parse(fs.readFileSync(
   path.join(root, 'tests/fixtures/universal-runtime-v4-inventory.json'), 'utf8'));
 
-test('UR-4 inventories the archived Bash/Python scripts without claiming parity', () => {
+test('UR-4 inventories historical Bash/Python scripts without claiming parity', () => {
   const result = validateUniversalRuntimeInventory(root, manifest);
-  assert.equal(result.status, 'INVENTORIED_NOT_MIGRATED');
+  assert.equal(result.status, 'RETIRED_FROM_CHECKOUT_UNVERIFIED');
   assert.equal(result.total, 18);
   assert.equal(result.bash, 5);
   assert.equal(result.python, 13);
@@ -34,7 +34,7 @@ test('missing, duplicate, or unreviewed legacy scripts fail the migration gate',
 });
 test('a matching CLI command name is not declared equivalent to legacy behavior', () => {
   assert.ok(manifest.legacy.every(row => row.migration !== 'verified'));
-  assert.ok(manifest.policy.includes('No deletion'));
+  assert.ok(manifest.policy.includes('not parity'));
   const sample = structuredClone(manifest);
   const candidate = sample.legacy.find(row => row.migration === 'candidate-unverified');
   candidate.node_command = 'nonexistent-command';

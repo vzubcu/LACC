@@ -2,7 +2,6 @@
 // or project modification. A candidate replacement is NOT proven equivalent.
 import fs from 'node:fs';
 import path from 'node:path';
-import { createHash } from 'node:crypto';
 
 const BASE = 'legacy/ur4/scripts/';
 const ACTIVE = 'skills/lean-context-memory/scripts/';
@@ -10,13 +9,12 @@ const ALLOWED_MIGRATION = new Set(['candidate-unverified', 'missing', 'library-r
 const ALLOWED_RISKS = new Set(['low', 'medium', 'high', 'critical']);
 
 export function validateUniversalRuntimeInventory(root, data) {
-  if (!data || data.schema !== 1 || data.migration_state !== 'INVENTORY_ONLY' ||
+  if (!data || data.schema !== 1 || data.migration_state !== 'RETIRED_FROM_CHECKOUT_UNVERIFIED' ||
       !Array.isArray(data.legacy) || data.legacy.length === 0)
     throw Error('UR-4 inventory schema/state invalid; no migration claim possible');
-  const scripts = path.join(root, ...BASE.split('/').filter(Boolean));
-  const actual = fs.readdirSync(scripts)
-    .filter(name => name.endsWith('.sh') || name.endsWith('.py'))
-    .map(name => BASE + name).sort();
+  if (!/^[a-f0-9]{40}$/.test(data.history_commit ?? '') || data.legacy.length !== 18)
+    throw Error('UR-4 missing historical baseline');
+  if (fs.existsSync(path.join(root,'legacy','ur4'))) throw Error('UR-4 archived executable directory remains');
   const declared = new Set();
   const counts = { bash: 0, python: 0, candidates: 0, gaps: 0, libraries: 0 };
   for (const entry of data.legacy) {
@@ -27,12 +25,6 @@ export function validateUniversalRuntimeInventory(root, data) {
         typeof entry.contract !== 'string' || entry.contract.length < 12)
       throw Error('UR-4 malformed, duplicated, or prematurely verified inventory entry');
     if(!/^[a-f0-9]{40}$/.test(entry.baseline_blob??'')) throw Error('UR-4 missing archive baseline blob');
-    const raw=fs.readFileSync(path.join(root,entry.path));
-    const blobHash=bytes=>createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
-    // A native Windows checkout may translate LF to CRLF. Accept only the
-    // pinned Git blob, or its line-ending-only checkout representation.
-    if(blobHash(raw)!==entry.baseline_blob && blobHash(Buffer.from(raw.toString('utf8').replace(/\r\n/g,'\n')))!==entry.baseline_blob)
-      throw Error('UR-4 archived baseline bytes changed: '+entry.path);
     declared.add(entry.path);
     const runtime = entry.path.endsWith('.sh') ? 'bash' : 'python';
     if (entry.runtime !== runtime || !['wrapper', 'tool', 'library'].includes(entry.role) ||
@@ -51,8 +43,8 @@ export function validateUniversalRuntimeInventory(root, data) {
     else counts.libraries++;
     counts[runtime]++;
   }
-  if (JSON.stringify(actual) !== JSON.stringify([...declared].sort()))
-    throw Error('UR-4 inventory drift: every Bash/Python script must be accounted for');
+  if (counts.bash !== 5 || counts.python !== 13 || counts.candidates !== 16 || counts.libraries !== 2 || counts.gaps !== 0)
+    throw Error('UR-4 historical inventory counts changed');
   const active = path.join(root, ...ACTIVE.split('/').filter(Boolean));
   const cli = fs.readFileSync(path.join(active, 'lacc.mjs'), 'utf8');
   function rejectLegacy(directory) {
@@ -81,5 +73,5 @@ export function validateUniversalRuntimeInventory(root, data) {
     if (!cli.includes("command === '" + entry.node_command + "'") && !earlyDispatch)
       throw Error('UR-4 candidate CLI dispatch absent: ' + entry.node_command);
   }
-  return { status: 'INVENTORIED_NOT_MIGRATED', total: declared.size, ...counts };
+  return { status: 'RETIRED_FROM_CHECKOUT_UNVERIFIED', total: declared.size, ...counts };
 }

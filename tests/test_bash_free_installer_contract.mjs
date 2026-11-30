@@ -121,6 +121,8 @@ test('real installer subprocess E407 is UNVERIFIED without exposing npm output o
     'process.stderr.write("npm error code E407\\n' +
     'npm error 407 Proxy Authentication Required\\n' +
     'confidential URL: http://user:secret@proxy.test:8080\\n"); process.exitCode = 1;\n');
+  const [major,minor]=process.versions.node.split('.').map(Number);
+  if(major<22 || major===22 && minor<20) return t.diagnostic('Pinned installer unavailable on this Node version; prerequisite test covers exit 3');
   const result = spawnSync(process.execPath,
     [runner, '--copy-only'], { cwd: root, encoding: 'utf8',
       windowsHide: true, timeout: 12000,

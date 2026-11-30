@@ -2,8 +2,8 @@
   "schema": 1,
   "milestone": "Universal Runtime 4.0",
   "baseline_commit": "48e0b47c3abda65e1bf612d5e434d12981219104",
-  "migration_state": "INVENTORY_ONLY",
-  "policy": "No deletion of the archived baseline before executed parity, security, and cross-OS acceptance. Legacy files are outside the installed skill.",
+  "migration_state": "RETIRED_FROM_CHECKOUT_UNVERIFIED",
+  "policy": "Source retirement from develop is owner-authorized implementation before final testing, not parity or release certification. Historical blobs remain in the pinned Git history.",
   "legacy": [
     {
       "path": "legacy/ur4/scripts/ast-skeleton.sh",
@@ -12,7 +12,7 @@
       "migration": "candidate-unverified",
       "node_command": "signatures",
       "risk": "high",
-      "contract": "AST/signature extraction wrapper; Python AST is not covered by a Node parser; current candidate: Optional Python AST; Node-only fallback explicitly heuristic",
+      "contract": "Historical signature/AST extraction. Node returns bounded heuristic candidates; exact AST requests fail closed.",
       "baseline_blob": "eee4f7a4d4a2289ca991fa0f53d6568fb2249acb"
     },
     {
@@ -162,7 +162,7 @@
       "migration": "candidate-unverified",
       "node_command": "signatures",
       "risk": "high",
-      "contract": "Python ast parsing and bounded multilingual signature extraction; current candidate: Python AST delegated when available; --require-ast fails closed",
+      "contract": "Historical signature/AST extraction. Node returns bounded heuristic candidates; exact AST requests fail closed.",
       "baseline_blob": "823792822a6f006326b6144ab107a42afb70f74e"
     },
     {
@@ -188,5 +188,6 @@
   ],
   "historical_baseline_commit": "cc4bc0bca2bea2e3cbc56a29a6101337f9e585b3",
   "archive_baseline_commit": "e98ae971692c1ed510c9f041e91f2214aff1eb04",
-  "distribution_state": "NODE_ONLY_PAYLOAD_CANDIDATE"
+  "distribution_state": "NODE_ONLY_CANDIDATE",
+  "history_commit": "4dfe286d803b97fcaaa9daecbdd7a3e4ebb2c960"
 }
