@@ -10,8 +10,8 @@ export function hostDeclaration(value) {
 }
 export function capabilities(declaration = null) {
   const host = declaration === null ? {host:'unknown', evidence:'not-observed', features:Object.fromEntries(FEATURES.map(k=>[k,'unknown']))} : hostDeclaration(declaration);
-  return { schema:'lte.capabilities.v1', stage:'LTE-01', runtime:{node:process.versions.node, platform:process.platform, arch:process.arch},
-    host, implemented:['capabilities','route'], planned:['catalog','tools','plan','run','workflow','metrics'],
+  return { schema:'lte.capabilities.v1', stage:'LTE-02', runtime:{node:process.versions.node, platform:process.platform, arch:process.arch},
+    host, implemented:['capabilities','route','catalog import','tools search','tools describe'], planned:['plan','run','workflow','metrics'],
     policy:{network:false, externalCalls:false, writes:false, arbitraryCode:false, autoInstall:false, hostSessionAccess:false},
     acceptance:{native:'UNVERIFIED', host:'UNVERIFIED', tokenSavings:'NOT_MEASURED'},
     note:'Host declarations are not verified capabilities or permissions.' };
@@ -26,5 +26,5 @@ export function route({toolCount, resultBytes, declaration = null}) {
     workload:{toolCount,resultBytes}, hostEvidence:cap.host.evidence, declaredOptimizations:indicated,
     executionAvailable:false, authorizationGranted:false, tokenSavings:'NOT_MEASURED',
     reason:small?'small-workload-avoid-orchestration-overhead':indicated.length?'host-feature-declared-not-verified':'no-verified-programmatic-path',
-    note:'Use only host-authorized tools. No tool is called by LTE-01.'};
+    note:'Use only host-authorized tools. No tool is called by LTE-02.'};
 }

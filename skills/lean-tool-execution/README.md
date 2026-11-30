@@ -1,6 +1,6 @@
 # Lean Tool Execution
 
-Independent experimental second skill of LACC. LTE-01 currently provides an offline capability report and advisory workload routing. It is **not yet an MCP execution engine**.
+Independent experimental second skill of LACC. LTE-02 provides an offline capability report, advisory workload routing and bounded local catalog discovery. It is **not yet an MCP execution engine**.
 
 Requires Node.js 22+; no dependencies, Python, Bash, Git or memory skill needed by these commands. Node 22.20+ is required by the separate pinned skills installer.
 
@@ -23,3 +23,16 @@ npx skills add https://github.com/vzubcu/LACC/tree/develop --skill lean-tool-exe
 Pinned external installer and real host acceptance pending. Copy the whole skill directory for isolated local tests if needed. No automatic installation, global configuration changes or live connector calls.
 
 [Execution contract](references/execution-contract.md) · [Security](references/security.md) · [Host compatibility](references/host-compatibility.md)
+
+## Local catalog discovery
+
+From the repository root (or use a project-local catalog and the installed absolute CLI path):
+
+```sh
+node skills/lean-tool-execution/scripts/lte.mjs catalog import --file skills/lean-tool-execution/templates/catalog.example.json
+node skills/lean-tool-execution/scripts/lte.mjs tools search --catalog skills/lean-tool-execution/templates/catalog.example.json --query issues
+```
+
+Use the returned catalogRevision in tools describe --catalog FILE --id demo:list_issues --expect-revision SHA256. Import only validates; no file is created or updated. Search returns names and schema digests by default; descriptions are opt-in. See [catalog contract](references/catalog.md). No live tool calling, permissions, full JSON Schema validation or privacy guarantee.
+
+LTE-02 isolated validation: `node --test tests/test_lte_foundation.mjs tests/test_lte_catalog.mjs` passed 17/17 on Linux container Node 22.16.0. Full repository, external installer and native/host acceptance remain pending. The entire bounded snapshot is parsed locally; only selected metadata is disclosed to the model. This is not live lazy schema retrieval from MCP servers.
