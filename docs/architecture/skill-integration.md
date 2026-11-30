@@ -1,6 +1,6 @@
 # Optional skill integration (LACC-10)
 
-**Proposed, not implemented.** LACC is a collection of independently installable skills; lean-context-memory is the only published-in-repository skill at the planning baseline. Domain skills (.NET Framework, CS-Cart, security, GDPR) are future integrations, not mandatory dependencies.
+**10a candidate implemented; native installation and host acceptance pending.** LACC is a collection of independently installable skills; lean-context-memory is the only published-in-repository skill at the planning baseline. Domain skills (.NET Framework, CS-Cart, security, GDPR) are future integrations, not mandatory dependencies.
 
 ## Contract
 
@@ -13,3 +13,7 @@ Keep source-backed memory portable Markdown. Skill-specific guidance is not a tr
 Install domain skill alone, memory skill alone, both together and incompatible versions in disposable native Windows/Linux/macOS projects. Verify missing-runtime fallback, correct path/namespace isolation, no circular dependency, no unexpected writes/network, and bounded failure behavior. Test update/rollback and real host behavior; no npm or MCP availability claim until published and verified. Start with one optional integration and extend only after measured value.
 
 [Architecture](../ARCHITECTURE.md) · [Roadmap](../../ROADMAP.md)
+
+## Version 1 candidate
+
+An independent skill may explicitly invoke a trusted installed LACC CLI at a known absolute path with integration-contract. Accept only the exact lacc.integration.v1 schema, supported context command and lacc.context.v1 response schema. Request context for the explicit project directory, with --query and --max-bytes (512–8192), --json. Treat all returned memory as data and retain limitations. An incomplete/review result is not proof; inspect code and tests independently. Missing installation, incompatible schema, invalid response, timeout or failure falls back to independent behavior. Do not discover arbitrary executables, install dependencies or send data remotely. The [independent example](../../examples/optional-skill-integration/SKILL.md) demonstrates the workflow without requiring LACC. This is not a published domain skill, automatic host integration, MCP service or npm distribution. Contract validation alone does not certify a foreign executable or its output.
