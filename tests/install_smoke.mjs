@@ -124,6 +124,15 @@ function verifyRuntime(installed, cwd) {
     run('reference help', process.execPath, [cli, 'reference-scan', '--help'], root);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 }
+function verifyLteRuntime(installed, cwd) {
+  const cli = path.join(installed, 'scripts/lte.mjs');
+  const cap = JSON.parse(run('LTE capabilities', process.execPath, [cli, 'capabilities', '--json'], cwd, 10000).stdout);
+  check(cap.schema === 'lte.capabilities.v1' && cap.policy.network === false &&
+    cap.policy.externalCalls === false && cap.acceptance.host === 'UNVERIFIED', 'LTE capability contract invalid');
+  const route = JSON.parse(run('LTE route', process.execPath, [cli, 'route', '--tool-count', '2', '--result-bytes', '1024'], cwd, 10000).stdout);
+  check(route.schema === 'lte.route.v1' && route.authorizationGranted === false &&
+    route.executionAvailable === false, 'LTE route must be advisory');
+}
 function offlineLocalCopySmoke(source, skills) {
   const target = fs.mkdtempSync(path.join(os.tmpdir(), 'lacc-offline-install-'));
   try {
@@ -144,6 +153,7 @@ function offlineLocalCopySmoke(source, skills) {
         });
         compareInstalled(origin, installed);
         if (skill === 'lean-context-memory') verifyRuntime(installed, target);
+        if (skill === 'lean-tool-execution') verifyLteRuntime(installed, target);
       }
     }
     console.log('PASS: offline local-copy fixture; ' + skills.length +
@@ -267,6 +277,7 @@ function main() {
           const installed = path.join(target, folder, 'skills', skill);
           compareInstalled(path.join(skillsDir, skill), installed);
           if (skill === 'lean-context-memory') verifyRuntime(installed, target);
+        if (skill === 'lean-tool-execution') verifyLteRuntime(installed, target);
         }
       console.log('PASS: ' + mode + ' mode; ' + skills.length + ' skills; all agents');
     } finally {

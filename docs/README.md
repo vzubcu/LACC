@@ -28,4 +28,4 @@ Engineering contracts for the integrated runtime:
 
 ## Planned second skill
 
-- [Lean Tool Execution — architecture, roadmap and acceptance](architecture/lean-tool-execution.md) (design only; not installable).
+- [Lean Tool Execution — architecture, roadmap and acceptance](architecture/lean-tool-execution.md) (LTE-01 foundation on develop; public release pending).

@@ -1,5 +1,9 @@
 # Changes
 
+## LTE-01 — Lean Tool Execution foundation (candidate)
+
+- Add independent second skill on develop with bounded local host manifest, capability report and advisory workload router. No network, execution, writes or host session access. Eight isolated foundation tests passed on Linux container; full acceptance pending.
+
 ## UR-4 M5e — Node-only repository candidate
 
 - Remove 18 historical runtime scripts and 14 Python test/support/installer files; retain their exact history and 135-method review ledger.
