@@ -1,0 +1,45 @@
+name: Native validation report
+description: Share local runtime or real-agent acceptance evidence
+title: "[Validation]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Record actual local results only. WSL or containers are supplementary, not native macOS/Linux evidence. Never attach raw private logs or memory.
+  - type: input
+    id: sha
+    attributes:
+      label: Exact tested commit SHA
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Execution environment
+      options:
+        - Native Windows
+        - Native Linux
+        - Native macOS (Apple Silicon)
+        - Native macOS (Intel)
+        - WSL or container (supplementary)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: OS, Node, Git, Python (if used), agent versions
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Commands, exit codes, passed/failed/skipped counts
+    validations:
+      required: true
+  - type: textarea
+    id: limits
+    attributes:
+      label: Skipped prerequisites, limitations, and sanitized evidence
+    validations:
+      required: true
