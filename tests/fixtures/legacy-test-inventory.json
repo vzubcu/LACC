@@ -1,0 +1,272 @@
+{
+  "schema": 1,
+  "baseline_commit": "e98ae971692c1ed510c9f041e91f2214aff1eb04",
+  "status": "REVIEW_PENDING",
+  "note": "Candidate suites are related coverage, not assertion-level parity or executed acceptance. No historical test is deleted.",
+  "families": [
+    {
+      "path": "tests/test_batch_health.py",
+      "methods": [
+        "test_healthy_json_is_read_only_and_reports_counts",
+        "test_json_review_keeps_nonzero_exit_and_precise_findings",
+        "test_invalid_budget_returns_json_error_and_exit_two",
+        "test_changed_staged_source_is_detected_with_clean_worktree",
+        "test_assume_unchanged_flag_cannot_hide_modified_worktree",
+        "test_many_sources_and_literal_pathspecs_are_verified",
+        "test_staged_mode_only_change_requires_review",
+        "test_multiple_revisions_of_same_unchanged_source"
+      ],
+      "candidate_suites": [
+        "test_node_source_trust.mjs",
+        "test_session_check.mjs",
+        "test_git_batch.mjs"
+      ],
+      "acceptance": "UNVERIFIED"
+    },
+    {
+      "path": "tests/test_context_pressure.py",
+      "methods": [
+        "test_default_thresholds_are_advisory",
+        "test_custom_thresholds_are_supported",
+        "test_codex_trace_uses_latest_reported_request_input",
+        "test_stdin_trace_is_supported_without_discovery",
+        "test_codex_trace_prioritizes_active_context_total_and_host_window",
+        "test_explicit_active_context_is_not_called_request_input",
+        "test_trace_mismatched_window_is_rejected",
+        "test_invalid_or_unknown_usage_fails_instead_of_guessing",
+        "test_trace_without_usage_fails_instead_of_guessing"
+      ],
+      "candidate_suites": [
+        "test_context_pressure_node.mjs"
+      ],
+      "acceptance": "UNVERIFIED"
+    },
+    {
+      "path": "tests/test_memory_doctor.py",
+      "methods": [
+        "test_clean_facts_yield_healthy_read_only_report",
+        "test_changed_source_emits_review_advice_and_blocks_search",
+        "test_keyed_potential_conflict_is_not_auto_resolved",
+        "test_identical_assertions_with_same_key_are_not_semantic_conflicts",
+        "test_review_state_produces_pending_review_even_when_code_unchanged",
+        "test_invalid_key_fails_validation_and_does_not_bypass_review",
+        "test_missing_source_and_unavailable_commit_are_not_repaired",
+        "test_staged_index_edit_is_detected_even_with_original_worktree",
+        "test_revalidation_retains_key_but_requires_explicit_review",
+        "test_truncation_is_explicit_without_cutting_json",
+        "test_large_fact_inventory_reports_incomplete_coverage",
+        "test_symlink_topic_fails_closed_without_following_it"
+      ],
+      "candidate_suites": [
+        "test_node_source_trust.mjs",
+        "test_memory_conflict_findings.mjs",
+        "test_memory_evidence_chains.mjs",
+        "test_memory_maintenance_node.mjs"
+      ],
+      "acceptance": "UNVERIFIED"
+    },
+    {
+      "path": "tests/test_memory_maintenance.py",
+      "methods": [
+        "test_compaction_preserves_discoverability_across_topics",
+        "test_large_stored_topic_is_allowed_but_recall_is_bounded",
+        "test_compaction_is_previewed_and_preserves_the_remaining_evidence",
+        "test_changed_preview_and_symlink_cannot_be_applied",
+        "test_revalidation_requires_review_and_updates_only_selected_fact"
+      ],
+      "candidate_suites": [
+        "test_memory_maintenance_node.mjs",
+        "test_memory_transaction.mjs"
+      ],
+      "acceptance": "UNVERIFIED"
+    },
+    {
+      "path": "tests/test_memory_search.py",
+      "methods": [
+        "test_relevant_source_backed_fact_beats_unrelated_and_is_deterministic",
+        "test_changed_source_fails_closed_and_review_mode_labels_it",
+        "test_state_review_not_used_as_confirmed_even_with_unchanged_source",
+        "test_missing_source_commit_and_non_git_do_not_bypass_evidence",
+        "test_invalid_facts_and_fenced_examples_are_not_searchable",
+        "test_limit_and_byte_budget_never_cut_a_fact_or_invalid_utf8",
+        "test_literal_pipe_and_backticks_survive_ranked_retrieval",
+        "test_unsafe_symlinked_memory_is_rejected",
+        "test_no_semantic_terms_is_rejected",
+        "test_candidate_verification_cap_is_disclosed",
+        "test_reinitialization_adds_new_topics_without_overwriting_existing_facts",
+        "test_incomplete_scan_does_not_clear_keyed_conflict_risk",
+        "test_quality_fixture_recall_at_five"
+      ],
+      "candidate_suites": [
+        "test_node_source_trust.mjs",
+        "test_node_runtime.mjs",
+        "test_bm25_ranking.mjs",
+        "test_retrieval_eval.mjs"
+      ],
+      "acceptance": "UNVERIFIED"
+    },
+    {
+      "path": "tests/test_memory_tools.py",
+      "methods": [
+        "test_snapshot_keys_are_stable_across_host_path_separators",
+        "test_confirmed_unchanged_source_is_healthy_without_writing_memory",
+        "test_renamed_source_needs_review_until_provenance_is_corrected",
+        "test_dirty_and_untracked_sources_require_review",
+        "test_fact_without_evidence_and_unavailable_commits_are_reported",
+        "test_exact_duplicate_fact_text_is_reported_even_with_different_metadata",
+        "test_over_budget_memory_is_reported_without_deleting_invariants",
+        "test_checkpoint_limits_count_utf8_bytes_and_lines",
+        "test_custom_topic_and_aggregate_budgets_are_enforced",
+        "test_invalid_budget_config_is_a_usage_error",
+        "test_external_source_and_symlink_are_not_followed",
+        "test_non_utf8_memory_and_non_git_freshness_are_explicit",
+        "test_many_findings_are_counted_before_report_is_truncated",
+        "test_symlinked_topic_directory_blocks_health_and_stamping",
+        "test_entire_source_list_and_metadata_keys_must_be_valid",
+        "test_staged_change_is_detected_when_worktree_matches_old_commit",
+        "test_topic_prose_cannot_bypass_fact_provenance",
+        "test_source_pathspec_characters_are_literal",
+        "test_clean_committed_drift_is_reported_even_without_dirty_files",
+        "test_dirty_staged_and_untracked_paths_are_reported",
+        "test_invalid_checkpoint_is_not_treated_as_synced",
+        "test_stamp_updates_real_commit_and_refuses_dirty_sources",
+        "test_stamping_cannot_bypass_a_failed_health_check",
+        "test_git_drift_display_reports_truncation",
+        "test_explicit_event_signal_finds_consumer_outside_direct_imports",
+        "test_search_limits_disclose_truncation_and_bound_utf8_output",
+        "test_signal_is_literal_and_duplicates_are_not_repeated",
+        "test_missing_file_and_invalid_limits_are_usage_errors",
+        "test_generated_helper_commands_quote_literal_installation_paths",
+        "test_explicit_agent_targets_create_native_instruction_files",
+        "test_all_agents_are_idempotent_and_existing_rules_are_preserved",
+        "test_auto_updates_existing_gemini_and_roo_rules_without_creating_other_targets",
+        "test_invalid_agent_and_symlink_targets_fail_before_any_write",
+        "test_bootstrap_leaves_new_memory_unverified_until_populated",
+        "test_reinitialization_preserves_memory_and_existing_agent_instructions"
+      ],
+      "candidate_suites": [
+        "test_node_source_trust.mjs",
+        "test_node_runtime.mjs",
+        "test_bash_free_init_sync.mjs",
+        "test_bash_free_reference_signatures.mjs",
+        "test_bash_free_security.mjs"
+      ],
+      "acceptance": "UNVERIFIED"
+    },
+    {
+      "path": "tests/test_review_boundaries.py",
+      "methods": [
+        "test_root_index_requires_module_path_not_just_import_word",
+        "test_root_bin_source_is_searchable",
+        "test_invalid_utf8_recall_is_an_error_not_a_complete_selection",
+        "test_assume_unchanged_does_not_bypass_revalidation",
+        "test_assume_unchanged_does_not_bypass_health",
+        "test_source_changed_during_apply_is_detected_before_topic_write"
+      ],
+      "candidate_suites": [
+        "test_node_source_trust.mjs",
+        "test_bash_free_reference_signatures.mjs",
+        "test_memory_maintenance_node.mjs",
+        "test_memory_transaction.mjs"
+      ],
+      "acceptance": "UNVERIFIED"
+    },
+    {
+      "path": "tests/test_review_helpers.py",
+      "methods": [
+        "test_nested_source_directories_remain_searchable",
+        "test_qualified_import_outranks_generic_index_prose",
+        "test_scan_budget_and_exclusions_are_disclosed",
+        "test_stdin_slice_cleans_temp_and_validates_limit",
+        "test_saved_stdin_slice_is_private",
+        "test_interrupted_stdin_slice_does_not_spool_by_default",
+        "test_real_signatures_are_extracted_and_decorators_are_bounded"
+      ],
+      "candidate_suites": [
+        "test_bash_free_reference_signatures.mjs",
+        "test_bash_free_context_slice.mjs"
+      ],
+      "acceptance": "UNVERIFIED"
+    },
+    {
+      "path": "tests/test_review_memory.py",
+      "methods": [
+        "test_bootstrap_has_no_fake_facts_and_uses_native_import",
+        "test_default_sync_is_advisory_and_skips_full_health_scan"
+      ],
+      "candidate_suites": [
+        "test_bash_free_init_sync.mjs",
+        "test_node_runtime.mjs"
+      ],
+      "acceptance": "UNVERIFIED"
+    },
+    {
+      "path": "tests/test_safety_regressions.py",
+      "methods": [
+        "test_fenced_bullets_are_examples_not_facts",
+        "test_pipe_inside_inline_command_keeps_fact_metadata_intact",
+        "test_index_bytes_and_topic_pointer_are_checked",
+        "test_hot_read_protects_checkpoint_from_long_index",
+        "test_broad_dependency_scan_excludes_private_files",
+        "test_signature_extractor_rejects_external_paths_and_accepts_bom",
+        "test_formfeed_does_not_shift_editor_line_numbers",
+        "test_explicit_codex_does_not_edit_other_native_agents",
+        "test_auto_bootstrap_skips_symlinked_native_instructions",
+        "test_bootstrap_hashes_actual_utf8_bytes",
+        "test_compact_preserves_file_permissions_and_crlf"
+      ],
+      "candidate_suites": [
+        "test_node_source_trust.mjs",
+        "test_bash_free_security.mjs",
+        "test_memory_maintenance_node.mjs",
+        "test_bash_free_init_sync.mjs"
+      ],
+      "acceptance": "UNVERIFIED"
+    },
+    {
+      "path": "tests/test_session_totals.py",
+      "methods": [
+        "test_matched_jetbrains_totals_do_not_invent_breakdowns",
+        "test_failed_or_unverified_quality_blocks_savings",
+        "test_invalid_mismatched_and_reused_sessions_are_rejected",
+        "test_multiple_pairs_median_not_same_as_aggregate",
+        "test_session_reuse_across_different_pairs_is_rejected",
+        "test_mixed_models_across_pairs_are_rejected",
+        "test_duplicate_session_id_within_arm_is_rejected"
+      ],
+      "candidate_suites": [
+        "test_session_totals_node.mjs"
+      ],
+      "acceptance": "UNVERIFIED"
+    },
+    {
+      "path": "tests/test_usage_report.py",
+      "methods": [
+        "test_openai_responses_and_chat_import_reported_usage_without_reasoning_double_count",
+        "test_capture_does_not_export_absolute_private_trace_path",
+        "test_anthropic_input_includes_cache_reads_and_writes",
+        "test_gemini_import_includes_thoughts_and_tool_inputs",
+        "test_api_capture_rejects_missing_usage_conflicting_duplicates_and_mixed_models",
+        "test_partial_or_streaming_provider_usage_is_rejected",
+        "test_terminal_truncation_and_refusal_usage_still_counts",
+        "test_real_token_totals_do_not_double_count_cached_input",
+        "test_failed_quality_blocks_claiming_savings",
+        "test_comparison_requires_matched_tasks_model_revision_and_cache",
+        "test_comparison_rejects_mixed_measurement_sources",
+        "test_invalid_measurements_and_duplicate_pairs_are_rejected",
+        "test_zero_denominators_do_not_invent_percentage_savings",
+        "test_price_estimate_can_increase_despite_fewer_total_tokens",
+        "test_codex_capture_uses_cumulative_usage_and_ignores_duplicate_updates",
+        "test_capture_rejects_missing_usage_and_counter_resets",
+        "test_capture_blocks_counter_resets_and_parent_only_delegated_usage",
+        "test_codex_exec_json_imports_complete_turn_usage",
+        "test_codex_exec_incomplete_and_delegated_traces_fail",
+        "test_text_report_includes_paired_variation_and_quality_counts"
+      ],
+      "candidate_suites": [
+        "test_usage_report_node.mjs"
+      ],
+      "acceptance": "UNVERIFIED"
+    }
+  ]
+}
