@@ -1,8 +1,8 @@
 # Lean Tool Execution (LTE) — product and architecture specification
 
-**Status:** proposed second independent LACC skill; implementation NOT STARTED.
+**Status:** LTE-01 offline foundation implemented candidate on develop. 8 isolated tests passed; native/installer/host acceptance pending. LTE-02–12 planned.
 **Planning date:** 2026-11-30. Existing memory baseline: `86e9fcd9682e255f2a4f5332250fc10012673579`.
-**Scope:** design only; no new installable SKILL.md, network calls, executable code, or changes to memory runtime. MIT.
+**Scope:** standalone SKILL.md and offline capability/router commands. No live network calls, arbitrary code or memory runtime changes. MIT.
 
 ## 1. Problem and product decision
 
@@ -65,7 +65,7 @@ benchmarks/lte/
 
 No SKILL.md at root, no cross-skill imports or repo-root runtime dependencies. If optional transport packages require a manifest, place it within the self-contained skill or explicit separately installed adapter; validate pinned skills installer behavior, no global npm install. Exact packaging and SDK version decision is LTE-01/LTE-05 deliverable.
 
-Proposed commands (not implemented): `capabilities --json`, `catalog import --file FILE`, `tools search --query TEXT --limit N`, `tools describe --id ID`, `plan validate --file FILE`, `plan preview --file FILE`, `run --plan FILE --fixture FILE`, later explicit `run --plan FILE --connector ID`, `workflow propose|review|list`, `metrics compare BASELINE OPTIMIZED`. No auto-registration in global host settings. Use absolute paths and argument arrays. Candidate future install: `npx skills add vzubcu/LACC --skill lean-tool-execution` only after manifest exists on selected ref.
+Implemented: `capabilities --json`, advisory `route --tool-count N --result-bytes N`. Remaining proposed commands (not implemented): `catalog import --file FILE`, `tools search --query TEXT --limit N`, `tools describe --id ID`, `plan validate --file FILE`, `plan preview --file FILE`, `run --plan FILE --fixture FILE`, later explicit `run --plan FILE --connector ID`, `workflow propose|review|list`, `metrics compare BASELINE OPTIMIZED`. No auto-registration in global host settings. Use absolute paths and argument arrays. Candidate future install: `npx skills add vzubcu/LACC --skill lean-tool-execution` only after manifest exists on selected ref.
 
 ## 4. Contracts
 
@@ -129,3 +129,7 @@ Fixtures: 10/100/1000 tool catalog; 100/10000 row search, filter and join with l
 ## 9. Release policy and open decisions
 
 Current memory migration acceptance stays open and independent; this planning change must not block it or announce LTE available. No version/tag until actual gate. Proposed LTE 0.1.0 preview version after fixture milestone; connected 0.x after adapter validation. Need exact SDK/version selection, supported protocol subset, host access feasibility, sandbox adapter proof, approval UI mechanism and benchmark results. No cloud account, credentials, live write, or dependency install as part of this plan. Design choices above are proposals subject to review and empirical evidence.
+
+## LTE-01 implementation record
+
+See [runtime ADR](lte-runtime-adr.md), [skill README](../../skills/lean-tool-execution/README.md) and `tests/test_lte_foundation.mjs`. Eight isolated tests passed on Linux container Node 22.16.0. Full repo and native acceptance not executed. No live MCP, catalog, privacy, execution, or savings claim. SDK selection deferred to LTE-06, where exact transport and dependency versions can be reviewed.

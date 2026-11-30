@@ -1,0 +1,10 @@
+{
+  "schema": "lte.host.v1",
+  "host": "unknown",
+  "features": {
+    "nativeTools": "unknown",
+    "toolSearch": "unknown",
+    "programmaticCalling": "unknown",
+    "isolatedCode": "unknown"
+  }
+}

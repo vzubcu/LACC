@@ -1,0 +1,25 @@
+# Lean Tool Execution
+
+Independent experimental second skill of LACC. LTE-01 currently provides an offline capability report and advisory workload routing. It is **not yet an MCP execution engine**.
+
+Requires Node.js 22+; no dependencies, Python, Bash, Git or memory skill needed by these commands. Node 22.20+ is required by the separate pinned skills installer.
+
+From the repository root on a clean develop checkout:
+
+```sh
+node skills/lean-tool-execution/scripts/lte.mjs capabilities --json
+node skills/lean-tool-execution/scripts/lte.mjs route --tool-count 20 --result-bytes 100000
+node --test tests/test_lte_foundation.mjs
+```
+
+For an installed copy, invoke its absolute scripts/lte.mjs path using literal arguments. A local host manifest can be supplied explicitly from the current project. See templates/host.example.json. Host access is never inferred from environment variables.
+
+Candidate installation (develop only; not a public main release):
+
+```sh
+npx skills add https://github.com/vzubcu/LACC/tree/develop --skill lean-tool-execution
+```
+
+Pinned external installer and real host acceptance pending. Copy the whole skill directory for isolated local tests if needed. No automatic installation, global configuration changes or live connector calls.
+
+[Execution contract](references/execution-contract.md) · [Security](references/security.md) · [Host compatibility](references/host-compatibility.md)

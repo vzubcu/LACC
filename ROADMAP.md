@@ -23,7 +23,7 @@ Initial candidates for all ten directions are integrated; acceptance and remaini
 
 ## Second skill — Lean Tool Execution (LTE)
 
-Planned independent skill `lean-tool-execution`. [Architecture, security model, acceptance and LTE-00–12 roadmap](docs/architecture/lean-tool-execution.md). LTE-00 design authored; implementation not started. First milestone is a deterministic offline workflow runner, followed by explicitly authorized read-only MCP integration. Native host tool search/code mode is preferred when available. No arbitrary-code sandbox claim, implicit network access or automatic credential reuse. Existing memory acceptance gates remain open.
+Planned independent skill `lean-tool-execution`. [Architecture, security model, acceptance and LTE-00–12 roadmap](docs/architecture/lean-tool-execution.md). LTE-00 design authored; LTE-01 offline capability/router foundation implemented candidate. Isolated foundation tests 8/8 passed on Linux container Node 22.16.0; full native and installer acceptance pending. First milestone is a deterministic offline workflow runner, followed by explicitly authorized read-only MCP integration. Native host tool search/code mode is preferred when available. No arbitrary-code sandbox claim, implicit network access or automatic credential reuse. Existing memory acceptance gates remain open.
 
 ## Carry-forward obligations
 
@@ -38,7 +38,7 @@ Planned independent skill `lean-tool-execution`. [Architecture, security model, 
 | ML-1–3 | Task-end review inventory and agent instructions | Post-fix ML-1 native/host check, semantic overlap and retrieval relevance (ML-2), persistence and economics (ML-3); 04/06–08 |
 | Multi-agent | Immutable handoffs and reviewed canonical CAS/journaled operations | Cooperative concurrency, crash recovery, task coordination; 09 |
 | Measurement | Legacy importers, synthetic fixtures and pilot protocol | Current model/skill A/B, cold/warm and maintenance costs; 07 |
-| Catalog | One installable skill; LTE second skill planned | LTE-00–12, CS-Cart, .NET, security and GDPR skills; 10 |
+| Catalog | Memory skill and experimental LTE-01 manifest on develop | LTE-00–12, CS-Cart, .NET, security and GDPR skills; 10 |
 
 The [universal runtime contract](docs/architecture/universal-runtime-v4.md), [validation gate](docs/VALIDATION_GATE.md), [native runbook](docs/CONSOLIDATED_VALIDATION_RUNBOOK.md) and [previous roadmap](https://github.com/vzubcu/LACC/blob/485ac0d1fcb0759dea5aa69cf6db53d8ff32bfd0/ROADMAP.md) retain detailed acceptance criteria. Historical test results do not certify newer SHAs.
 
