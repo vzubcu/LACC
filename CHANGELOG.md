@@ -1,5 +1,12 @@
 # Changes
 
+## UR-4 M5e — Node-only repository candidate
+
+- Remove 18 historical runtime scripts and 14 Python test/support/installer files; retain their exact history and 135-method review ledger.
+- Retire duplicate historical validation harnesses. Consolidate current Node-only runner, strict native aggregation and pinned copy/link/remote installer smoke.
+- Refuse incomplete Windows link-mode validation; convey installation paths as literal argument data.
+- Existing workflow now uses Node only, with push/PR trigger policy unchanged; no hosted run requested. Native, security, historical assertion and real-agent acceptance pending. No main promotion or v4 tag.
+
 ## UR-4 M5d — separate Node-only native validation (candidate)
 
 - Add exact-SHA Node-only report aggregation for Windows, Linux and macOS, independent from the historical Python/Bash differential gate. Require complete suite and installer evidence per OS; never infer release or host acceptance.

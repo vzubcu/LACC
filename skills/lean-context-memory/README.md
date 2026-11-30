@@ -3,7 +3,7 @@
 A skill from **LACC — Lean Agent Capabilities Collection**.
 Runtime-adaptive project memory. **Node.js 22+ with Git is sufficient for core
 init/read/search/health/doctor/sync on Windows, Linux and macOS**; no Python,
-Bash or WSL required for that path. Node uses only built-in modules. Historical Python/Bash helpers are archived outside this installable skill (`legacy/ur4/scripts`) for explicit differential validation only.
+Bash or WSL required for that path. Node uses only built-in modules. Historical Python/Bash helpers have been retired from the active checkout and remain in Git history.
 If no Node exists, follow the limited native-agent fallback described below.
 The integrated runtime is available on the default branch; full native and real-agent acceptance is pending. See [release status](../../docs/RELEASE_STATUS.md) for evidence and limitations.
 
@@ -44,8 +44,7 @@ No Bash or Python is needed for this command. The default consumes
 stdin without keeping a complete copy. `--keep` explicitly writes
 private stdin bytes in an OS temporary directory; it never writes to
 project `memory/`. Input lines over 1 MiB, excessive line-count
-requests and captured output over 16 MiB fail visibly. The existing
-The original slicing helpers are archived outside the installed payload.
+requests and captured output over 16 MiB fail visibly. The original slicing helpers are retired.
 
 **BF-2b preview:**
 
@@ -234,8 +233,7 @@ node <skill_dir>/scripts/lacc.mjs doctor . --json
 These commands do not require Bash/WSL/Python. Git is required for confirmed
 source evidence; without Git the CLI cannot confirm a fact. The Node CLI
 supports explicit `sync --strict` and guarded `sync --stamp`.
-The historical Python/Bash helpers are archived for explicit differential validation, not normal agent workflows
-not yet implemented in the Node CLI.
+Use only the current Node commands; historical compatibility review remains pending.
 
 Default sync checks Git drift without a whole-memory audit. It returns 0 for an advisory
 report, including review-needed or UNSYNCED states. `--strict` also runs health and returns
@@ -398,8 +396,7 @@ No automatic fact promotion or provenance fabrication. See
 ## Runtime coverage and fallback
 
 See [runtime compatibility matrix](references/runtime.md): Node is the
-active cross-platform runtime, with legacy baselines retained for differential validation rather than advanced
-maintenance, and native agent file/Git tools give a limited manual mode
+active cross-platform runtime; historical baselines remain in Git history, and native agent file/Git tools give a limited manual mode
 when no executable runtime exists. A Markdown skill cannot execute checks
 without a capable runtime; do not fabricate verified provenance. Bundled
 CLI source does not need npm install or a model-provider SDK.

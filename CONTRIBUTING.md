@@ -31,8 +31,7 @@ later local test phase. Do not mark authored regression tests as executed.
 Changes may be integrated into develop before the consolidated local
 validation phase, but must remain marked **validation pending**. Promote
 `develop` to `main` only after the [validation gate](docs/DEVELOPMENT_WORKFLOW.md)
-passes and the owner approves, except for a specifically documented owner-authorized early distribution. See [release status](docs/RELEASE_STATUS.md). No hosted GitHub Actions, and no edits to
-`.github/` are part of this workflow.
+passes and the owner approves, except for a specifically documented owner-authorized early distribution. See [release status](docs/RELEASE_STATUS.md). Do not trigger hosted GitHub Actions during local integration; the existing validation workflow is now Node-only.
 
 Run the Node runtime tests from the repository root, without Bash or Python:
 
@@ -66,46 +65,19 @@ Node recall with only its directory on PATH (no Python/Bash directories).
 The Node suite also verifies that an unavailable Git executable **cannot**
 produce a trusted memory fact.
 
-Optional parity test (Python 3.9+; no Bash/WSL required):
+Run the complete active test suite and installer from a clean checkout:
 
-```bash
-node --test tests/test_node_python_parity.mjs
+```sh
+node tests/run_consolidated.mjs --installer
 ```
 
-This executes the **same disposable Git fixtures** with Node and Python checkers
-and compares trust/review outcomes for clean, modified, staged, hidden,
-missing/unavailable sources, pending reviews, keyed conflicts, invalid
-provenance and UTF-8 read budgets. The Python-dependent test is skipped if
-no supported Python interpreter exists; install and execute locally (or use
-a Linux development container) before claiming full parity. Set
-`LACC_PYTHON` to an interpreter path when discovery fails. Diagnostic reason
-labels differ for some invalid metadata; trust decisions must not.
-
-Run from the repository root:
-
-```bash
-python3 -m unittest discover -s tests -v
-python3 tests/install_smoke.py
-```
-
-The smoke test needs Node.js 22.20+, npm, Git, Bash and Python 3.9+, and network access
-to fetch `skills@1.7.4` if uncached. It installs the local catalog into disposable project
-directories, never into your global agent directories. It checks both symlink and copy
-installs for Codex, Claude Code, Gemini CLI and Roo, compares all shipped files, and
-initializes project memory through the installed helpers. It does not run those agent clients.
-CI also installs the exact commit from the current GitHub repository URL, so renamed-source
-discovery and package download are checked as well as local installation.
-
-To upgrade the CI installer, change its pin in tests/install_smoke.py and this contributor guide together,
-run the checks, and review any CLI behavior changes. Keep provider versions, measurements
-and token-saving claims separate from installer compatibility.
-
-The skill now bundles `scripts/lacc.mjs` plus `lacc-core.mjs`, using Node.js
-22+ built-ins for cross-platform core memory operations. Python/Bash remain
-optional for advanced, nonported helpers. The installed skill must not
-depend on repository-root test files. The `npx skills` installer is distinct
-from the bundled `node` CLI; no `npx lacc` package is published.
-A manual fallback is to copy the entire `skills/<name>/` directory into the agent's skills directory.
+The external installer requires Node 22.20+, npm, Git and approved network
+access to pinned skills@1.7.4; runtime uses Node built-ins and Git only.
+The smoke test exercises copy and link installs into disposable projects.
+For exact remote catalog comparison use `node tests/install_smoke.mjs --remote-source https://github.com/vzubcu/LACC/tree/COMMIT_SHA` on the clean matching SHA. Offline local copy is supplementary, not external installer evidence.
+The historical Python/Bash oracle remains in [Git history](https://github.com/vzubcu/LACC/tree/4dfe286d803b97fcaaa9daecbdd7a3e4ebb2c960).
+No current command requires it. Review the [retirement ledger](docs/LEGACY_RETIREMENT_LEDGER.md) before claiming complete behavioral parity.
+No `npx lacc` package is published.
 
 Before releasing a path migration, document old and new paths and rerun initialization
 against an existing fixture to check that user memory and unrelated instructions survive.

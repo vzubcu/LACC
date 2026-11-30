@@ -11,7 +11,7 @@ This is the canonical forward plan. The [previous detailed roadmap at its exact 
 | LACC-01 | Architecture and roadmap consolidation | — | Review documentation, preserve old milestones and evidence, no runtime change |
 | LACC-02 | Incremental memory verification (02a/02b authored, validation pending) | 01 | Bounded coverage, stable ordering, task relevance, no false healthy result, measured baseline |
 | LACC-03 | Batched Git provenance (03a/03b authored, validation pending) | 02 | Differential trust parity, fewer subprocesses on fixed fixtures, fail closed on races/timeouts |
-| LACC-04 | Universal Runtime 4.0 (16 legacy executable candidates; M5d Node-only installed payload and native evidence tooling authored; execution and parity pending) | 02–03 | UR-4 M1–M5, BF-7/8, RD-5/CR-5 and native host acceptance; no premature legacy deletion |
+| LACC-04 | Universal Runtime 4.0 (16 historical executable mappings; M5e Node-only checkout and validation authored; execution and parity pending) | 02–03 | UR-4 M1–M5, BF-7/8, RD-5/CR-5 and native host acceptance and historical assertion review |
 | LACC-05 | Unified context engine (05a composition candidate authored) | 02–04 | Strict serialized byte budget, one invocation, withheld findings, no implicit writes |
 | LACC-06 | Intelligent retrieval (06a optional BM25 candidate authored) | 05 | Labeled retrieval study, lexical baseline, no trust regression, optional semantic candidates |
 | LACC-07 | Benchmark engine (07a retrieval evaluator and Node usage tools authored) | 04–06 | Complete paired usage and independent quality evidence; publish limitations and negative results |
@@ -25,8 +25,8 @@ Initial candidates for all ten directions are integrated; acceptance and remaini
 
 | Existing track | Current code scope (at baseline) | Remaining work / destination |
 |---|---|---|
-| BF-1–8 | Node init/sync, slice, reference/signature adapters, installer and acceptance tooling; legacy files retained | BF-7 same-SHA native matrix, BF-8 controlled deprecation, exact AST limitations; 04 |
-| UR-4 M0–M5 | Inventory of 18 archived legacy scripts; 16 candidate mappings, 0 executable mapping gaps, 2 library reviews | Full differential parity, compact/revalidate, context pressure, usage/session totals, dependency/signature parity and legacy tests; 04 |
+| BF-1–8 | Node init/sync, slice, reference/signature adapters, installer and acceptance tooling; legacy files retained in Git history only | BF-7 same-SHA native matrix, BF-8 controlled deprecation, exact AST limitations; 04 |
+| UR-4 M0–M5 | Inventory of 18 historical legacy scripts; 16 candidate mappings, 0 executable mapping gaps, 2 library reviews | Full differential parity, compact/revalidate, context pressure, usage/session totals, dependency/signature parity and legacy tests; 04 |
 | P0/P1 freshness | Git verifier, health/doctor/search, bounded session-check and instructions | 64-fact cap, budgets, incremental coverage, batch Git and actual host behavior; 02–04 |
 | Legacy migration | Audit/backup/inspect, CAS, transaction preview/apply/restore/recovery | Lossless recovery, fault injection, noncooperating-editor limits, reviewed maintenance; 04/09 |
 | RD-1–5 | Revision-scoped graph, static JS/TS, .NET/PHP/Python adapters, literal aliases and private parse-token cache | RD-5 acceptance, historical edges, unknown/dynamic coverage, optional compiler/LSP and JVM/Go/Rust research; 04/06/09 |

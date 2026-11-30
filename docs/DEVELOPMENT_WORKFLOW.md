@@ -17,7 +17,7 @@ LACC uses two long-lived branches:
    "implemented / validation pending" instead of "done" or "released".
 4. Keep `main` untouched during the integration phase. Avoid any force push
    on `main` or `develop`. Commits use `[skip ci]`; do not rely on hosted Actions
-   checks and do not change `.github/` to implement this policy.
+   checks. The M5e owner-authorized exception updates the existing workflow to Node-only; it does not enable or request hosted validation.
 5. If a feature fails its tests later, fix it via another `develop` PR or
    revert its merge commit on `develop`. Do not conceal a failed check.
 
@@ -29,8 +29,8 @@ results for:
 - Native Windows Node tests, including Git isolated-PATH/no-Python and
   the no-Git fail-closed case;
 - Linux or Docker Node tests;
-- Python unit tests and real installer smoke in a supported local runtime;
-- optional Node/Python parity tests with CPython installed;
+- Real pinned copy/link and remote installer smoke in a supported local runtime;
+- Reviewed historical assertion ledger and explicit accepted behavior changes;
 - feature-specific fixtures for migration, session freshness, dependency
   staleness, multi-agent conflicts and strict output/scan budgets;
 - real agent smoke checks in the supported clients, with git status clean;
@@ -79,4 +79,4 @@ This branching strategy alone does **not** turn off GitHub Actions:
 the existing workflow has push and pull_request triggers. Keep all
 updates using `[skip ci]` and verify hosted runs are not started. If
 the platform disregards skip directives, stop rather than intentionally
-consuming hosted CI minutes. No workflow-file edit is part of this policy.
+consuming hosted CI minutes. The M5e Node-only workflow migration is a scoped exception; do not run hosted CI to validate it.
