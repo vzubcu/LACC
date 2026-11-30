@@ -54,10 +54,10 @@
       "path": "skills/lean-context-memory/scripts/context-pressure.py",
       "runtime": "python",
       "role": "tool",
-      "migration": "missing",
-      "node_command": null,
+      "migration": "candidate-unverified",
+      "node_command": "context-pressure",
       "risk": "medium",
-      "contract": "Codex trace ingestion and context pressure thresholds"
+      "contract": "Codex trace ingestion and context pressure thresholds; Node candidate bounds JSONL and safe integer range; parity not certified"
     },
     {
       "path": "skills/lean-context-memory/scripts/ctx_slice.py",
