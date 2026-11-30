@@ -8,9 +8,14 @@ import { fileURLToPath } from 'node:url';
 
 const own = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
-if (args.length && (args.length !== 2 || args[0] !== '--cli'))
-  throw Error('Usage: node benchmarks/verification-baseline.mjs [--cli /path/to/lacc.mjs]');
-const cli = path.resolve(args[1] ?? path.join(own, '../skills/lean-context-memory/scripts/lacc.mjs'));
+let cliPath, mode='legacy';
+for(let i=0;i<args.length;i+=2){
+  if(args[i]==='--cli' && args[i+1]) cliPath=args[i+1];
+  else if(args[i]==='--mode' && ['legacy','guarded','batch'].includes(args[i+1])) mode=args[i+1];
+  else throw Error('Usage: node benchmarks/verification-baseline.mjs [--cli /path/to/lacc.mjs] [--mode legacy|guarded|batch]');
+}
+const cli = path.resolve(cliPath ?? path.join(own, '../skills/lean-context-memory/scripts/lacc.mjs'));
+const flags=mode==='legacy'?[]:['--max-git-calls','512',...(mode==='batch'?['--batch-git']:[])];
 if (!fs.statSync(cli).isFile()) throw Error('CLI must be a local file');
 const gitVersion = spawnSync('git', ['--version'], { encoding: 'utf8', timeout: 10000, windowsHide: true });
 if (gitVersion.status !== 0) throw Error('Git required');
@@ -50,7 +55,7 @@ try {
       for (let repetition=1;repetition<=3;repetition++) {
         const trace = path.join(root,'trace-'+count+'-'+shared+'-'+repetition+'.jsonl');
         const start=performance.now();
-        const r=run(process.execPath,[cli,'session-check',dir,'--json'],dir,{...process.env,GIT_TRACE2_EVENT:trace,GIT_TERMINAL_PROMPT:'0',GCM_INTERACTIVE:'Never'});
+        const r=run(process.execPath,[cli,'session-check',dir,'--json',...flags],dir,{...process.env,GIT_TRACE2_EVENT:trace,GIT_TERMINAL_PROMPT:'0',GCM_INTERACTIVE:'Never'});
         const elapsed=performance.now()-start;
         if (![0,1].includes(r.status)) throw Error('session-check failed: '+r.stderr);
         const report=JSON.parse(r.stdout);
@@ -62,7 +67,7 @@ try {
       }
     }
   }
-  process.stdout.write(JSON.stringify({schema:'lacc.verification-baseline.v1',platform:process.platform,node:process.version,git:gitVersion.stdout.trim(),note:'Three independent CLI invocations per fixture; OS caches uncontrolled. Git Trace2 start events are process starts, not model calls. Record tested CLI SHA separately. No token or peak memory measurement.',results},null,2)+'\n');
+  process.stdout.write(JSON.stringify({schema:'lacc.verification-baseline.v1',mode,platform:process.platform,node:process.version,git:gitVersion.stdout.trim(),note:'Three independent CLI invocations per fixture; OS caches uncontrolled. Git Trace2 start events are process starts, not model calls. Record tested CLI SHA separately. No token or peak memory measurement.',results},null,2)+'\n');
 } finally {
   fs.rmSync(root,{recursive:true,force:true});
 }
