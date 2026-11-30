@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const scripts = path.join(repo, 'skills/lean-context-memory/scripts');
 const CLI = path.join(scripts, 'lacc.mjs');
+const legacyScripts = path.join(repo, 'legacy/ur4/scripts');
 const digest = value => createHash('sha256').update(value).digest('hex');
 
 function exec(bin, args, cwd, timeout = 20000) {
@@ -52,7 +53,7 @@ function healthSummary(bytes) {
 function compareCase(name, py, fixture, command, flags = []) {
   const node = exec(process.execPath, [CLI, command, fixture, ...flags], fixture);
   const legacy = exec(py.bin, [...py.prefix,
-    path.join(scripts, command === 'health' ? 'memory-health.py' : 'memory-read.py'),
+    path.join(legacyScripts, command === 'health' ? 'memory-health.py' : 'memory-read.py'),
     fixture, ...flags], fixture);
   const evidence = { name, node_exit: node.code, legacy_exit: legacy.code,
     node_error: node.error, legacy_error: legacy.error,

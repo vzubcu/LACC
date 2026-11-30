@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, '../skills/lean-context-memory/scripts');
 const nodeCli = path.join(scripts, 'lacc.mjs');
+const legacyScripts = path.resolve(here, '../legacy/ur4/scripts');
 const timeout = 30000;
 
 function call(bin, args, cwd, env = process.env) {
@@ -70,7 +71,7 @@ function jsonCommand(runtime, dir, command, flags = [], expected = 0) {
   const args = runtime.kind === 'node'
     ? [nodeCli, command, dir, ...flags, '--json']
     : [...runtime.prefix,
-       path.join(scripts, command === 'search' ? 'memory-search.py' : 'memory-health.py'),
+       path.join(legacyScripts, command === 'search' ? 'memory-search.py' : 'memory-health.py'),
        dir, ...flags, '--json'];
   return JSON.parse(invoke(runtime.bin, args, dir, expected).stdout);
 }
@@ -153,7 +154,7 @@ test('Node and Python agree on the source-trust contract when Python is availabl
     const bin = subject.bin;
     const args = subject.kind === 'node'
       ? [nodeCli, 'read', bounded.dir, '--max-bytes', '512']
-      : [...runtime.prefix, path.join(scripts, 'memory-read.py'),
+      : [...runtime.prefix, path.join(legacyScripts, 'memory-read.py'),
          bounded.dir, '--max-bytes', '512'];
     const result = invoke(bin, args, bounded.dir);
     assert.ok(Buffer.byteLength(result.stdout, 'utf8') <= 512,
@@ -166,7 +167,7 @@ test('legacy exact Python AST remains available for historical differential revi
   if (!py) { t.skip('Optional legacy Python baseline unavailable'); return; }
   const {dir} = fixture(t);
   fs.writeFileSync(path.join(dir,'example.py'),'class Example:\n    def run(self):\n        return 1\n');
-  const result = invoke(py.bin,[...py.prefix,'-E','-S','-X','utf8',path.join(scripts,'signatures.py'),'example.py'],dir);
+  const result = invoke(py.bin,[...py.prefix,'-E','-S','-X','utf8',path.join(legacyScripts,'signatures.py'),'example.py'],dir);
   assert.match(result.stdout,/Python AST definition starts/);
   assert.match(result.stdout,/class Example/);
   assert.match(result.stdout,/def run/);

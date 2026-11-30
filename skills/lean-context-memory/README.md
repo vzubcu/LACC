@@ -3,7 +3,7 @@
 A skill from **LACC — Lean Agent Capabilities Collection**.
 Runtime-adaptive project memory. **Node.js 22+ with Git is sufficient for core
 init/read/search/health/doctor/sync on Windows, Linux and macOS**; no Python,
-Bash or WSL required for that path. Node uses only built-in modules. Historical Python/Bash helpers are retained for explicit differential validation only.
+Bash or WSL required for that path. Node uses only built-in modules. Historical Python/Bash helpers are archived outside this installable skill (`legacy/ur4/scripts`) for explicit differential validation only.
 If no Node exists, follow the limited native-agent fallback described below.
 The integrated runtime is available on the default branch; full native and real-agent acceptance is pending. See [release status](../../docs/RELEASE_STATUS.md) for evidence and limitations.
 
@@ -45,7 +45,7 @@ stdin without keeping a complete copy. `--keep` explicitly writes
 private stdin bytes in an OS temporary directory; it never writes to
 project `memory/`. Input lines over 1 MiB, excessive line-count
 requests and captured output over 16 MiB fail visibly. The existing
-`ctx-slice.sh` and `ctx_slice.py` remain for compatibility.
+The original slicing helpers are archived outside the installed payload.
 
 **BF-2b preview:**
 
@@ -68,7 +68,7 @@ approved network access, **not** Bash. The consolidated
 `node tests/run_consolidated.mjs --bash-free` mode tests the Bash-free
 core without claiming the historical Python/Bash suite passed.
 See [native acceptance matrix](../../docs/BASH_FREE_ACCEPTANCE_MATRIX.md).
-Legacy wrappers remain supported for backward compatibility.
+Legacy wrappers are no longer distributed with this skill; use the Node CLI.
 See [BF-1 audit](../../docs/BASH_FREE_RUNTIME_MIGRATION.md).
 
 ## Install and initialize
@@ -234,7 +234,7 @@ node <skill_dir>/scripts/lacc.mjs doctor . --json
 These commands do not require Bash/WSL/Python. Git is required for confirmed
 source evidence; without Git the CLI cannot confirm a fact. The Node CLI
 supports explicit `sync --strict` and guarded `sync --stamp`.
-The historical Python/Bash helpers are retained for explicit differential validation, not normal agent workflows
+The historical Python/Bash helpers are archived for explicit differential validation, not normal agent workflows
 not yet implemented in the Node CLI.
 
 Default sync checks Git drift without a whole-memory audit. It returns 0 for an advisory

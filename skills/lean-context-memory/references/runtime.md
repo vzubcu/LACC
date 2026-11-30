@@ -38,7 +38,7 @@ Read-only commands: capabilities, read, search, health, doctor and sync (without
 `reference-scan` (bounded lexical candidates, not a resolved call graph),
 and `signatures` (multi-language heuristics). Exact Python AST is not available in the Node runtime; `--require-ast` fails closed without probing or invoking Python. The Node CLI also has transaction preview/apply/recovery
 functions for the separately documented canonical memory workflow.
-Node candidates now cover reviewed maintenance and detailed benchmark imports. Historical Python/Bash files remain for explicit differential validation, not active runtime use;
+Node candidates now cover reviewed maintenance and detailed benchmark imports. Historical Python/Bash files are archived outside the installed skill for explicit differential validation, not active runtime use;
 no native Windows/Linux/macOS release validation has been completed
 for the stacked feature branches. See
 [BF migration contract](../../../docs/BASH_FREE_RUNTIME_MIGRATION.md).

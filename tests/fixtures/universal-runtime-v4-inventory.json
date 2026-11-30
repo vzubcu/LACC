@@ -3,170 +3,190 @@
   "milestone": "Universal Runtime 4.0",
   "baseline_commit": "48e0b47c3abda65e1bf612d5e434d12981219104",
   "migration_state": "INVENTORY_ONLY",
-  "policy": "No deletion or replacement of a legacy path before executed parity, security, and cross-OS acceptance",
+  "policy": "No deletion of the archived baseline before executed parity, security, and cross-OS acceptance. Legacy files are outside the installed skill.",
   "legacy": [
     {
-      "path": "skills/lean-context-memory/scripts/ast-skeleton.sh",
+      "path": "legacy/ur4/scripts/ast-skeleton.sh",
       "runtime": "bash",
       "role": "wrapper",
       "migration": "candidate-unverified",
       "node_command": "signatures",
       "risk": "high",
-      "contract": "AST/signature extraction wrapper; Python AST is not covered by a Node parser; current candidate: Optional Python AST; Node-only fallback explicitly heuristic"
+      "contract": "AST/signature extraction wrapper; Python AST is not covered by a Node parser; current candidate: Optional Python AST; Node-only fallback explicitly heuristic",
+      "baseline_blob": "eee4f7a4d4a2289ca991fa0f53d6568fb2249acb"
     },
     {
-      "path": "skills/lean-context-memory/scripts/ctx-slice.sh",
+      "path": "legacy/ur4/scripts/ctx-slice.sh",
       "runtime": "bash",
       "role": "wrapper",
       "migration": "candidate-unverified",
       "node_command": "ctx-slice",
       "risk": "medium",
-      "contract": "Bounded stdin/file slicing, retention, cleanup and binary output; current candidate: Node bounded head/tail and opt-in private retention; limits differ"
+      "contract": "Bounded stdin/file slicing, retention, cleanup and binary output; current candidate: Node bounded head/tail and opt-in private retention; limits differ",
+      "baseline_blob": "e8a1126d665bc106280d46b63b3fc9f34db6c1e5"
     },
     {
-      "path": "skills/lean-context-memory/scripts/dep-graph.sh",
+      "path": "legacy/ur4/scripts/dep-graph.sh",
       "runtime": "bash",
       "role": "wrapper",
       "migration": "candidate-unverified",
       "node_command": "reference-scan",
       "risk": "high",
-      "contract": "Legacy literal signal/symbol references; Node dependency-impact has different semantics; current candidate: Bounded lexical candidate search; not a resolved graph or dependency-impact"
+      "contract": "Legacy literal signal/symbol references; Node dependency-impact has different semantics; current candidate: Bounded lexical candidate search; not a resolved graph or dependency-impact",
+      "baseline_blob": "5912b91657f71916ad56897b5fa13f46ef2f4456"
     },
     {
-      "path": "skills/lean-context-memory/scripts/init-memory.sh",
+      "path": "legacy/ur4/scripts/init-memory.sh",
       "runtime": "bash",
       "role": "wrapper",
       "migration": "candidate-unverified",
       "node_command": "init",
       "risk": "high",
-      "contract": "Legacy bootstrap/native bridges; preserve existing user instructions"
+      "contract": "Legacy bootstrap/native bridges; preserve existing user instructions",
+      "baseline_blob": "aeec7ffda17d3b8fadf5971492523dc9b8db0c20"
     },
     {
-      "path": "skills/lean-context-memory/scripts/sync-memory.sh",
+      "path": "legacy/ur4/scripts/sync-memory.sh",
       "runtime": "bash",
       "role": "wrapper",
       "migration": "candidate-unverified",
       "node_command": "sync",
       "risk": "high",
-      "contract": "Checkpoint stamping, dirty Git exclusions and advisory drift"
+      "contract": "Checkpoint stamping, dirty Git exclusions and advisory drift",
+      "baseline_blob": "612a3864626719df98ea8befa9d244d27560dd8a"
     },
     {
-      "path": "skills/lean-context-memory/scripts/context-pressure.py",
+      "path": "legacy/ur4/scripts/context-pressure.py",
       "runtime": "python",
       "role": "tool",
       "migration": "candidate-unverified",
       "node_command": "context-pressure",
       "risk": "medium",
-      "contract": "Codex trace ingestion and context pressure thresholds; Node candidate bounds JSONL and safe integer range; parity not certified"
+      "contract": "Codex trace ingestion and context pressure thresholds; Node candidate bounds JSONL and safe integer range; parity not certified",
+      "baseline_blob": "91784efe889a9816a36c34d037a5ef148db6e551"
     },
     {
-      "path": "skills/lean-context-memory/scripts/ctx_slice.py",
+      "path": "legacy/ur4/scripts/ctx_slice.py",
       "runtime": "python",
       "role": "tool",
       "migration": "candidate-unverified",
       "node_command": "ctx-slice",
       "risk": "medium",
-      "contract": "Stdin streaming, bounded head/tail and private temporary files; current candidate: Streaming Node replacement candidate; compare output, byte caps and retention"
+      "contract": "Stdin streaming, bounded head/tail and private temporary files; current candidate: Streaming Node replacement candidate; compare output, byte caps and retention",
+      "baseline_blob": "9119aa07b5a279f5ccd4b023a4fc7170b2fc8cbb"
     },
     {
-      "path": "skills/lean-context-memory/scripts/dep_graph.py",
+      "path": "legacy/ur4/scripts/dep_graph.py",
       "runtime": "python",
       "role": "tool",
       "migration": "candidate-unverified",
       "node_command": "reference-scan",
       "risk": "high",
-      "contract": "Static reference candidate inventory, exclusions and scan budgets; current candidate: Lexical symbol/event/reference candidate search; exclusions and ranking require parity review"
+      "contract": "Static reference candidate inventory, exclusions and scan budgets; current candidate: Lexical symbol/event/reference candidate search; exclusions and ranking require parity review",
+      "baseline_blob": "db820b6674d6b41f0f191924bb36b2780a9589a6"
     },
     {
-      "path": "skills/lean-context-memory/scripts/memory-doctor.py",
+      "path": "legacy/ur4/scripts/memory-doctor.py",
       "runtime": "python",
       "role": "tool",
       "migration": "candidate-unverified",
       "node_command": "doctor",
       "risk": "high",
-      "contract": "Read-only diagnostics, classification and output budgets"
+      "contract": "Read-only diagnostics, classification and output budgets",
+      "baseline_blob": "ad3ed1ba04cd4586ce655c4126844e51ad0d49d8"
     },
     {
-      "path": "skills/lean-context-memory/scripts/memory-health.py",
+      "path": "legacy/ur4/scripts/memory-health.py",
       "runtime": "python",
       "role": "tool",
       "migration": "candidate-unverified",
       "node_command": "health",
       "risk": "high",
-      "contract": "Source-backed structural health and correct exit semantics"
+      "contract": "Source-backed structural health and correct exit semantics",
+      "baseline_blob": "390f8fc71b83451ef5fccb2dd8301a3d0b681023"
     },
     {
-      "path": "skills/lean-context-memory/scripts/memory-maintain.py",
+      "path": "legacy/ur4/scripts/memory-maintain.py",
       "runtime": "python",
       "role": "tool",
       "migration": "candidate-unverified",
       "node_command": "memory-maintain",
       "risk": "critical",
-      "contract": "Compact/revalidate preview, digest CAS, --reviewed and --apply writes; Node candidate uses reviewed recoverable transaction and stricter Git/budget rules; parity pending"
+      "contract": "Compact/revalidate preview, digest CAS, --reviewed and --apply writes; Node candidate uses reviewed recoverable transaction and stricter Git/budget rules; parity pending",
+      "baseline_blob": "e89821b080cd71906ca5d4ed8614874089baaa15"
     },
     {
-      "path": "skills/lean-context-memory/scripts/memory-read.py",
+      "path": "legacy/ur4/scripts/memory-read.py",
       "runtime": "python",
       "role": "tool",
       "migration": "candidate-unverified",
       "node_command": "read",
       "risk": "medium",
-      "contract": "Bounded UTF-8 topic loading, truncation and no raw sensitive data leaks"
+      "contract": "Bounded UTF-8 topic loading, truncation and no raw sensitive data leaks",
+      "baseline_blob": "e18ed4a4c2d1fe9e99e2c6bfc3afc202fa72f402"
     },
     {
-      "path": "skills/lean-context-memory/scripts/memory-search.py",
+      "path": "legacy/ur4/scripts/memory-search.py",
       "runtime": "python",
       "role": "tool",
       "migration": "candidate-unverified",
       "node_command": "search",
       "risk": "high",
-      "contract": "Trusted fact recall, ranking, reviewed vs withheld and limits"
+      "contract": "Trusted fact recall, ranking, reviewed vs withheld and limits",
+      "baseline_blob": "724edb5f992a08ea355f90aca91283ffb3d96dbb"
     },
     {
-      "path": "skills/lean-context-memory/scripts/memory_common.py",
+      "path": "legacy/ur4/scripts/memory_common.py",
       "runtime": "python",
       "role": "library",
       "migration": "library-review",
       "node_command": null,
       "risk": "critical",
-      "contract": "Shared source verification, safe paths, fact parser, Git object hashes"
+      "contract": "Shared source verification, safe paths, fact parser, Git object hashes",
+      "baseline_blob": "ab4dcb92167f4d63f4ce8f3fb2ef3ed3da4b3f22"
     },
     {
-      "path": "skills/lean-context-memory/scripts/session-totals.py",
+      "path": "legacy/ur4/scripts/session-totals.py",
       "runtime": "python",
       "role": "tool",
       "migration": "candidate-unverified",
       "node_command": "session-totals",
       "risk": "medium",
-      "contract": "Reported token totals and matched cohort comparisons; bounded Node candidate with safe integer totals; parity pending"
+      "contract": "Reported token totals and matched cohort comparisons; bounded Node candidate with safe integer totals; parity pending",
+      "baseline_blob": "c80a588d55af7e006db1ab4ccd9176979bfe8467"
     },
     {
-      "path": "skills/lean-context-memory/scripts/signatures.py",
+      "path": "legacy/ur4/scripts/signatures.py",
       "runtime": "python",
       "role": "tool",
       "migration": "candidate-unverified",
       "node_command": "signatures",
       "risk": "high",
-      "contract": "Python ast parsing and bounded multilingual signature extraction; current candidate: Python AST delegated when available; --require-ast fails closed"
+      "contract": "Python ast parsing and bounded multilingual signature extraction; current candidate: Python AST delegated when available; --require-ast fails closed",
+      "baseline_blob": "823792822a6f006326b6144ab107a42afb70f74e"
     },
     {
-      "path": "skills/lean-context-memory/scripts/usage-report.py",
+      "path": "legacy/ur4/scripts/usage-report.py",
       "runtime": "python",
       "role": "tool",
       "migration": "candidate-unverified",
       "node_command": "usage-report",
       "risk": "high",
-      "contract": "Codex/API usage imports, matched token savings and cost accounting; Node candidate with bounded explicit traces, safe integers and stricter cohort grouping; parity pending"
+      "contract": "Codex/API usage imports, matched token savings and cost accounting; Node candidate with bounded explicit traces, safe integers and stricter cohort grouping; parity pending",
+      "baseline_blob": "3f345d8c45051fe2d70272681609bb9c1124bc04"
     },
     {
-      "path": "skills/lean-context-memory/scripts/usage_providers.py",
+      "path": "legacy/ur4/scripts/usage_providers.py",
       "runtime": "python",
       "role": "library",
       "migration": "library-review",
       "node_command": null,
       "risk": "high",
-      "contract": "Final provider response normalization across 4 API formats"
+      "contract": "Final provider response normalization across 4 API formats",
+      "baseline_blob": "ff18fe5007dfcc506a2324ed0a1aba039faaa351"
     }
   ],
-  "historical_baseline_commit": "cc4bc0bca2bea2e3cbc56a29a6101337f9e585b3"
+  "historical_baseline_commit": "cc4bc0bca2bea2e3cbc56a29a6101337f9e585b3",
+  "archive_baseline_commit": "e98ae971692c1ed510c9f041e91f2214aff1eb04",
+  "distribution_state": "NODE_ONLY_PAYLOAD_CANDIDATE"
 }

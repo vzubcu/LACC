@@ -8,10 +8,10 @@ import sys
 import tempfile
 import unittest
 
-from legacy_bash_support import require_legacy_bash
+from legacy_bash_support import require_legacy_bash, legacy_tools
 
 
-TOOLS = Path(__file__).resolve().parents[1] / "skills/lean-context-memory/scripts"
+TOOLS = legacy_tools()
 
 
 class ProjectCase(unittest.TestCase):

@@ -9,7 +9,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const manifest = JSON.parse(fs.readFileSync(
   path.join(root, 'tests/fixtures/universal-runtime-v4-inventory.json'), 'utf8'));
 
-test('UR-4 inventories every shipped Bash/Python script without claiming parity', () => {
+test('UR-4 inventories the archived Bash/Python scripts without claiming parity', () => {
   const result = validateUniversalRuntimeInventory(root, manifest);
   assert.equal(result.status, 'INVENTORIED_NOT_MIGRATED');
   assert.equal(result.total, 18);
@@ -23,7 +23,7 @@ test('missing, duplicate, or unreviewed legacy scripts fail the migration gate',
   for (const modify of [
     rows => rows.pop(),
     rows => rows.push({...rows[0]}),
-    rows => rows[0].path = 'skills/lean-context-memory/scripts/../unsafe.py',
+    rows => rows[0].path = 'legacy/ur4/scripts/../unsafe.py',
     rows => rows[0].migration = 'verified',
     rows => rows.find(row => row.migration === 'library-review').node_command = 'init',
   ]) {

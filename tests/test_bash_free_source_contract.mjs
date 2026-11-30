@@ -37,6 +37,16 @@ test('historical Bash scripts are retained until actual parity acceptance', () =
   for (const name of ['ctx-slice.sh','dep-graph.sh','ast-skeleton.sh',
     'init-memory.sh','sync-memory.sh'])
     assert.ok(fs.statSync(path.join(root,
-      'skills/lean-context-memory/scripts', name)).isFile(),
+      'legacy/ur4/scripts', name)).isFile(),
     'compatibility script removed prematurely: ' + name);
+});
+
+test('installed runtime contains no Python or shell source files', () => {
+  function walk(dir){for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
+    const full=path.join(dir,entry.name);
+    assert.equal(entry.isSymbolicLink(),false,full);
+    if(entry.isDirectory()) walk(full);
+    else assert.doesNotMatch(entry.name,/\.(?:py|sh|pyc)$/i,full);
+  }}
+  walk(path.join(root,'skills','lean-context-memory'));
 });

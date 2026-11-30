@@ -37,6 +37,10 @@ Full native platform and agent-host acceptance is tracked separately.
 
 > The default `main` distribution includes the experimental LACC-02–10 candidates under explicit owner authorization. Full regression, native platform, installer and agent-host acceptance are pending. Use a disposable checkout for testing; do not run experimental memory-maintenance writes against valuable project memory. See [release status](docs/RELEASE_STATUS.md) and [acceptance issue #72](https://github.com/vzubcu/LACC/issues/72). No certified v4.0 release or measured savings is claimed.
 
+## Runtime requirements
+
+The M5b candidate installs only the Node.js runtime and Git-backed skill files. Historical Python/Bash scripts are isolated outside the installable catalog under `legacy/ur4` for explicit migration testing. The candidate still requires native validation before promotion; no exact AST parity is claimed.
+
 ## Quick start
 
 With Git and Node.js 22.20+ installed, run from your project directory:

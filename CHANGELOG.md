@@ -1,5 +1,10 @@
 # Changes
 
+## UR-4 M5b — isolate legacy distribution (candidate)
+
+- Move all 18 Python/Bash scripts outside the installable skill, preserving original Git blobs and modes. Verify archive and installed payload inventory; retain explicit historical tests without installing the archived scripts.
+- Port additional high-risk regression scenarios to Node and record remaining migration scope. No full parity or native acceptance claim; no release tag.
+
 ## UR-4 M5a — Node-only active runtime (candidate)
 
 - Stop Python detection and automatic AST delegation; exact AST requests fail closed. Retain the legacy exact AST baseline for explicit differential checks.

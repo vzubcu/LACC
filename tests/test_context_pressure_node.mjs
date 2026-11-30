@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Readable } from 'node:stream';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { contextPressure } from '../skills/lean-context-memory/scripts/lacc-context-pressure.mjs';
 import { jsonlRecords } from '../skills/lean-context-memory/scripts/lacc-jsonl.mjs';
 const event=(last,window)=>({type:'event_msg',payload:{type:'token_count',info:{last_token_usage:last,model_context_window:window,total_token_usage:{total_tokens:999999}}}});
@@ -41,4 +44,21 @@ test('JSONL handles chunk boundaries, rejects invalid UTF8 and bounded overflow'
   await assert.rejects(read([Buffer.from([0xff,10])]),/UTF-8/);
   await assert.rejects(read([Buffer.alloc(21,65)]),/line byte/);
   await assert.rejects(read([Buffer.from('{}\n{}\n{}\n')]),/record limit/);
+});
+
+test('file and stdin request-input proxy use latest event, not cumulative usage',async t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'lacc-pressure-port-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const rows=[event({input_tokens:650},1000),event({input_tokens:910},1000)];
+  const file=path.join(dir,'session.jsonl');
+  fs.writeFileSync(file,rows.map(x=>JSON.stringify(x)+'\n').join(''));
+  const fromFile=await run(['--codex-trace',file,'--json']);
+  const fromStdin=await run(['--codex-trace','-','--json'],rows);
+  for(const result of [fromFile,fromStdin]){
+    assert.equal(result.code,0,result.err);
+    assert.equal(result.result.metric,'request_input_proxy');
+    assert.equal(result.result.used_tokens,910);
+    assert.equal(result.result.status,'urgent');
+    assert.equal(result.result.auto_compact,false);
+  }
 });

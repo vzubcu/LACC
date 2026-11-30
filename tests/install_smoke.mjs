@@ -94,6 +94,7 @@ function compareInstalled(src, installed) {
   }
 }
 function verifyRuntime(installed, cwd) {
+  check(!relativeFiles(installed).some(name => /\.(?:py|sh|pyc)$/i.test(name)), 'legacy executable included in Node-only installed payload');
   const cli = path.join(installed, 'scripts/lacc.mjs');
   run('help', process.execPath, [cli, '--help'], cwd, 10000);
   run('capabilities', process.execPath, [cli, 'capabilities'], cwd, 10000);

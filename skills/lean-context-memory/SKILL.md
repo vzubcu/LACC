@@ -82,7 +82,7 @@ Node now includes experimental reviewed revalidation/compaction and
 benchmark import candidates; use legacy helpers until differential/native
 acceptance establishes parity. It now has a general candidate reference scan, which
 is distinct from the existing optional reverse dependency impact graph.
-Exact Python AST extraction is not provided by the Node runtime; results are explicitly heuristic. Legacy helpers remain frozen for differential acceptance only. Do not invoke them in normal agent workflows.
+Exact Python AST extraction is not provided by the Node runtime; results are explicitly heuristic. Legacy helpers are archived outside the installed skill for differential acceptance only. Do not invoke them in normal agent workflows.
 
 ## Task-end memory reconciliation (ML-1; host acceptance pending)
 

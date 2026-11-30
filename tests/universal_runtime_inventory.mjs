@@ -2,8 +2,10 @@
 // or project modification. A candidate replacement is NOT proven equivalent.
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 
-const BASE = 'skills/lean-context-memory/scripts/';
+const BASE = 'legacy/ur4/scripts/';
+const ACTIVE = 'skills/lean-context-memory/scripts/';
 const ALLOWED_MIGRATION = new Set(['candidate-unverified', 'missing', 'library-review']);
 const ALLOWED_RISKS = new Set(['low', 'medium', 'high', 'critical']);
 
@@ -19,11 +21,18 @@ export function validateUniversalRuntimeInventory(root, data) {
   const counts = { bash: 0, python: 0, candidates: 0, gaps: 0, libraries: 0 };
   for (const entry of data.legacy) {
     if (!entry || typeof entry !== 'object' || typeof entry.path !== 'string' ||
-        !/^skills\/lean-context-memory\/scripts\/[a-z0-9_-]+\.(?:sh|py)$/.test(entry.path) ||
+        !/^legacy\/ur4\/scripts\/[a-z0-9_-]+\.(?:sh|py)$/.test(entry.path) ||
         declared.has(entry.path) || !ALLOWED_MIGRATION.has(entry.migration) ||
         !ALLOWED_RISKS.has(entry.risk) ||
         typeof entry.contract !== 'string' || entry.contract.length < 12)
       throw Error('UR-4 malformed, duplicated, or prematurely verified inventory entry');
+    if(!/^[a-f0-9]{40}$/.test(entry.baseline_blob??'')) throw Error('UR-4 missing archive baseline blob');
+    const raw=fs.readFileSync(path.join(root,entry.path));
+    const blobHash=bytes=>createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+    // A native Windows checkout may translate LF to CRLF. Accept only the
+    // pinned Git blob, or its line-ending-only checkout representation.
+    if(blobHash(raw)!==entry.baseline_blob && blobHash(Buffer.from(raw.toString('utf8').replace(/\r\n/g,'\n')))!==entry.baseline_blob)
+      throw Error('UR-4 archived baseline bytes changed: '+entry.path);
     declared.add(entry.path);
     const runtime = entry.path.endsWith('.sh') ? 'bash' : 'python';
     if (entry.runtime !== runtime || !['wrapper', 'tool', 'library'].includes(entry.role) ||
@@ -44,7 +53,17 @@ export function validateUniversalRuntimeInventory(root, data) {
   }
   if (JSON.stringify(actual) !== JSON.stringify([...declared].sort()))
     throw Error('UR-4 inventory drift: every Bash/Python script must be accounted for');
-  const cli = fs.readFileSync(path.join(scripts, 'lacc.mjs'), 'utf8');
+  const active = path.join(root, ...ACTIVE.split('/').filter(Boolean));
+  const cli = fs.readFileSync(path.join(active, 'lacc.mjs'), 'utf8');
+  function rejectLegacy(directory) {
+    for (const entry of fs.readdirSync(directory, {withFileTypes:true})) {
+      const full=path.join(directory,entry.name);
+      if(entry.isSymbolicLink()) throw Error('UR-4 unexpected symlink in installed payload');
+      if(entry.isDirectory()) rejectLegacy(full);
+      else if(/\.(?:py|sh|pyc)$/i.test(entry.name)) throw Error('UR-4 legacy executable in installed payload: '+entry.name);
+    }
+  }
+  rejectLegacy(path.join(root,'skills','lean-context-memory'));
   for (const entry of data.legacy.filter(row => row.migration === 'candidate-unverified')) {
     // This proves a CLI dispatch exists, not semantic parity with its predecessor.
     const earlyDispatch = entry.node_command === 'memory-maintain'
