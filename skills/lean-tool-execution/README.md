@@ -34,3 +34,5 @@ node skills/lean-tool-execution/scripts/lte.mjs tools search --catalog skills/le
 ```
 
 Use the returned catalogRevision in tools describe --catalog FILE --id demo:list_issues --expect-revision SHA256. Import only validates; no file is created or updated. Search returns names and schema digests by default; descriptions are opt-in. See [catalog contract](references/catalog.md). No live tool calling, permissions, full JSON Schema validation or privacy guarantee.
+
+LTE-02 isolated validation: `node --test tests/test_lte_foundation.mjs tests/test_lte_catalog.mjs` passed 17/17 on Linux container Node 22.16.0. Full repository, external installer and native/host acceptance remain pending. The entire bounded snapshot is parsed locally; only selected metadata is disclosed to the model. This is not live lazy schema retrieval from MCP servers.

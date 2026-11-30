@@ -2,7 +2,7 @@
 
 ## LTE-02 — Local tool catalog (candidate)
 
-- Add explicit local catalog validation, deterministic lexical discovery, bounded progressive disclosure and revision-bound one-tool schema lookup. Reject duplicate JSON keys; no live MCP calls, persistence or authorization. Native acceptance pending.
+- Add explicit local catalog validation, deterministic lexical discovery, bounded progressive disclosure and revision-bound one-tool schema lookup. Reject duplicate JSON keys; no live MCP calls, persistence or authorization. 17/17 isolated LTE tests passed on Node 22.16.0; native acceptance pending.
 
 ## LTE-01 — Lean Tool Execution foundation (candidate)
 

@@ -1,6 +1,6 @@
 # Lean Tool Execution (LTE) — product and architecture specification
 
-**Status:** LTE-01 offline foundation and LTE-02 local catalog discovery implemented candidates on develop. 8 isolated tests passed; native/installer/host acceptance pending. LTE-03–12 planned.
+**Status:** LTE-01 offline foundation and LTE-02 local catalog discovery implemented candidates on develop. 17 isolated LTE tests passed; native/installer/host acceptance pending. LTE-03–12 planned.
 **Planning date:** 2026-11-30. Existing memory baseline: `86e9fcd9682e255f2a4f5332250fc10012673579`.
 **Scope:** standalone SKILL.md and offline capability/router commands. No live network calls, arbitrary code or memory runtime changes. MIT.
 
@@ -136,4 +136,4 @@ See [runtime ADR](lte-runtime-adr.md), [skill README](../../skills/lean-tool-exe
 
 ## LTE-02 implementation record
 
-Explicit project-local catalog import validates metadata without persistence; bounded name/description search and one-schema describe are revision-bound. Snapshot digests are deterministic, not signatures or approvals. Duplicate JSON keys rejected. Full live discovery, paging, schema validation and effect policy remain LTE-03/04/06 work. See [catalog contract](../../skills/lean-tool-execution/references/catalog.md). Integrated and native validation pending.
+Explicit project-local catalog import validates metadata without persistence; bounded name/description search and one-schema describe are revision-bound. Snapshot digests are deterministic, not signatures or approvals. Duplicate JSON keys rejected. Full live discovery, paging, schema validation and effect policy remain LTE-03/04/06 work. See [catalog contract](../../skills/lean-tool-execution/references/catalog.md). Nine catalog tests plus eight foundation regression tests passed against exact Git source blobs on Linux container Node 22.16.0. Full repository and native validation pending.
