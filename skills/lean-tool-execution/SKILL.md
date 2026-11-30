@@ -30,3 +30,5 @@ For reviewed synthetic workflows, use the portable review receipt contract in [r
 Run the self-contained `demo` to verify the installed offline path. See [consolidated contracts](references/consolidated-contracts.md) for registry, memory selection and write-simulation limits.
 
 For operator-owned MCP embedding only, see [SDK bridge](references/sdk-bridge.md). Never supply a fabricated approval callback, obtain host tokens, or treat the optional SDK bridge as a certified sandbox or live connector. No automatic SDK install. Prefer native host tools when available.
+
+Offline synthetic plans may use callFrom, choose and callBatch per [fixture engine](references/fixture-engine.md). Never route these to live connectors. Optional strict string-value allowlist can block unexpected text; it is not general privacy protection. Adaptive and regression commands are advisory, not execution authorization.

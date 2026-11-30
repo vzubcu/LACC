@@ -39,7 +39,9 @@ export async function captureConnectedCatalog({client,identity,maxMs=30000}={}){
 // must originate from the operator's authorization mechanism, never from model data.
 export async function runConnectedReadOnly({client,identity,catalog,plan,policy,review,now=Date.now}){
  if(!client||typeof client.request!=='function'||!exactObject(identity,['id','revision'])||catalog.connectorCount!==1||catalog.tools.some(t=>t.connector!==identity.id||t.connectorRevision!==identity.revision))fail('explicit single connector required');
- const compiled=compilePlan(plan,catalog,policy),calls=compiled.ordered.filter(s=>s.op==='call'),keys=calls.map(s=>digest([s.tool,s.args]));
+ const compiled=compilePlan(plan,catalog,policy);
+ if(compiled.ordered.some(s=>['callFrom','callBatch','choose'].includes(s.op)))fail('dynamic, conditional and batch plans are fixture-only');
+ const calls=compiled.ordered.filter(s=>s.op==='call'),keys=calls.map(s=>digest([s.tool,s.args]));
  const unique=[...new Set(calls.map(s=>s.tool))].sort();
  if(calls.some(s=>{const t=compiled.tools.get(s.tool);return t.annotations.readOnlyHint!==true||t.annotations.destructiveHint===true;}))fail('live effect not declared read-only');
  if(!exactObject(review,['schema','planDigest','connectorRevision','readOnlyTools','expiresAt'])||review.schema!=='lte.connected-review.v1'||review.planDigest!==compiled.planDigest||review.connectorRevision!==identity.revision||!Number.isSafeInteger(review.expiresAt)||review.expiresAt<=now()||review.expiresAt>now()+300000||!Array.isArray(review.readOnlyTools)||JSON.stringify(review.readOnlyTools)!==JSON.stringify(unique)||new Set(keys).size!==keys.length)fail('explicit reviewed read-only plan required');

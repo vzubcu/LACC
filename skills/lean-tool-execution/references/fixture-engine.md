@@ -11,3 +11,7 @@ Preview binds catalog revision, plan and policy digest, no calls. Run checks dig
 Validation: 27 isolated LTE tests on Linux Node 22.16.0. Full checkout, native platforms, installer and real host acceptance pending.
 
 Consolidation: compile copies its inputs and re-verifies normalized catalog integrity; run recompiles from the reviewed snapshot before comparing the digest. Numeric output is allowed only from an explicit count step, not an arbitrary scalar field. No authentication or general DLP guarantee.
+
+## Dynamic/conditional fixture extensions
+
+callFrom adds a bindings object (argument name -> step/path reference) alongside literal args. Bound values must be scalars and complete args are schema-checked before fixture lookup. choose takes condition, equals, whenTrue, whenFalse references (equals is a scalar literal); only the selected branch executes. Both branches are validated structurally; plannedCalls counts the worst conservative total across both. callBatch takes argsList of 1..16 literal argument objects; each call counts against the same budget, returns ordered result objects, and checks row/byte caps. It is sequential fixture batching, not parallel MCP. All three operators are explicitly refused by the connected adapter before discovery. The optional output.stringAllowlist maps unmasked field names to explicitly approved string values; if present, every unmasked string must match its field's list or the entire output is blocked. This is not DLP or inference protection. No actual live dynamic/conditional/parallel dispatch.

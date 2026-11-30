@@ -72,3 +72,5 @@ LTE-06b: explicit SDK v1/v2 request bridge and discovery capture authored; nine 
 ## Enterprise LTE-13–22
 
 LTE-13 actual SDK execution remains gated on reviewed installed dependency. LTE-14 persistent synthetic journal, LTE-15 bounded schema constraints, LTE-18 session fixture-cache library, LTE-19 advisory routing, LTE-21 regression decision implemented candidates. Seven isolated library tests PASS. LTE-16 dynamic/conditional calls, LTE-17 parallel MCP, LTE-20 advanced privacy and LTE-22 genuine isolation remain open. No production live writes.
+
+LTE-16 fixture dynamic arguments/lazy conditional selection, LTE-17 bounded sequential fixture batching, LTE-20 optional strict output string allowlist implemented candidates. Four isolated graph tests PASS; integrated/native tests pending. Live parallel calls and actual live dynamic review deferred until transport and authorization evidence. LTE-22 remains a separately validated external/native isolation track, not an unsafe local sandbox.
