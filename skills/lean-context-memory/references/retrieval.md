@@ -165,3 +165,7 @@ See [cross-language adapters](cross-language.md) for supported edges,
 limits and examples. Node/Git suffice; no `dotnet`, PHP, Composer or
 Python execution is performed. The new regression tests are authored
 only; there is no develop-release acceptance result yet.
+
+## LACC-06a preview: alternative lexical ranker
+
+Use `--ranking bm25` with Node search/context to opt into corpus IDF, field weights and identifier splitting. Default lexical ranking is unchanged; fallback is explicit and incomplete when ranking budgets are exceeded. Git/source review rules are independent of rank. Quality improvement must be measured against labeled held-out tasks, not inferred from the algorithm.
