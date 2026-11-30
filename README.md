@@ -55,7 +55,7 @@ Your agent retrieves relevant project facts, checks evidence, completes the task
 and maintains useful discoveries for the next session. Semantic verification
 remains the agent's responsibility.
 
-[Memory architecture and safety](docs/MEMORY_GUIDE.md)
+[Memory architecture and safety](docs/MEMORY_GUIDE.md) · [Try the demo](docs/DEMO.md)
 
 ## Skill catalog
 
@@ -85,9 +85,9 @@ token-saving percentage or full native platform certification is claimed.
 
 Try the skill, share feedback, report bugs or contribute a PR.
 
-[Open an issue](https://github.com/vzubcu/LACC/issues/new) ·
+[Open an issue](https://github.com/vzubcu/LACC/issues/new/choose) ·
 [Contributing guide](CONTRIBUTING.md) ·
-[Changelog](CHANGELOG.md)
+[Changelog](CHANGELOG.md) · [Security](SECURITY.md)
 
 If LACC is useful to you, consider starring the repository to support development.
 
