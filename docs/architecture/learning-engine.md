@@ -1,6 +1,6 @@
 # Continuous learning engine (LACC-08)
 
-**Proposed, not implemented.** Build on ML-1 task-end-review, existing fact format, private handoffs, CAS and transaction recovery. Learning means improved project knowledge and reviewed workflow guidance, not model training or uncontrolled instruction edits.
+**LACC-08a explicit candidate/review store authored; promotion workflow integration and host acceptance pending.** Build on ML-1 task-end-review, existing fact format, private handoffs, CAS and transaction recovery. Learning means improved project knowledge and reviewed workflow guidance, not model training or uncontrolled instruction edits.
 
 ## Lifecycle
 
@@ -19,3 +19,7 @@ A proposed skill-level improvement is a reviewable patch with rationale, fixture
 First complete ML-1 host tests. Fixtures: contradicted HOT hypothesis, useful verified lesson, dirty evidence, exact/near duplicate with different constraints, malicious instruction, secret, read-only task, repeated idempotent proposal, crash and concurrent writer. No candidate enters trusted search without reviewed promotion; correction/restore preserves unrelated facts. Evaluate lesson reuse and task quality across fresh Codex/Claude/Gemini/Roo sessions where supported. Account for reflection and maintenance cost in matched A/B runs. No self-improvement or token-saving claim without observed evidence.
 
 [ML-1 contract](../../skills/lean-context-memory/references/task-end-reconciliation.md) · [Benchmark plan](../../benchmarks/README.md)
+
+## LACC-08a candidate store preview
+
+Create a private `.lacc-proposals/lesson.json` containing `type` (lesson/correction/workflow), concise `claim`, up to eight `sources`, `test_outcome` and `limitations`. Run `learning-propose . --task ID --actor ACTOR --content-file .lacc-proposals/lesson.json --expect-head SHA`. `learning-list` lists metadata only; `learning-read --task ID --id DIGEST` returns explicitly requested untrusted content. `learning-review --task ID --id DIGEST --actor REVIEWER --decision accept-for-manual-promotion|reject|needs-review --expect-head SHA --reviewed` records an immutable advisory decision; acceptance requires current committed cited evidence. Contradictory decisions remain visible. No automatic canonical writes, lifecycle cleanup, semantic verification or skill modification. A reviewed operator must still use the existing canonical CAS/transaction workflow. Secret pattern rejection is defense-in-depth, not assurance. Native, concurrency, host reflection and measured lesson reuse remain pending.
