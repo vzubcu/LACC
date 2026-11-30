@@ -153,7 +153,7 @@ function offlineLocalCopySmoke(source, skills) {
   }
 }
 function usage() {
-  console.log('Usage: node tests/install_smoke.mjs [--source LOCAL_REPO] [--copy-only] [--offline-local] [--windows-system-proxy] [--prefer-windows-system-proxy] [--proxy-diagnostics]\\n' +
+  console.log('Usage: node tests/install_smoke.mjs [--source LOCAL_REPO] [--remote-source GITHUB_TREE_URL] [--copy-only] [--offline-local] [--windows-system-proxy] [--prefer-windows-system-proxy] [--proxy-diagnostics]\\n' +
     '--offline-local validates local copy/runtime only; external installer is NOT_VERIFIED.\\n' +
     '--windows-system-proxy discovers proxy unless explicitly configured.\\n' +
     '--prefer-windows-system-proxy overrides npm child proxy settings for this run only.\\n' +
@@ -169,6 +169,12 @@ function main() {
   const source = path.resolve(sourceIndex < 0 ? ROOT : argv[sourceIndex + 1]);
   const args = [...argv];
   if (sourceIndex >= 0) args.splice(sourceIndex, 2);
+  const remoteIndex=args.indexOf('--remote-source');
+  const remote=remoteIndex<0?null:args[remoteIndex+1];
+  if(remoteIndex>=0){
+    if(!remote||!/^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/tree\/[a-f0-9]{40}$/.test(remote))throw Error('remote source must be an exact GitHub tree SHA URL');
+    args.splice(remoteIndex,2);
+  }
   const copyOnly = args.includes('--copy-only');
   if (copyOnly) args.splice(args.indexOf('--copy-only'), 1);
   const offlineLocal = args.includes('--offline-local');
@@ -181,6 +187,7 @@ function main() {
     throw Error('choose one Windows proxy mode');
   const proxyDiagnostics = args.includes('--proxy-diagnostics');
   if (proxyDiagnostics) args.splice(args.indexOf('--proxy-diagnostics'), 1);
+  if (remote && (offlineLocal || proxyDiagnostics)) throw Error('remote source requires external installer validation');
   if (proxyDiagnostics && (offlineLocal || windowsProxy || preferWindowsProxy || copyOnly))
     throw Error('--proxy-diagnostics cannot be combined with installer options');
   if (offlineLocal && (windowsProxy || preferWindowsProxy))
@@ -202,6 +209,11 @@ function main() {
   if (!offlineLocal && !npx) {
     console.log('UNVERIFIED: npx-cli.js unavailable; do not invoke shell wrappers');
     return 3;
+  }
+  if(remote){
+    const revision=spawnSync('git',['-C',source,'rev-parse','--verify','HEAD'],{encoding:'utf8',timeout:15000,windowsHide:true});
+    const status=spawnSync('git',['-C',source,'status','--porcelain=v1','--untracked-files=all'],{encoding:'utf8',timeout:15000,windowsHide:true});
+    check(revision.status===0 && revision.stdout.trim()===remote.split('/').at(-1) && status.status===0 && !status.stdout.trim(),'remote SHA must match clean local catalog');
   }
   const skillsDir = path.join(source, 'skills');
   check(fs.statSync(skillsDir).isDirectory(), 'local skill catalog missing');
@@ -236,7 +248,7 @@ function main() {
   for (const mode of modes) {
     const target = fs.mkdtempSync(path.join(os.tmpdir(), 'lacc-install-smoke-'));
     try {
-      const cmd = [npx, '--yes', 'skills@1.7.4', 'add', source, '--skill',
+      const cmd = [npx, '--yes', 'skills@1.7.4', 'add', remote ?? source, '--skill',
         '*', '--agent', ...Object.keys(AGENTS), '-y',
         ...(mode === 'copy' ? ['--copy'] : [])];
       try {

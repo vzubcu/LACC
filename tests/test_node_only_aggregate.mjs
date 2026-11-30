@@ -1,5 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import { aggregateNative } from './aggregate_node_only.mjs';
 const head='a'.repeat(40), expected=['test_core.mjs','test_security.mjs'];
 const report = platform => ({schema:1, scope:'one-local-native-host', platform, head,
@@ -35,4 +40,31 @@ test('reject forged counts, skips, cancellations, duplicates and missing install
     const rows=reports();mutate(rows[1]);
     assert.equal(aggregateNative(rows,expected,head).platforms.linux,'INCOMPLETE_OR_FAIL');
   }
+});
+
+test('CLI checks exact checkout SHA, file boundaries and clean status',t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'lacc-matrix-cli-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const root=path.join(dir,'repo');fs.mkdirSync(path.join(root,'tests'),{recursive:true});
+  const cli=path.join(root,'tests/aggregate_node_only.mjs');
+  fs.copyFileSync(fileURLToPath(new URL('./aggregate_node_only.mjs',import.meta.url)),cli);
+  for(const name of expected)fs.writeFileSync(path.join(root,'tests',name),'// fixture\n');
+  const git=(...args)=>{const g=spawnSync('git',['-C',root,...args],{encoding:'utf8',timeout:15000,windowsHide:true});assert.equal(g.status,0,g.stderr);return g.stdout.trim();};
+  git('init','-q');git('config','user.name','Fixture');git('config','user.email','fixture@example.test');git('config','commit.gpgsign','false');git('config','core.hooksPath',path.join(root,'.disabled-hooks'));git('add','.');git('commit','-qm','fixture');
+  const sha=git('rev-parse','HEAD');
+  const files=reports().map(r=>{const file=path.join(dir,r.platform+'.json');fs.writeFileSync(file,JSON.stringify({...r,head:sha}));return file;});
+  const run=(args=files)=>spawnSync(process.execPath,[cli,...args],{cwd:root,encoding:'utf8',timeout:15000,windowsHide:true});
+  const accepted=run();assert.equal(accepted.status,0,accepted.stderr+accepted.stdout);
+  assert.equal(JSON.parse(accepted.stdout).release_gate,'NOT_PASSED');
+  const wrong=path.join(dir,'wrong.json');fs.writeFileSync(wrong,JSON.stringify(report('win32')));
+  assert.equal(run([wrong,...files.slice(1)]).status,1);
+  const malformed=path.join(dir,'bad.json');fs.writeFileSync(malformed,'{'.repeat(40));
+  assert.equal(run([malformed]).status,2);
+  const large=path.join(dir,'large.json');fs.writeFileSync(large,'x'.repeat(1024*1024+1));
+  assert.equal(run([large]).status,2);
+  const link=path.join(dir,'linked.json');
+  try{fs.symlinkSync(files[0],link,'file');assert.equal(run([link]).status,2);}
+  catch(e){if(!['EPERM','EACCES','ENOTSUP'].includes(e.code))throw e;t.diagnostic('file symlink unavailable');}
+  fs.writeFileSync(path.join(root,'dirty.txt'),'untracked');
+  assert.equal(run().status,2);
 });

@@ -20,11 +20,12 @@ if (flags.some(flag => !allowed.has(flag)) ||
 }
 
 function exec(bin, args, timeout = 15000) {
+  const env={...process.env,GIT_TERMINAL_PROMPT:'0',GCM_INTERACTIVE:'Never'};
+  delete env.NODE_TEST_CONTEXT;
   const r = spawnSync(bin, args, {
     cwd: root, encoding: 'utf8', windowsHide: true,
     timeout, maxBuffer: 16 * 1024 * 1024,
-    env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'Never',
-      NODE_TEST_CONTEXT: '' },
+    env,
   });
   return {
     code: r.status, signal: r.signal ?? null,

@@ -28,7 +28,7 @@ test('installer fails closed for unsupported flags and missing source', t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lacc-installer-args-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   for (const args of [['--unknown'], ['--source'],
-    ['--source', '--copy-only'], ['--copy-only', '--unknown']]) {
+    ['--source', '--copy-only'], ['--copy-only', '--unknown'], ['--remote-source'], ['--remote-source','https://github.com/vzubcu/LACC/tree/main'], ['--remote-source','https://github.com/vzubcu/LACC/tree/'+'a'.repeat(40),'--offline-local']]) {
     const result = exec(args, root);
     assert.equal(result.status, 1, result.stdout + result.stderr);
     assert.match(result.stderr, /FAIL/);

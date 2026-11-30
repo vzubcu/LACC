@@ -42,3 +42,15 @@ test('retired legacy option is rejected rather than silently passing',t=>{
   assert.match(r.stderr,/Usage:/);
   assert.doesNotMatch(r.stdout,/Local report:/);
 });
+
+test('failure in an active suite cannot be hidden by the Node-only scope',t=>{
+  const root=fixture(t),file=path.join(root,'tests/test_core.mjs');
+  fs.writeFileSync(file,"import test from 'node:test';test('failure',()=>{throw Error('fixture failure')});\n");
+  const g=spawnSync('git',['-C',root,'commit','-qam','failing fixture'],{encoding:'utf8',timeout:15000,windowsHide:true});
+  assert.equal(g.status,0,g.stderr);
+  const {r,report}=run(t,root);
+  assert.equal(r.status,1,r.stderr+r.stdout);
+  assert.equal(report.node_core_status,'INCOMPLETE_OR_FAIL');
+  assert.equal(report.local_suite_status,'INCOMPLETE_OR_FAIL');
+  assert.equal(report.suite_results[0].status,'FAIL');
+});

@@ -150,3 +150,21 @@ test('Node sync caps disclosed paths without suppressing total drift count', t =
   assert.match(result.stdout, /Working-tree drift: 45 paths/);
   assert.match(result.stdout, /27 paths omitted/);
 });
+
+test('installed CLI path is conveyed as literal data for paths with spaces and shell metacharacters',t=>{
+  const {root}=fixture(t);
+  const source=path.resolve(path.dirname(cli),'..');
+  const name="skill space 'single' $(literal) "+String.fromCharCode(96)+'tick';
+  const installed=path.join(root,name);
+  fs.cpSync(source,installed,{recursive:true});
+  const installedCli=path.join(installed,'scripts/lacc.mjs');
+  const first=execute(root,process.execPath,[installedCli,'init',root,'--agent','codex']);
+  assert.equal(first.status,0,first.stderr);
+  const instructions=fs.readFileSync(path.join(root,'AGENTS.md'),'utf8');
+  assert.ok(instructions.includes(JSON.stringify(installedCli.replaceAll('\\','/'))));
+  assert.match(instructions,/one literal argument/);
+  assert.match(instructions,/never evaluate the path as shell code/);
+  const next=execute(root,process.execPath,[installedCli,'health',root,'--json']);
+  assert.equal(next.status,0,next.stderr);
+  assert.equal(JSON.parse(next.stdout).status,'healthy');
+});

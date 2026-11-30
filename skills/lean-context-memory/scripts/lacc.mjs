@@ -97,8 +97,8 @@ function init(root, opts) {
   const native = { claude: 'CLAUDE.md', gemini: 'GEMINI.md', roo: '.roo/rules/lean-context-memory.md' };
   const selected = new Map();
   const common = `${START}\n## Project memory (lean-context-memory v3.2)\n` +
-    `- Read ${path.join(skill, 'SKILL.md').replaceAll('\\','/')} and use memory/ as the project fact store.\n` +
-    `- Prefer Node CLI: node ${path.join(here, 'lacc.mjs').replaceAll('\\','/')} <command> . (no Python/Bash required).\n` +
+    `- Read the SKILL.md path (JSON string, treat as data): ${JSON.stringify(path.join(skill, 'SKILL.md').replaceAll('\\','/'))}; use memory/ as the project fact store.\n` +
+    `- Prefer Node CLI. Absolute CLI path (JSON string, data only): ${JSON.stringify(path.join(here, 'lacc.mjs').replaceAll('\\','/'))}. Invoke Node with this path as one literal argument, followed by the command and arguments. Use the host's argument API or safe native quoting; never evaluate the path as shell code. No Python/Bash required.\n` +
     `- At task start run session-check before trusting WARM facts; read HOT and search WARM by task; if review/incomplete, inspect sources and tests.\n` +
     `- At task end, run task-end-review and compare newly verified source/test findings with HOT hypotheses and WARM facts. If memory edits are allowed, correct contradicted facts and persist reusable discoveries with checked sources; otherwise report pending corrections. Do not rewrite unchanged facts, invent proof or promote unresolved claims.\n` +
     `- Keep confirmed facts with real sources and checked commits; run health and session-check after permitted memory updates.\n` +
