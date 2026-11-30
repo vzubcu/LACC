@@ -5,7 +5,7 @@ Develop now contains offline implementation plus experimental read-only embeddin
 | Stage | Current evidence | Remaining acceptance |
 |---|---|---|
 | 00–05 | Designed and implemented bounded offline core; isolated fixtures | Full repository regression, native matrix, broader transform/schema/policy tests; no general DLP |
-| 06 | Injected-client library, mock tests only | Select and pin actual maintained SDK and lockfile, verify transport ingress limits, auth, negotiated protocol, real client and host tests |
+| 06 | Injected-client library, SDK v1/v2 bridge and 9 isolated bridge mock tests; actual SDK smoke authored | Execute real SDK smoke with independently reviewed pinned dependency/lockfile; verify ingress, auth, negotiated protocol, real v2 and host tests |
 | 07 | Synthetic review/expiry/replay/unknown-effect state machine | Trusted approval UI, durable journal, real non-destructive writes and upstream idempotency; no live writes until independently validated |
 | 08 | Explicit local digest-addressed fixture receipt registry | Real authenticated review, multi-writer and crash recovery acceptance; no automatic promotion |
 | 09 | Explicit compatible export inspection and bounded candidate selection | Same-project actual LACC export and native host integration; no canonical writes |
@@ -22,3 +22,7 @@ From a clean develop checkout:
 Current isolated result 51/51 on Linux Node 22.16.0. No full checkout, pinned installer or real host claim. DNS access to GitHub/npm registry unavailable in development container. Do not modify hosted workflow or run hosted CI for this gate. Record actual SHA, tool versions, exit codes, platform and failure logs. Existing memory runtime retirement gates remain separate and open.
 
 The byte benchmark uses synthetic data and correct output oracle, not an LLM benchmark. Report all four matched arms and quality, cold/warm separately. Never convert bytes into tokens or make a universal reduction claim.
+
+## LTE-06b evidence
+
+Nine isolated SDK bridge tests passed on Linux Node 22.16.0 (mock SDKs). Previous 51-test evidence is historical; the full suite at the new SHA has not run. Catalog capture regression and actual SDK v1 in-memory smoke are authored, not executed. See [bridge contract](../../skills/lean-tool-execution/references/sdk-bridge.md). No changes to memory runtime or hosted validation. Real writes and sandbox remain disabled.

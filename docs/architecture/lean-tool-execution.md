@@ -153,3 +153,7 @@ Explicit project-local catalog import validates metadata without persistence; bo
 ## Consolidated candidate
 
 [Acceptance ledger](lte-acceptance.md) is authoritative for current status. The offline core, explicit receipt registry, memory candidate selection and synthetic write-safety state machine are available in develop. Standalone copied skill demo and 51 isolated tests passed. Real SDK transport, actual write dispatch, genuine arbitrary-code isolation and real host/cost acceptance remain outstanding. No release tag or main promotion.
+
+## LTE-06b SDK bridge
+
+[Optional explicit SDK bridge](../../skills/lean-tool-execution/references/sdk-bridge.md) handles the documented v1/v2 request signatures with operator-provided client, per-request host approval, session bounds and sealed failure state. Catalog capture is explicit; actual SDK v1 in-memory smoke harness authored. Nine isolated mock tests passed; new capture and actual package smoke are unexecuted. Real transport/security/native acceptance remains open.

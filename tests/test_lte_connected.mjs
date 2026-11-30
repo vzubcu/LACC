@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {validateCatalog} from '../skills/lean-tool-execution/scripts/lte-catalog.mjs';
 import {compilePlan} from '../skills/lean-tool-execution/scripts/lte-engine.mjs';
-import {runConnectedReadOnly} from '../skills/lean-tool-execution/scripts/lte-connected.mjs';
+import {runConnectedReadOnly,captureConnectedCatalog} from '../skills/lean-tool-execution/scripts/lte-connected.mjs';
 function setup(){
  const identity={id:'demo',revision:'a'.repeat(64)},obj=properties=>({type:'object',properties,required:Object.keys(properties),additionalProperties:false});
  const tool={name:'read',description:'synthetic',inputSchema:obj({}),outputSchema:obj({rows:{type:'array',items:obj({id:{type:'integer'},secret:{type:'string'}})}}),annotations:{readOnlyHint:true}};
@@ -20,3 +20,5 @@ test('pagination cycle fails closed and never calls tools',async()=>{const f=set
 test('call failure never retries or echoes upstream error',async()=>{const f=setup(),orig=f.client.request;f.client.request=async(q,o)=>{if(q.method==='tools/call'){f.calls.push(q.method);throw Error('SECRET_CANARY');}return orig(q,o);};const r=await runConnectedReadOnly(f);assert.equal(r.status,'unknown_effect');assert.equal(r.externalCalls,1);assert.deepEqual(f.calls,['tools/list','tools/call']);assert.doesNotMatch(JSON.stringify(r),/SECRET_CANARY/);});
 test('unstructured or invalid output is not passed to model',async()=>{for(const payload of [{content:[{type:'text',text:'SECRET_CANARY'}]},{structuredContent:{rows:[{id:1,secret:'x',extra:'SECRET_CANARY'}]}}]){const f=setup();const orig=f.client.request;f.client.request=(q,o)=>q.method==='tools/list'?orig(q,o):Promise.resolve(payload);const r=await runConnectedReadOnly(f);assert.equal(r.status,'unknown_effect');assert.equal(r.output,null);assert.doesNotMatch(JSON.stringify(r),/SECRET_CANARY/);}});
 test('explicit deadline stops waiting without retry; late completion is not accepted',async()=>{const f=setup();f.policy.limits.maxMs=60;f.review.planDigest=compilePlan(f.plan,f.catalog,f.policy).planDigest;const orig=f.client.request;f.client.request=(q,o)=>q.method==='tools/list'?orig(q,o):new Promise((resolve,reject)=>{f.calls.push(q.method);o.signal.addEventListener('abort',()=>reject(Error('cancelled')),{once:true});});const r=await runConnectedReadOnly(f);assert.equal(r.status,'unknown_effect');assert.equal(r.externalCalls,1);assert.deepEqual(f.calls,['tools/list','tools/call']);});
+
+test('explicit catalog capture returns normalized snapshot for trusted host; no tool dispatch',async()=>{const f=setup();const c=await captureConnectedCatalog(f);assert.equal(c.catalog.revision,f.catalog.revision);assert.equal(c.pages,1);assert.deepEqual(f.calls,['tools/list']);await assert.rejects(captureConnectedCatalog({...f,identity:{id:'https://invalid',revision:f.identity.revision}}));assert.deepEqual(f.calls,['tools/list']);});

@@ -20,3 +20,5 @@ Historical release records remain [here](https://github.com/vzubcu/LACC/tree/4df
 ## Develop — LTE offline candidate
 
 See [LTE acceptance ledger](architecture/lte-acceptance.md). 51 isolated LTE tests and synthetic benchmark executed on Linux container Node 22.16.0; full repository/native/installer/host acceptance pending. The second skill remains develop-only; real MCP transport, external writes and arbitrary-code isolation are not certified. No real token/cost savings evidence.
+
+LTE-06b adds the explicit SDK bridge (9 isolated mock tests PASS); prior 51-test result is historical. Full regression, actual SDK smoke, native matrix and host acceptance pending. No main promotion.
