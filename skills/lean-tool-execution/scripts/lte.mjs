@@ -3,13 +3,16 @@ import { capabilities, route } from './lte-capabilities.mjs';
 import { LteError, fail, readLocalJson } from './lte-json.mjs';
 import { loadCatalog, catalogSummary, searchTools, describeTool } from './lte-catalog.mjs';
 import {compilePlan,previewPlan,runFixture} from './lte-engine.mjs';
-const HELP = 'Lean Tool Execution — LTE-05 fixture engine\nUsage:\n  node lte.mjs capabilities [--json] [--host-manifest FILE]\n  node lte.mjs route --tool-count N --result-bytes N [--json] [--host-manifest FILE]\n  node lte.mjs catalog import --file FILE\n  node lte.mjs tools search --catalog FILE --query TEXT [--detail name|description] [--limit N] [--expect-revision SHA256]\n  node lte.mjs tools describe --catalog FILE --id ID --expect-revision SHA256\n  node lte.mjs plan validate|preview --file FILE --catalog FILE --policy FILE\n  node lte.mjs run --plan FILE --catalog FILE --policy FILE --fixture FILE --expect DIGEST\nNo live MCP execution, network, writes or arbitrary code.\n';
+import {proposeWorkflow,reviewWorkflow,verifyWorkflow} from './lte-workflows.mjs';
+import {inspectMemory} from './lte-memory.mjs';
+import {compareMetrics} from './lte-metrics.mjs';
+const HELP = 'Lean Tool Execution — LTE offline engine\nUsage:\n  node lte.mjs capabilities [--json] [--host-manifest FILE]\n  node lte.mjs route --tool-count N --result-bytes N [--json] [--host-manifest FILE]\n  node lte.mjs catalog import --file FILE\n  node lte.mjs tools search --catalog FILE --query TEXT [--detail name|description] [--limit N] [--expect-revision SHA256]\n  node lte.mjs tools describe --catalog FILE --id ID --expect-revision SHA256\n  node lte.mjs plan validate|preview --file FILE --catalog FILE --policy FILE\n  node lte.mjs run --plan FILE --catalog FILE --policy FILE --fixture FILE --expect DIGEST\n  node lte.mjs workflow propose|review|verify --file PLAN --catalog FILE --policy FILE [options]\n  node lte.mjs memory inspect --contract FILE --context FILE\n  node lte.mjs metrics compare --file FILE\nNo live MCP execution, network, writes or arbitrary code.\n';
 function main(argv) {
   if (!argv.length || argv.length === 1 && ['--help','-h'].includes(argv[0])) { process.stdout.write(HELP); return; }
   if (Number(process.versions.node.split('.')[0]) < 22) fail('Node 22+ required');
   let [command,...args] = argv;
-  if (['catalog','tools','plan'].includes(command)) command+=' '+args.shift();
-  const definitions={capabilities:['--host-manifest'],route:['--host-manifest','--tool-count','--result-bytes'],'catalog import':['--file'],'tools search':['--catalog','--query','--detail','--limit','--expect-revision'],'tools describe':['--catalog','--id','--expect-revision'],'plan validate':['--file','--catalog','--policy'],'plan preview':['--file','--catalog','--policy'],run:['--plan','--catalog','--policy','--fixture','--expect']};
+  if (['catalog','tools','plan','workflow','memory','metrics'].includes(command)) command+=' '+args.shift();
+  const definitions={capabilities:['--host-manifest'],route:['--host-manifest','--tool-count','--result-bytes'],'catalog import':['--file'],'tools search':['--catalog','--query','--detail','--limit','--expect-revision'],'tools describe':['--catalog','--id','--expect-revision'],'plan validate':['--file','--catalog','--policy'],'plan preview':['--file','--catalog','--policy'],run:['--plan','--catalog','--policy','--fixture','--expect','--receipt'],'workflow propose':['--file','--catalog','--policy','--name'],'workflow review':['--file','--catalog','--policy','--name','--expect','--decision'],'workflow verify':['--file','--catalog','--policy','--receipt'],'memory inspect':['--contract','--context'],'metrics compare':['--file']};
   if (!Object.hasOwn(definitions,command)) fail('unsupported command; see --help');
   const options = new Map();
   const allowed = new Set(['--json',...definitions[command]]);
@@ -25,10 +28,17 @@ function main(argv) {
   let result;
   if(command==='capabilities') result=capabilities(declaration);
   else if(command==='route') result=route({toolCount:number('--tool-count'),resultBytes:number('--result-bytes'),declaration});
-  else if(command.startsWith('plan ')||command==='run') {
+  else if(command==='memory inspect') result=inspectMemory(readLocalJson(process.cwd(),options.get('--contract'),8192),readLocalJson(process.cwd(),options.get('--context'),8192));
+  else if(command==='metrics compare') result=compareMetrics(readLocalJson(process.cwd(),options.get('--file'),262144,30000));
+  else if(command.startsWith('plan ')||command.startsWith('workflow ')||command==='run') {
+
     const root=process.cwd(),catalog=loadCatalog(root,options.get('--catalog'));
     const compiled=compilePlan(readLocalJson(root,options.get(command==='run'?'--plan':'--file'),262144,30000),catalog,readLocalJson(root,options.get('--policy')));
-    result=command==='run'?runFixture(compiled,readLocalJson(root,options.get('--fixture'),2097152,200000),options.get('--expect')):previewPlan(compiled);
+    if(command==='run') {if(options.has('--receipt'))verifyWorkflow(compiled,readLocalJson(root,options.get('--receipt')));result=runFixture(compiled,readLocalJson(root,options.get('--fixture'),2097152,200000),options.get('--expect'));}
+    else if(command==='workflow propose') result=proposeWorkflow(compiled,options.get('--name'));
+    else if(command==='workflow review') result=reviewWorkflow(compiled,options.get('--name'),options.get('--expect'),options.get('--decision'));
+    else if(command==='workflow verify') result=verifyWorkflow(compiled,readLocalJson(root,options.get('--receipt')));
+    else result=previewPlan(compiled);
   } else {
     const catalog=loadCatalog(process.cwd(),options.get(command==='catalog import'?'--file':'--catalog'));
     if(command==='catalog import') result=catalogSummary(catalog);

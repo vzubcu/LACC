@@ -44,3 +44,7 @@ See [fixture engine contract](references/fixture-engine.md) and `tests/test_lte_
 ## Optional connected-client embedding
 
 [LTE-06 adapter candidate](references/connected-client.md) accepts an explicitly authorized, already-connected client in trusted embedding code. CLI remains offline; real SDK and transport acceptance pending. No live write dispatch. 34/34 isolated LTE tests passed, including seven mock-client cases.
+
+## Reuse, optional memory and measurement
+
+[Workflow receipts, memory export and benchmark contracts](references/reuse-and-metrics.md). Offline fixture reuse and read-only metadata compatibility; no authenticated approval or live permission. 42/42 isolated LTE tests passed. Run the offline benchmark from a checkout with `node benchmarks/lte/fixture-benchmark.mjs`. Actual tokens/cost unmeasured.

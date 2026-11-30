@@ -1,5 +1,9 @@
 # Changes
 
+## LTE-08a/09a/11a — reuse, memory compatibility and metrics (candidate)
+
+- Portable fixture review receipts, optional explicit memory-export metadata, four-arm paired reported metrics and offline synthetic byte/quality benchmark. 42/42 isolated LTE tests passed. No authenticated review, canonical writes, actual token/cost savings or native acceptance claim.
+
 ## LTE-06a — optional read-only client embedding (candidate)
 
 - Recheck bounded paginated tool catalog and reviewed literal plan before dispatch through caller-supplied trusted client. No auto-connect, writes, retries or raw output. 34 isolated LTE tests passed including seven mock client cases; actual SDK/transport acceptance pending.

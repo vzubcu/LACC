@@ -70,7 +70,7 @@ remains the agent's responsibility.
 | Skill | Status |
 |---|---|
 | [lean-context-memory](skills/lean-context-memory/README.md) — source-backed project memory | Available |
-| [lean-tool-execution](skills/lean-tool-execution/README.md) — local discovery and deterministic fixture workflows | Experimental develop only (LTE-05) |
+| [lean-tool-execution](skills/lean-tool-execution/README.md) — local discovery, deterministic workflows, optional client adapter and measurement | Experimental develop only |
 | .NET development | Planned |
 | Security and compliance | Planned |
 

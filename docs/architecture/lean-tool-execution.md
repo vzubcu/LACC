@@ -145,3 +145,7 @@ Explicit project-local catalog import validates metadata without persistence; bo
 ## LTE-06a connected-client candidate
 
 [Embedding adapter](../../skills/lean-tool-execution/references/connected-client.md) uses a caller-supplied trusted connected client and independently reviewed read-only policy. Seven mock tests passed; actual SDK version/lockfile, ingress bounds, transport/auth/protocol and real host acceptance remain open. LTE-07 live writes deliberately unavailable. No standalone live CLI.
+
+## LTE-08a/09a/11a candidate
+
+[Reuse and metrics](../../skills/lean-tool-execution/references/reuse-and-metrics.md): explicit fixture receipts, memory compatibility metadata, four-arm paired metrics and offline byte benchmark. 42 isolated tests passed. Persistent registry, trusted host integration, live write journal, isolated code and native/real host acceptance remain open.
