@@ -9,3 +9,5 @@ Policy lte.policy.v1 exact keys schema,catalogRevision,allowedTools,limits,outpu
 Preview binds catalog revision, plan and policy digest, no calls. Run checks digest; fixture digest identifies synthetic data, not authorization. Result lte.result.v1 reports steps, fixture calls, bytes and coverage; complete refers to requested plan, not external source completeness. Partial/blocked exit 3, invalid input exit 2. Output byte bound includes newline. No token estimates. See test_lte_engine.mjs for reproducible fixtures and negative cases.
 
 Validation: 27 isolated LTE tests on Linux Node 22.16.0. Full checkout, native platforms, installer and real host acceptance pending.
+
+Consolidation: compile copies its inputs and re-verifies normalized catalog integrity; run recompiles from the reviewed snapshot before comparing the digest. Numeric output is allowed only from an explicit count step, not an arbitrary scalar field. No authentication or general DLP guarantee.

@@ -11,8 +11,9 @@ export function hostDeclaration(value) {
 export function capabilities(declaration = null) {
   const host = declaration === null ? {host:'unknown', evidence:'not-observed', features:Object.fromEntries(FEATURES.map(k=>[k,'unknown']))} : hostDeclaration(declaration);
   return { schema:'lte.capabilities.v1', stage:'LTE-11-candidate', runtime:{node:process.versions.node, platform:process.platform, arch:process.arch},
-    host, implemented:['capabilities','route','catalog import','tools search','tools describe','plan validate','plan preview','run (fixture only)','workflow propose','workflow review','workflow verify','memory inspect','metrics compare'], planned:['standalone MCP transport','live writes','isolated code','native acceptance'],
+    host, implemented:['capabilities','route','catalog import','tools search','tools describe','plan validate','plan preview','run (fixture only)','workflow propose','workflow review','workflow verify','memory inspect','memory context','metrics compare','demo','workflow list','workflow store'], planned:['standalone MCP transport','live writes','isolated code','native acceptance'],
     policy:{network:false, externalCalls:false, writes:false, arbitraryCode:false, autoInstall:false, hostSessionAccess:false},
+    localArtifacts:{workflowStore:'explicit-only'},
     acceptance:{native:'UNVERIFIED', host:'UNVERIFIED', tokenSavings:'NOT_MEASURED'},
     note:'Host declarations are not verified capabilities or permissions.' };
 }

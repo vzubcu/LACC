@@ -132,6 +132,10 @@ function verifyLteRuntime(installed, cwd) {
   const route = JSON.parse(run('LTE route', process.execPath, [cli, 'route', '--tool-count', '2', '--result-bytes', '1024'], cwd, 10000).stdout);
   check(route.schema === 'lte.route.v1' && route.authorizationGranted === false &&
     route.executionAvailable === false, 'LTE route must be advisory');
+  const demo = JSON.parse(run('LTE independent demo', process.execPath, [cli, 'demo'], cwd, 10000).stdout);
+  check(demo.schema === 'lte.demo.v1' && demo.status === 'complete' &&
+    demo.result.output.value === 5000 && demo.result.externalCalls === 0,
+    'LTE installed fixture demo invalid');
 }
 function offlineLocalCopySmoke(source, skills) {
   const target = fs.mkdtempSync(path.join(os.tmpdir(), 'lacc-offline-install-'));

@@ -1,12 +1,13 @@
 # Lean Tool Execution
 
-Independent experimental second skill of LACC. LTE-05 adds a deterministic synthetic fixture workflow interpreter to capability routing and catalog discovery. It does not dispatch live MCP calls.
+Independent experimental second skill of LACC. The offline candidate provides capability routing, catalog discovery, deterministic synthetic workflows, local receipt reuse and explicit memory selection. The CLI does not dispatch live MCP calls.
 
 Requires Node.js 22+; no dependencies, Python, Bash, Git or memory skill needed by these commands. Node 22.20+ is required by the separate pinned skills installer.
 
 From the repository root on a clean develop checkout:
 
 ```sh
+node skills/lean-tool-execution/scripts/lte.mjs demo
 node skills/lean-tool-execution/scripts/lte.mjs capabilities --json
 node skills/lean-tool-execution/scripts/lte.mjs route --tool-count 20 --result-bytes 100000
 node --test tests/test_lte_foundation.mjs
@@ -48,3 +49,7 @@ See [fixture engine contract](references/fixture-engine.md) and `tests/test_lte_
 ## Reuse, optional memory and measurement
 
 [Workflow receipts, memory export and benchmark contracts](references/reuse-and-metrics.md). Offline fixture reuse and read-only metadata compatibility; no authenticated approval or live permission. 42/42 isolated LTE tests passed. Run the offline benchmark from a checkout with `node benchmarks/lte/fixture-benchmark.mjs`. Actual tokens/cost unmeasured.
+
+## Consolidated offline candidate
+
+[Consolidated contracts](references/consolidated-contracts.md). 51/51 isolated LTE tests passed on Linux Node 22.16.0, including standalone copied skill demo, explicit receipt storage, snapshot revalidation and write safety simulation. No external writes or arbitrary code. The native matrix and real SDK/host acceptance remain pending. See [LTE acceptance](../../docs/architecture/lte-acceptance.md).

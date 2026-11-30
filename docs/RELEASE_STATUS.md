@@ -16,3 +16,7 @@ Follow the [native runbook](CONSOLIDATED_VALIDATION_RUNBOOK.md),
 [validation gate](VALIDATION_GATE.md) and [retirement ledger](LEGACY_RETIREMENT_LEDGER.md).
 Track results in [issue #72](https://github.com/vzubcu/LACC/issues/72).
 Historical release records remain [here](https://github.com/vzubcu/LACC/tree/4dfe286d803b97fcaaa9daecbdd7a3e4ebb2c960/docs/RELEASE_STATUS.md).
+
+## Develop — LTE offline candidate
+
+See [LTE acceptance ledger](architecture/lte-acceptance.md). 51 isolated LTE tests and synthetic benchmark executed on Linux container Node 22.16.0; full repository/native/installer/host acceptance pending. The second skill remains develop-only; real MCP transport, external writes and arbitrary-code isolation are not certified. No real token/cost savings evidence.

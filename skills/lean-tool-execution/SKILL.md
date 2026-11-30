@@ -1,11 +1,11 @@
 ---
 name: lean-tool-execution
-description: Advisory routing and bounded local tool catalog discovery for tool-heavy AI tasks; select schemas only when needed. Experimental LTE-05 foundation, no live MCP connector or arbitrary code execution.
+description: Advisory routing and bounded local tool catalog discovery for tool-heavy AI tasks; select schemas only when needed. Experimental offline engine with bounded workflows, explicit local reuse and optional memory context. No live CLI MCP or arbitrary code execution.
 ---
 
 # Lean Tool Execution
 
-**Current scope: LTE-05 foundation on develop.** Local synthetic fixture DAG execution is available. Live MCP, general DLP and arbitrary code remain unavailable.
+**Current scope: LTE offline candidate on develop; real host acceptance pending.** Local synthetic fixture DAG execution is available. Live MCP, general DLP and arbitrary code remain unavailable.
 
 For a task with multiple tools or large estimated outputs:
 
@@ -19,10 +19,12 @@ For local tool metadata, use an explicitly provided reviewed catalog snapshot (s
 
 For synthetic fixture execution follow [fixture engine](references/fixture-engine.md): use explicit catalog, operator-reviewed policy and plan; preview, then run with the exact digest. Do not use real sensitive data. A digest is not authorization. Treat blocked/partial results as incomplete.
 
-LTE-05 never calls MCP tools, executes model-generated code, starts a sandbox, mutates files, accesses host sessions or installs dependencies. Never bypass host restrictions. If Node is unavailable, continue with direct authorized host tools. Do not claim measured token savings.
+The CLI never calls live MCP tools, executes model-generated code, starts a sandbox, accesses host sessions or installs dependencies. Default commands are read-only; only explicit reviewed workflow store writes a local receipt. Never bypass host restrictions. If Node is unavailable, continue with direct authorized host tools. Do not claim measured token savings.
 
 See [runtime contract](references/execution-contract.md) and [security](references/security.md).
 
 An optional trusted application embedding adapter is described in [connected-client.md](references/connected-client.md). Do not instantiate or use it from model-generated code to bypass host permissions; actual SDK and host acceptance are pending. The CLI remains fixture-only and never authorizes or performs live writes.
 
-For reviewed synthetic workflows, use the portable review receipt contract in [reuse-and-metrics.md](references/reuse-and-metrics.md); receipts do not grant authority. Optional explicit memory exports provide compatibility metadata only. Keep quality gates and missing measurements visible; never convert byte reductions into token savings.
+For reviewed synthetic workflows, use the portable review receipt contract in [reuse-and-metrics.md](references/reuse-and-metrics.md); receipts do not grant authority. Optional explicit memory exports provide compatibility metadata; only an explicitly authorized memory context request discloses bounded candidates, not HOT text. Keep quality gates and missing measurements visible; never convert byte reductions into token savings.
+
+Run the self-contained `demo` to verify the installed offline path. See [consolidated contracts](references/consolidated-contracts.md) for registry, memory selection and write-simulation limits.
