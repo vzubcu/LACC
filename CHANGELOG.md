@@ -1,5 +1,9 @@
 # Changes
 
+## LTE-03–05 — offline fixture workflows (candidate)
+
+- Add revision-bound DAG preview, explicit policy, restricted closed schema validation, eight local operators, bounded fixture execution and scalar output projection/masking. No live MCP, general DLP, arbitrary code or external writes. 27 isolated LTE tests passed; full acceptance pending.
+
 ## LTE-02 — Local tool catalog (candidate)
 
 - Add explicit local catalog validation, deterministic lexical discovery, bounded progressive disclosure and revision-bound one-tool schema lookup. Reject duplicate JSON keys; no live MCP calls, persistence or authorization. 17/17 isolated LTE tests passed on Node 22.16.0; native acceptance pending.

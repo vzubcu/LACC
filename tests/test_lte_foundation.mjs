@@ -52,5 +52,5 @@ test('project path boundary and symlink rejection do not disclose contents',t=>{
 });
 test('copied skill CLI works without memory skill, repo root or dependencies',t=>{
   const dir=fixture(t),installed=path.join(dir,'standalone skill');fs.cpSync(skill,installed,{recursive:true});
-  const r=spawnSync(process.execPath,[path.join(installed,'scripts/lte.mjs'),'capabilities'],{cwd:dir,encoding:'utf8',timeout:10000,windowsHide:true});assert.equal(r.status,0,r.stderr);assert.equal(JSON.parse(r.stdout).stage,'LTE-02');
+  const r=spawnSync(process.execPath,[path.join(installed,'scripts/lte.mjs'),'capabilities'],{cwd:dir,encoding:'utf8',timeout:10000,windowsHide:true});assert.equal(r.status,0,r.stderr);assert.equal(JSON.parse(r.stdout).stage,'LTE-05');
 });
