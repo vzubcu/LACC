@@ -27,6 +27,14 @@ These tools remain bounded and advisory. Git freshness is not semantic
 truth; reference discovery is not a compiler-grade call graph; ML-1 is
 not an automatic learning hook. Optional legacy helpers remain available.
 
+## Planning baseline (LACC-01)
+
+At the audit on 2026-11-30, main and develop both pointed to `485ac0d1fcb0759dea5aa69cf6db53d8ff32bfd0`.
+The revised roadmap defines future work; it adds no runtime capability or test evidence.
+Use the exact current candidate SHA when coordinating new acceptance runs;
+[issue #47](https://github.com/vzubcu/LACC/issues/47) historical results remain historical.
+No GitHub Release or new version is implied. See [architecture](ARCHITECTURE.md).
+
 ## Evidence and outstanding acceptance
 
 | Scope | Evidence |

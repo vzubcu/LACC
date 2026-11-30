@@ -65,7 +65,7 @@ remains the agent's responsibility.
 | .NET development | Planned |
 | Security and compliance | Planned |
 
-[Explore the roadmap](ROADMAP.md)
+[Explore the roadmap](ROADMAP.md) · [Architecture and planned context/learning engines](docs/ARCHITECTURE.md)
 
 ## Documentation
 
