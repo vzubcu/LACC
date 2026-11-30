@@ -1,5 +1,7 @@
 # Maintaining LACC
 
+Please follow our [code of conduct](CODE_OF_CONDUCT.md) and use the [security policy](SECURITY.md) for vulnerability reporting. Use the [issue forms](https://github.com/vzubcu/LACC/issues/new/choose) for bugs, feature proposals and native validation reports. Never include real private memory or customer source in evidence.
+
 LACC means Lean Agent Capabilities Collection: portable skills for AI agents. Skills may
 cover different languages and domains; each catalog entry must state its actual requirements
 and supported operations. Keep planned skills separate from available entries. Use stable,
