@@ -38,7 +38,7 @@ Read-only commands: capabilities, read, search, health, doctor and sync (without
 `reference-scan` (bounded lexical candidates, not a resolved call graph),
 and `signatures` (multi-language heuristics). Exact Python AST is not available in the Node runtime; `--require-ast` fails closed without probing or invoking Python. The Node CLI also has transaction preview/apply/recovery
 functions for the separately documented canonical memory workflow.
-Node candidates now cover reviewed maintenance and detailed benchmark imports. Historical Python/Bash files are archived outside the installed skill for explicit differential validation, not active runtime use;
+Node candidates now cover reviewed maintenance and detailed benchmark imports. Historical Python/Bash files are retired from the active checkout and preserved in Git history;
 no native Windows/Linux/macOS release validation has been completed
 for the stacked feature branches. See
 [BF migration contract](../../../docs/BASH_FREE_RUNTIME_MIGRATION.md).
@@ -53,7 +53,7 @@ Use the host's available file read/search/edit and Git tools when available. Man
 node --test tests/test_node_runtime.mjs
 ```
 
-Node-only consolidated validation is the default (`node tests/run_consolidated.mjs`); use `--installer` for opt-in installation or `--legacy` for the separate historical differential gate. Node tests create isolated temporary Git repositories and do not require Bash or Python. Windows and Linux parity should be validated on a real Windows workstation and at least one Linux runtime. No GitHub Actions workflows or runners are added. See also the existing Python suite for regression parity. Results from helper tests cannot establish token savings.
+Node-only consolidated validation runs every current Node suite (`node tests/run_consolidated.mjs`); use `--installer` for opt-in external installation. Historical differential mode is retired from this checkout. Native Windows, Linux and macOS acceptance remains pending; helper tests cannot establish token savings.
 
 ## Develop preview: RD-4 optional JS/TS alias and private parser cache
 
@@ -128,11 +128,11 @@ Windows/Linux execution; no pass claim is made here.
 
 ## UR-4 preview: advisory context pressure
 
-`node <skill_dir>/scripts/lacc.mjs context-pressure --used-context-tokens N --context-window W --json` uses explicit host measurements; `--input-tokens` is a proxy and `--codex-trace FILE|-` reads only an explicitly provided bounded trace. No compact command or writes occur. Retain the Python helper until differential/native acceptance.
+`node <skill_dir>/scripts/lacc.mjs context-pressure --used-context-tokens N --context-window W --json` uses explicit host measurements; `--input-tokens` is a proxy and `--codex-trace FILE|-` reads only an explicitly provided bounded trace. No compact command or writes occur. Historical Python helper is available only in Git history.
 
 ## UR-4 preview: reported session totals
 
-`node <skill_dir>/scripts/lacc.mjs session-totals baseline.jsonl optimized.jsonl --json` compares matched reported totals only (including unsuccessful or expensive attempts). No token breakdown or cost inferred. Quality blocked returns 1, invalid input returns 2. Python remains available until acceptance.
+`node <skill_dir>/scripts/lacc.mjs session-totals baseline.jsonl optimized.jsonl --json` compares matched reported totals only (including unsuccessful or expensive attempts). No token breakdown or cost inferred. Quality blocked returns 1, invalid input returns 2. Historical comparisons remain unverified.
 
 ## UR-4 preview: usage-report
 
@@ -140,7 +140,7 @@ Windows/Linux execution; no pass claim is made here.
 
 ## UR-4 preview: reviewed maintenance
 
-`node <skill_dir>/scripts/lacc.mjs memory-maintain compact . --json` previews exact duplicate removal. `memory-maintain revalidate . --topic architecture.md --line N --reviewed --json` previews a reviewed source-backed change. Apply only with explicit `--reviewed --apply --expect DIGEST`; private proposals and transaction journal remain for review. Do not automatically promote or delete facts. Retain legacy Python until native and differential acceptance.
+`node <skill_dir>/scripts/lacc.mjs memory-maintain compact . --json` previews exact duplicate removal. `memory-maintain revalidate . --topic architecture.md --line N --reviewed --json` previews a reviewed source-backed change. Apply only with explicit `--reviewed --apply --expect DIGEST`; private proposals and transaction journal remain for review. Do not automatically promote or delete facts. Use disposable fixtures until native acceptance.
 
 ## LACC-05a context preview
 

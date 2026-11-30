@@ -1,126 +1,35 @@
 # Consolidated acceptance gate: develop -> main
 
-**Status: NOT COMPLETE for the integrated public distribution.**
-The additional owner-authorized LACC-02–10 preview promotion does not pass this gate. Use the exact resulting main SHA for the next local validation round; outstanding scope is tracked in [issue #72](https://github.com/vzubcu/LACC/issues/72).
-The owner authorized a 2026-11-30 early distribution exception; see
-[release status](RELEASE_STATUS.md). This gate remains open and no native
-certification or passed full-suite result is implied. Historical evidence follows.
+**M5e candidate: source retirement implemented, acceptance NOT COMPLETE.**
+The current checkout uses Node and Git. Historical Python/Bash sources and
+tests have been removed from the checkout but remain in [Git history](https://github.com/vzubcu/LACC/tree/4dfe286d803b97fcaaa9daecbdd7a3e4ebb2c960).
+This is the owner's implementation-before-testing decision, not an assertion
+of semantic parity or a waiver of release criteria. Main remains the previous
+public preview until promotion.
 
- An earlier Windows agent
-run reported 34 Node tests passed and one optional Python-parity skip on
-the former PR #23 head. Fixes were incorporated via PR #26, and RD-1
-changes were added later. **No complete validation of current develop has
-been run.** Do not advertise develop as the stable release.
+## 1. Exact-SHA native checks
 
-**Historical integration candidate (after PR #40, BF feature drafts; not the current baseline):**
-`integration/bash-free-v4-windows-stabilization-20261113`
-includes the PR #40 source corrections and the BF-1..BF-7
-Node/installer/test work. The earlier Windows 19/19 suite report
-does **not** validate this new combined SHA. New native BF acceptance must use one explicitly selected current candidate commit across three OSes with the
-[BF-7 matrix](BASH_FREE_ACCEPTANCE_MATRIX.md), including Linux/macOS
-legacy shell parity. The Node installer intentionally no longer has
-a Bash prerequisite. Real generated host responses and a reviewed
-integration diff are required before promoting to `main`.
+Follow the [current runbook](CONSOLIDATED_VALIDATION_RUNBOOK.md).
+Run `node tests/run_consolidated.mjs --installer` on clean native Windows,
+Linux and macOS with Node 22.20+ and Git. Aggregate using
+`node tests/aggregate_node_only.mjs` with all three reviewed reports.
+No hosted actions for local integration. No skips, missing results or failed
+installer modes may be called PASS.
 
-**Hard constraints:** local execution, no hosted GitHub Actions, no
-auto-merges into main, preserve user memory and private handoffs.
+## 2. Legacy assertion review
 
-**New RD-5/CR-5 local tooling (authored, NOT EXECUTED):**
-[consolidated native runbook](CONSOLIDATED_VALIDATION_RUNBOOK.md).
-On a clean native Windows/Linux/macOS develop checkout run
-`node tests/run_consolidated.mjs` (explicit `--installer` only where
-installer prerequisites and network are approved). Review the
-resulting **private** JSON/logs. With three same-SHA reviewed reports,
-run `node tests/aggregate_consolidated.mjs win.json linux.json mac.json`.
-This aggregation never proves actual Codex/Claude/Gemini/Roo responses,
-host delivery or user notification; release is still NOT PASSED.
+Review the [retirement ledger](LEGACY_RETIREMENT_LEDGER.md) against the
+historical test oracle. Exact AST support was intentionally removed:
+strict requests fail closed, heuristic results are not exact syntax coverage.
+Record every remaining difference as reviewed parity, a resolved regression,
+or an explicitly accepted behavior change. The older oracle is not an active
+runtime requirement. Do not infer parity merely from a command mapping.
 
-The authored `tests/test_consolidated_validation_contract.mjs` confirms
-that missing/forged/mismatched-platform reports do not become release
-certificates. These tests are NOT executed under the current workflow.
-Do not mark any item PASS until an actual command exits successfully and
-the relevant assertions are reviewed.
+## 3. Installer and real agents
 
-## M5d scope separation
-
-The new active Node-only native matrix uses `tests/aggregate_node_only.mjs`
-and the [current runbook](CONSOLIDATED_VALIDATION_RUNBOOK.md). It requires
-three same-HEAD clean native reports, complete Node suite counts and
-installer PASS on each platform; it does not require Python. Historical
-legacy parity, assertion retirement, real-agent response and security gates
-remain open and separate. No report from a prior SHA counts for this candidate.
-
-## 1. Freeze scope and record evidence
-
-```powershell
-git fetch origin
-git switch develop
-git pull --ff-only origin develop
-git status --short
-node --version
-git --version
-```
-
-Record branch SHA, OS, Node, Python, Git versions, command exits and any
-skips. Leave personal memory files untouched unless using an isolated
-fixture. On Windows, Git Bash and WSL are NOT required for Node tests.
-
-## 2. Run the Node tests locally
-
-```powershell
-node --test tests/test_node_runtime.mjs
-node --test tests/test_session_check.mjs
-node --test tests/test_memory_migration.mjs
-node --test tests/test_dependency_staleness.mjs
-node --test tests/test_multiagent_handoff.mjs
-node --test tests/test_canonical_cas.mjs
-node --test tests/test_memory_transaction.mjs
-node --test tests/test_dependency_graph_contract.mjs
-node --test tests/test_reverse_dependency_impact.mjs
-node --test tests/test_memory_conflict_findings.mjs
-node --test tests/test_cross_language_dependency_impact.mjs
-node --test tests/test_memory_evidence_chains.mjs
-node --test tests/test_agent_disclosure_protocol.mjs
-node --test tests/test_disclosure_ux.mjs
-node --test tests/test_rd4_semantic_cache_portability.mjs
-node --test tests/test_answer_level_disclosure.mjs
-```
-
-Tests expected after implementation and review: Windows isolated Git PATH,
-no Git fail-closed, start-of-session drift/overflow, reviewed backup and
-tamper detection, indirect permission-module drift and incomplete import
-resolution, idempotent task handoffs and tampered handoff rejection.
-
-If a Node test hangs, enable `LACC_TEST_DEBUG=1` in the session. Each Git
-child process has an explicit timeout. Missing binaries must fail or
-skip explicitly; they must never masquerade as a pass.
-
-## 3. Cross-runtime and installer parity (optional tool prerequisites)
-
-```powershell
-node --test tests/test_node_python_parity.mjs
-```
-
-CPython 3.9+ is required for meaningful parity results. A skipped parity
-test does **not** prove Node and Python agree. Run the full Python tests in
-a local Python-capable environment:
-
-```bash
-python3 -m unittest discover -s tests -v
-```
-
-The experimental BF-5 Node-only installer smoke test needs npm/npx,
-Git and Node 22.20+, but no Python or Bash. The retained historical
-Python installer test still needs Bash and is separate. The full
-installer smoke may
-fetch an npm package. Run it only in a supported local container/VM:
-
-```bash
-python3 tests/install_smoke.py
-```
-
-No GitHub Actions minutes or hosted runners are needed. Use Linux Docker
-locally when Git Bash is broken on Windows.
+Use pinned copy/link and exact remote catalog smoke when approved. Inspect
+actual Codex/Claude/Gemini/Roo responses as specified below. A successful
+installer or Node-only report is not a release certificate.
 
 ## 4. Security and consistency checklist
 
@@ -271,19 +180,11 @@ criterion must be executed and evaluated before
 - All assertions are authored, **not run** before consolidated develop
   acceptance. No hosted GitHub Actions.
 
-## Bash-free migration acceptance (BF-7/BF-8; experimental)
+## Runtime retirement acceptance
 
-The staged BF-1..BF-6 implementation cannot be promoted solely because
-the Node command names exist. Use [BF acceptance matrix](BASH_FREE_ACCEPTANCE_MATRIX.md)
-for same-SHA native Windows/Linux/macOS results, memory preservation,
-safety/parity with old helper outputs, isolated installer and actual
-agent-generated responses. Run `node tests/run_consolidated.mjs --bash-free`
-as a **partial Node-core check**. Its report explicitly leaves legacy
-Python tests unverified; it is not a release certificate. On platforms
-where Bash is executable, run the **unmodified** legacy POSIX tests
-separately to prove historical behavior is retained. On Windows with
-`Bash/E_ACCESSDENIED`, mark them SKIPPED/UNVERIFIED, never PASS.
-No hosted Actions or `main` merge until validation and manual review.
+The current checkout has no legacy executables. Use the three-host Node-only
+matrix and review historical assertions separately, as described in the ledger.
+No historical Python/Bash result establishes current native acceptance.
 
 ## Platform matrix (release-blocking for macOS support)
 

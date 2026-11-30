@@ -58,7 +58,7 @@ export function aggregateNative(reports, expected, head) {
 }
 function main() {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-  const expected = fs.readdirSync(path.join(root, 'tests')).filter(n => /^test_[a-z0-9_-]+\.mjs$/i.test(n) && n !== 'test_node_python_parity.mjs').sort();
+  const expected = fs.readdirSync(path.join(root, 'tests')).filter(n => /^test_[a-z0-9_-]+\.mjs$/i.test(n)).sort();
   const git = args => spawnSync('git', ['-C', root, ...args], {encoding:'utf8', timeout:15000, windowsHide:true});
   const revision = git(['rev-parse','--verify','HEAD']), status = git(['status','--porcelain=v1','--untracked-files=all']);
   if (revision.status !== 0 || status.status !== 0 || status.stdout.trim()) throw Error('clean candidate checkout with Git required');

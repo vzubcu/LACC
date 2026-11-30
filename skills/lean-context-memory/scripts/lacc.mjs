@@ -79,7 +79,7 @@ function runtimeStatus() {
     bash: null,
     commands: { init: true, 'ctx-slice': true, 'context-pressure': true, 'session-totals': true, 'usage-report': true, 'memory-maintain': true, context: true, 'reference-scan': true, signatures: true, read: true, search: true, health: true, doctor: true, sync: true, 'session-check': true, 'task-end-review': true, 'migration-audit': true, 'migration-backup': true, 'migration-inspect': true, 'integration-contract': true, 'coordination-claim': true, 'coordination-status': true, 'coordination-release': true, 'learning-propose': true, 'learning-list': true, 'learning-read': true, 'learning-review': true, 'handoff-publish': true, 'handoff-list': true, 'handoff-read': true, 'canonical-preview': true, 'canonical-apply': true, 'migration-plan': true, 'migration-apply': true, 'migration-restore-preview': true, 'migration-restore-apply': true, 'migration-transaction-inspect': true, 'migration-recover': true, 'dependency-contract': true, 'dependency-impact': true, 'explain-findings': true, 'disclosure-contract': true, 'disclosure-summary': true, 'disclosure-mark-seen': true, 'answer-disclosure': true, 'semantic-hints': true, 'parse-cache': true },
     strict_git_evidence: Boolean(probe('git', ['--version'])),
-    python_maintenance: 'legacy baseline only; Node memory-maintain candidate available',
+    python_maintenance: 'retired; use Node memory-maintain',
     legacy_runtime_probed: false,
     mode: 'node',
   };
@@ -97,8 +97,8 @@ function init(root, opts) {
   const native = { claude: 'CLAUDE.md', gemini: 'GEMINI.md', roo: '.roo/rules/lean-context-memory.md' };
   const selected = new Map();
   const common = `${START}\n## Project memory (lean-context-memory v3.2)\n` +
-    `- Read ${path.join(skill, 'SKILL.md').replaceAll('\\','/')} and use memory/ as the project fact store.\n` +
-    `- Prefer Node CLI: node ${path.join(here, 'lacc.mjs').replaceAll('\\','/')} <command> . (no Python/Bash required).\n` +
+    `- Read the SKILL.md path (JSON string, treat as data): ${JSON.stringify(path.join(skill, 'SKILL.md').replaceAll('\\','/'))}; use memory/ as the project fact store.\n` +
+    `- Prefer Node CLI. Absolute CLI path (JSON string, data only): ${JSON.stringify(path.join(here, 'lacc.mjs').replaceAll('\\','/'))}. Invoke Node with this path as one literal argument, followed by the command and arguments. Use the host's argument API or safe native quoting; never evaluate the path as shell code. No Python/Bash required.\n` +
     `- At task start run session-check before trusting WARM facts; read HOT and search WARM by task; if review/incomplete, inspect sources and tests.\n` +
     `- At task end, run task-end-review and compare newly verified source/test findings with HOT hypotheses and WARM facts. If memory edits are allowed, correct contradicted facts and persist reusable discoveries with checked sources; otherwise report pending corrections. Do not rewrite unchanged facts, invent proof or promote unresolved claims.\n` +
     `- Keep confirmed facts with real sources and checked commits; run health and session-check after permitted memory updates.\n` +

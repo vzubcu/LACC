@@ -10,23 +10,22 @@ import { parseNodeTestSummary } from './consolidated_reporter.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const flags = process.argv.slice(2);
-const allowed = new Set(['--node-only', '--bash-free', '--installer', '--legacy']);
-const legacy = flags.includes('--legacy');
+const allowed = new Set(['--node-only', '--bash-free', '--installer']);
 if (flags.some(flag => !allowed.has(flag)) ||
-    flags.includes('--node-only') && flags.includes('--bash-free') ||
-    legacy && (flags.includes('--node-only') || flags.includes('--bash-free'))) {
-  console.error('Usage: node tests/run_consolidated.mjs [--node-only | --bash-free | --legacy] [--installer]');
+    flags.includes('--node-only') && flags.includes('--bash-free') || new Set(flags).size !== flags.length) {
+  console.error('Usage: node tests/run_consolidated.mjs [--node-only | --bash-free] [--installer]');
   process.exitCode = 2;
 } else {
   run();
 }
 
 function exec(bin, args, timeout = 15000) {
+  const env={...process.env,GIT_TERMINAL_PROMPT:'0',GCM_INTERACTIVE:'Never'};
+  delete env.NODE_TEST_CONTEXT;
   const r = spawnSync(bin, args, {
     cwd: root, encoding: 'utf8', windowsHide: true,
     timeout, maxBuffer: 16 * 1024 * 1024,
-    env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'Never',
-      PYTHONDONTWRITEBYTECODE: '1' },
+    env,
   });
   return {
     code: r.status, signal: r.signal ?? null,
@@ -52,27 +51,6 @@ function fsCaseSensitive() {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 }
-function pythonCandidate() {
-  const commands = process.env.LACC_PYTHON
-    ? [[process.env.LACC_PYTHON, []]]
-    : process.platform === 'win32'
-      ? [['py', ['-3']], ['python', []], ['python3', []]]
-      : [['python3', []], ['python', []]];
-  for (const [bin, prefix] of commands) {
-    const version = commandVersion(bin, [...prefix, '--version']);
-    const match = version?.match(/Python (\d+)\.(\d+)/);
-    if (match && (Number(match[1]) > 3 ||
-        (Number(match[1]) === 3 && Number(match[2]) >= 9)))
-      return { bin, prefix, version };
-  }
-  return null;
-}
-function pythonUnitSummary(output) {
-  const count = output.match(/Ran (\d+) tests? in [\d.]+s/);
-  const skipped = output.match(/skipped=(\d+)/);
-  return { tests: count ? Number(count[1]) : null,
-    skipped: skipped ? Number(skipped[1]) : 0 };
-}
 function run() {
   let head;
   try { head = git('rev-parse', '--verify', 'HEAD'); }
@@ -85,15 +63,14 @@ function run() {
   }
   const output = fs.mkdtempSync(path.join(os.tmpdir(), 'lacc-validation-'));
   const node = commandVersion(process.execPath, ['--version']);
-  const py = legacy ? pythonCandidate() : null;
   const baseline = {
     schema: 1, scope: 'one-local-native-host',
     head, branch: git('rev-parse', '--abbrev-ref', 'HEAD'),
     platform: process.platform, arch: process.arch, os_release: os.release(),
     node, git: commandVersion('git', ['--version']),
-    python: py?.version ?? null,
-    validation_mode: legacy ? 'legacy-differential' : 'node-only',
-    legacy_check: legacy ? 'UNVERIFIED' : 'NOT_RUN',
+    python: null, // report compatibility field, no interpreter is probed
+    validation_mode: 'node-only',
+    legacy_check: 'NOT_RUN',
     filesystem_case_sensitive: fsCaseSensitive(),
     repo_status_before: 'clean',
     started_at: new Date().toISOString(),
@@ -107,8 +84,7 @@ function run() {
     release_eligible: false,
   };
   const suites = fs.readdirSync(path.join(root, 'tests'))
-    .filter(name => /^test_[a-z0-9_-]+\.mjs$/i.test(name) &&
-      (legacy || name !== 'test_node_python_parity.mjs'))
+    .filter(name => /^test_[a-z0-9_-]+\.mjs$/i.test(name))
     .sort((a, b) => a.localeCompare(b, 'en'));
   if (!suites.length) {
     console.error('No Node test suites found. Aborting without a PASS claim.');
@@ -120,38 +96,27 @@ function run() {
     const res = exec(bin, args, timeout);
     const combined = res.stdout + '\n' + res.stderr;
     const tap = label.endsWith('.mjs') ? parseNodeTestSummary(combined) : null;
-    const pyUnit = label === 'python-unittest' ? pythonUnitSummary(combined) : null;
     const status = label === 'installer-smoke' && !res.error && res.code === 3
       ? 'UNVERIFIED'
       : res.error || res.code !== 0 ? 'FAIL'
       : tap && (!tap.complete || tap.failed !== 0 || tap.skipped !== 0 || tap.todo !== 0 || tap.cancelled !== 0) ? 'INCOMPLETE'
-      : pyUnit && (pyUnit.tests === null || pyUnit.tests < 1 || pyUnit.skipped !== 0)
-        ? 'INCOMPLETE' : 'PASS';
+      : 'PASS';
     const reason = res.error ?? (status === 'UNVERIFIED'
       ? 'optional-installer-prerequisite-unavailable'
       : res.code !== 0 ? 'nonzero-exit' :
-        tap?.incomplete_reason ?? (pyUnit?.skipped ? 'python-unittest-skipped' :
-          status === 'INCOMPLETE' ? 'incomplete-python-summary' : null));
+        tap?.incomplete_reason ?? (status === 'INCOMPLETE' ? 'incomplete-node-summary' : null));
     fs.writeFileSync(path.join(output, label.replace(/[^a-z0-9_.-]/gi, '_') + '.log'),
       '$ ' + [bin, ...args].join(' ') + '\n' + res.stdout + '\n' + res.stderr, { mode: 0o600 });
     baseline.suite_results.push({
       suite: label, status, exit_code: res.code, signal: res.signal,
       error: res.error, status_reason: reason, duration_ms: Date.now() - started,
-      ...tap, ...pyUnit,
+      ...tap,
     });
     process.stdout.write(label + ': ' + status + ' (exit=' + res.code +
       (reason ? ', reason=' + reason : '') + ')\n');
   }
   for (const file of suites) executeSuite(file, process.execPath,
     ['--test', '--test-reporter=tap', 'tests/' + file]);
-  if (legacy) {
-    if (py) executeSuite('python-unittest', py.bin,
-      [...py.prefix, '-m', 'unittest', 'discover', '-s', 'tests', '-v']);
-    else baseline.suite_results.push({suite:'python-unittest',status:'UNVERIFIED',reason:'explicit legacy run: Python 3.9+ unavailable'});
-    baseline.legacy_check = baseline.suite_results.filter(row =>
-      ['test_node_python_parity.mjs','python-unittest'].includes(row.suite))
-      .every(row => row.status === 'PASS') ? 'PASS' : 'INCOMPLETE_OR_FAIL';
-  }
   if (flags.includes('--installer')) {
     // BF-5 opt-in smoke uses Node only: no Bash/WSL/Python prerequisite.
     // Exit 3 means a missing installer prerequisite, never a PASS.
@@ -159,7 +124,7 @@ function run() {
     baseline.installer_check = baseline.suite_results.at(-1).status;
   }
   baseline.node_core_status = baseline.suite_results
-    .filter(row => row.suite.endsWith('.mjs') && row.suite !== 'test_node_python_parity.mjs')
+    .filter(row => row.suite.endsWith('.mjs'))
     .every(row => row.status === 'PASS') ? 'PASS' : 'INCOMPLETE_OR_FAIL';
   baseline.repo_status_after = git('status', '--porcelain=v1', '--untracked-files=all')
     ? 'DIRTY_AFTER_TESTS' : 'clean';

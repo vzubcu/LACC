@@ -2,7 +2,7 @@
 
 **Requirements:** Git and Node.js 22.20+ for the documented installer flow.
 The bundled core runtime supports Node.js 22+; Bash, WSL and Python are not
-required for its commands. Maintenance and usage reporting have Node candidates. Python/Bash are retained only for explicit migration differential review; exact Python AST is unavailable in the Node CLI.
+required for its commands. Maintenance and usage reporting use Node candidates. Python/Bash are retired from the current checkout; exact Python AST is unavailable in the Node CLI.
 
 From your project directory:
 

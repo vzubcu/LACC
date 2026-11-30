@@ -39,7 +39,7 @@ Full native platform and agent-host acceptance is tracked separately.
 
 ## Runtime requirements
 
-The M5b candidate installs only the Node.js runtime and Git-backed skill files. Historical Python/Bash scripts are isolated outside the installable catalog under `legacy/ur4` for explicit migration testing. The candidate still requires native validation before promotion; no exact AST parity is claimed.
+The Universal Runtime 4.0 candidate uses Node.js and Git only. Python and Bash executables and their test harness have been removed from the active checkout. Historical sources remain available in Git history. Node 22.20+ (Node 24 recommended) and npm/network access are required for external installer validation. Native validation, assertion review and release acceptance are pending; no exact Python AST parity is claimed.
 
 ## Quick start
 

@@ -9,7 +9,7 @@ description: Use for task-aware recall of source-backed project decisions and le
 
 Maintain a small working context with source-backed facts. Detect tools first:
 when Node.js 22+ and Git are available use the cross-platform Node CLI below;
-Python/Bash are historical differential baselines, not active runtime dependencies. No WSL required. If Node is
+Python/Bash executables are retired; they are not runtime dependencies. No WSL required. If Node is
 unavailable, use [runtime fallback](references/runtime.md) with available
 native file/Git tools; **never claim unchecked facts are verified**.
 
@@ -79,10 +79,9 @@ copy of stdin. It is not a trusted memory check. See
 Without Node, use the host's native tools to inspect
 files and Git; mark unverified evidence honestly, and do not stamp automatically.
 Node now includes experimental reviewed revalidation/compaction and
-benchmark import candidates; use legacy helpers until differential/native
-acceptance establishes parity. It now has a general candidate reference scan, which
+benchmark import candidates; use the documented Node commands and disclose unverified behavior until native acceptance. It now has a general candidate reference scan, which
 is distinct from the existing optional reverse dependency impact graph.
-Exact Python AST extraction is not provided by the Node runtime; results are explicitly heuristic. Legacy helpers are archived outside the installed skill for differential acceptance only. Do not invoke them in normal agent workflows.
+Exact Python AST extraction is not provided by the Node runtime; results are explicitly heuristic. Historical helpers exist only in Git history. Do not invoke retired commands.
 
 ## Task-end memory reconciliation (ML-1; host acceptance pending)
 

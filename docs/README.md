@@ -10,7 +10,7 @@ Choose the guide that fits your task. The public README focuses on what LACC off
 | [Benchmarking](BENCHMARKING.md) | Real usage measurements, A/B experiments, quality checks |
 | [Demonstration](DEMO.md) | Reproducible CLI recall and source drift, genuine agent recording guide |
 | [Publishing](PUBLISHING.md) | Static site and social preview setup |
-| [Skill guide](../skills/lean-context-memory/README.md) | Detailed skill operations, migration and optional legacy helpers |
+| [Skill guide](../skills/lean-context-memory/README.md) | Detailed skill operations, migration and Node-only helpers |
 
 ## Engineering references
 

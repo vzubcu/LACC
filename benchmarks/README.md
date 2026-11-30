@@ -10,8 +10,8 @@ packaging. The handoff exercise validates one workflow. None is a token-economy 
 Run the regression tests locally, with no model calls or GitHub Actions:
 
 ```bash
-python3 -m unittest discover -s tests -p 'test_memory_doctor.py' -v
-python3 -m unittest discover -s tests -p 'test_memory_search.py' -v
+node --test tests/test_memory_conflict_findings.mjs
+node --test tests/test_node_source_trust.mjs
 ```
 
 The tests cover stale source detection, invalid keys, review-state facts,
@@ -27,7 +27,7 @@ sessions. Neither the doctor nor the retrieval tool records token usage.
 
 ## Memory v3.0 retrieval quality (offline)
 
-The local test `tests/test_memory_search.py` contains a deliberately
+The local test `tests/test_node_source_trust.mjs` contains a deliberately
 synthetic **3-query Recall@5 acceptance fixture**, covering source-backed
 architecture, decisions and lessons. It also checks deterministic rank,
 UTF-8 output budgets, stale-source fail-closed behavior and review labels.
@@ -35,7 +35,7 @@ UTF-8 output budgets, stale-source fail-closed behavior and review labels.
 Run without model/API usage or GitHub Actions:
 
 ```bash
-python3 -m unittest discover -s tests -p 'test_memory_search.py' -v
+node --test tests/test_node_source_trust.mjs
 ```
 
 This fixture is a regression test, **not empirical project-wide recall or
@@ -79,14 +79,14 @@ Record which native auto-memory features are enabled; avoid accidental double-me
 
 For Claude Agent inside Rider using JetBrains AI, Session explorer can expose
 per-session total tokens when that analytics view is available. Use the
-standalone `scripts/session-totals.py` comparator; do not convert context-window
+`node <skill_dir>/scripts/lacc.mjs session-totals` comparator; do not convert context-window
 percentages or AI Credits into token estimates. Use separate matched sessions,
 the same model/configuration/fixture, a settled total and independently
 verified quality. The schema, example and constraints are documented in the
 [benchmark protocol](../skills/lean-context-memory/references/benchmark.md#jetbrains-rider-agent-session-totals).
 If totals cannot be obtained, the experiment is unmeasured.
 
-Codex `exec --json` uses `usage-report.py capture-codex-exec`, not
+Codex `exec --json` uses `node <skill_dir>/scripts/lacc.mjs usage-report capture-codex-exec`, not
 `capture-codex` (which handles internal rollout logs).
 
 ## Dataset and report contract
@@ -110,7 +110,7 @@ Raw traces may contain private source, prompts or secrets; they are not automati
 
 ### Node session-total comparison candidate (UR-4 M4)
 
-`node <skill_dir>/scripts/lacc.mjs session-totals baseline.jsonl optimized.jsonl --json` reads two explicit bounded JSONL files with the existing session-totals fields. No discovered sessions or estimated counts; quality must pass for any savings claim. Keep the Python comparator until differential and native acceptance. This tool is not real-agent benchmark data.
+`node <skill_dir>/scripts/lacc.mjs session-totals baseline.jsonl optimized.jsonl --json` reads two explicit bounded JSONL files with the existing session-totals fields. No discovered sessions or estimated counts; quality must pass for any savings claim. Historical comparator is preserved in Git history; native acceptance pending. This tool is not real-agent benchmark data.
 
 ### Node usage-report candidate
 

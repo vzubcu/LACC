@@ -28,7 +28,7 @@ body:
   - type: input
     id: versions
     attributes:
-      label: OS, Node, Git, Python (if used), agent versions
+      label: OS, Node, npm, Git, agent versions
     validations:
       required: true
   - type: textarea
