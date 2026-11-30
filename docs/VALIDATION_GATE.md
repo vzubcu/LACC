@@ -1,6 +1,7 @@
 # Consolidated acceptance gate: develop -> main
 
 **Status: NOT COMPLETE for the integrated public distribution.**
+The additional owner-authorized LACC-02–10 preview promotion does not pass this gate. Use the exact resulting main SHA for the next local validation round; outstanding scope is tracked in [issue #72](https://github.com/vzubcu/LACC/issues/72).
 The owner authorized a 2026-11-30 early distribution exception; see
 [release status](RELEASE_STATUS.md). This gate remains open and no native
 certification or passed full-suite result is implied. Historical evidence follows.

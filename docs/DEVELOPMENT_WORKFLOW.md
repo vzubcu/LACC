@@ -56,6 +56,10 @@ standard validation policy. See [release status](RELEASE_STATUS.md) for evidence
 outstanding checks and the previous main rollback SHA. No unverified result is
 marked PASS. Future certified releases still require the full validation gate.
 
+## Additional recorded exception: 2026-11-30 (LACC-02–10 preview)
+
+The owner explicitly requested promoting the integrated PR #57–71 candidate to main before local testing, with validation performed on the resulting main SHA. This is a separate, limited distribution exception, not a general waiver or certified release. Track outstanding work in issue #72, keep legacy helpers and the previous public SHA as rollback reference. Subsequent certified releases require the normal gate; no unexecuted check is PASS.
+
 ## Local usage
 
 For development:
