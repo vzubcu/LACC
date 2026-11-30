@@ -30,3 +30,7 @@ Nine isolated SDK bridge tests passed on Linux Node 22.16.0 (mock SDKs). Previou
 ## Enterprise foundation
 
 LTE-14/15/18/19/21 candidates: seven isolated library tests passed on Node 22.16.0; engine and CLI integration not executed. Persistent simulation is not a live approval journal; fixture cache is not a live cache; adaptive advice is not a scheduler. Actual SDK validation, dynamic/conditional calls, parallel live reads, advanced privacy, real sandbox, native and full-suite acceptance remain pending. See skill references/enterprise-foundation.md.
+
+## LTE-16/17/20 fixture extensions
+
+Four isolated graph and disclosure tests passed on Linux Node 22.16.0. The integrated engine regression is authored and not executed. Dynamic/conditional/batch execution is fixture-only; no live parallel dispatch. Strict allowlisted string values add a deterministic output guard, not general DLP. Native matrix, actual SDK and isolation remain open.

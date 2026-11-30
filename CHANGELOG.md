@@ -1,5 +1,9 @@
 # Changes
 
+## LTE fixture execution extensions (candidate)
+
+- Demand-driven conditional fixtures, schema-checked dynamic scalar bindings, sequential batches and optional strict string-value output policy. Connected adapter rejects new operators before any external request. Four isolated graph tests passed; integrated tests pending. No live parallel dispatch or arbitrary code.
+
 ## LTE enterprise foundations (candidate)
 
 - Persistent synthetic replay/recovery journal, extended schema bounds, bounded session fixture cache, adaptive advice and quality-gated regression decision. Seven isolated library tests passed; integrated validation pending. No real writes or sandbox.
