@@ -148,3 +148,7 @@ Windows/Linux execution; no pass claim is made here.
 ## UR-4 preview: reviewed maintenance
 
 `node <skill_dir>/scripts/lacc.mjs memory-maintain compact . --json` previews exact duplicate removal. `memory-maintain revalidate . --topic architecture.md --line N --reviewed --json` previews a reviewed source-backed change. Apply only with explicit `--reviewed --apply --expect DIGEST`; private proposals and transaction journal remain for review. Do not automatically promote or delete facts. Retain legacy Python until native and differential acceptance.
+
+## LACC-05a context preview
+
+`node <skill_dir>/scripts/lacc.mjs context . --query "tenant isolation" --max-bytes 8192 --json` returns one bounded JSON context with coverage, source-checked candidates, matched warning details and optional HOT text. It is read-only; inspect current code and tests and disclose material withheld evidence. Existing helper verification is reused, not yet a single shared pass. No measured savings or host certification.
