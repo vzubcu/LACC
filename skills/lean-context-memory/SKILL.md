@@ -150,7 +150,7 @@ See [ML-1 operating contract](references/task-end-reconciliation.md).
 - For concurrent task handoffs, use [multi-agent](references/multi-agent.md); all handoff messages are unverified proposals, never auto-promoted into source-backed facts.
 - For reviewed concurrent canonical file updates, use `canonical-preview` and `canonical-apply` with an exact `--expect` digest and `--reviewed`; inspect current Git sources first. This is single-file CAS, not multi-file transactions.
 - For bounded search, signature extraction and private log handling, read [exploration](references/exploration.md).
-- For provider/Codex token measurement use `scripts/usage-report.py`; for JetBrains per-session reported totals, use `scripts/session-totals.py`. Read [benchmark protocol](references/benchmark.md) and never infer tokens from context percentages.
+- For provider/Codex token measurement use `node <skill_dir>/scripts/lacc.mjs usage-report`; for JetBrains per-session reported totals, use `node <skill_dir>/scripts/lacc.mjs session-totals`. Read [benchmark protocol](references/benchmark.md) and never infer tokens from context percentages.
 
 The default recall limit is 8192 UTF-8 bytes per read, including notices. Disk caps are optional.
 The index remains at most 60 lines/4096 UTF-8 bytes; the checkpoint at most 30 lines/2048 bytes.

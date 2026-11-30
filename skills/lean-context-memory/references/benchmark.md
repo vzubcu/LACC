@@ -11,7 +11,7 @@
 
 ## Matched runs
 
-Run the relative `scripts/usage-report.py` examples below from this skill directory,
+Run the relative `lacc.mjs usage-report` examples below from this skill directory,
 or replace the script path with its installed absolute path.
 
 Use paired end-to-end runs; do not infer token savings from lines, bytes or compressed text length.
@@ -55,7 +55,7 @@ Export these complete responses from the agent's API harness; host-specific sess
 The collector imports records locally and makes no model/API requests.
 
 ```bash
-python3 scripts/usage-report.py capture-api provider-responses.jsonl --format anthropic \
+node scripts/lacc.mjs usage-report capture-api provider-responses.jsonl --format anthropic \
   --task-id source-rename --pair-id 1 --model EXACT_REPORTED_MODEL_VERSION \
   --fixture-commit FIXTURE_COMMIT --config-id AGENT_VERSION_EFFORT_TOOLS_ID \
   --cache-mode cold --quality passed > baseline.jsonl
@@ -86,17 +86,17 @@ the benchmark operator must ensure whole-run coverage. Unsupported logs fail or 
 ### Optional: capture a complete Codex CLI session
 
 ```bash
-python3 scripts/usage-report.py capture-codex /path/to/baseline-session.jsonl \
+node scripts/lacc.mjs usage-report capture-codex /path/to/baseline-session.jsonl \
   --task-id source-rename --pair-id 1 --model EXACT_MODEL_VERSION \
   --fixture-commit FIXTURE_COMMIT --config-id HARNESS_EFFORT_TOOLS_ID \
   --cache-mode cold --quality passed > baseline.jsonl
 
-python3 scripts/usage-report.py capture-codex /path/to/optimized-session.jsonl \
+node scripts/lacc.mjs usage-report capture-codex /path/to/optimized-session.jsonl \
   --task-id source-rename --pair-id 1 --model EXACT_MODEL_VERSION \
   --fixture-commit FIXTURE_COMMIT --config-id HARNESS_EFFORT_TOOLS_ID \
   --cache-mode cold --quality passed > optimized.jsonl
 
-python3 scripts/usage-report.py compare baseline.jsonl optimized.jsonl --json
+node scripts/lacc.mjs usage-report compare baseline.jsonl optimized.jsonl --json
 ```
 
 Use `--quality passed` only after checking actual acceptance results; default quality is unverified.
@@ -132,7 +132,7 @@ stream to `capture-codex` (which expects internal `event_msg/token_count`).
 From a complete, fresh Codex exec JSONL stream:
 
 ```bash
-python3 scripts/usage-report.py capture-codex-exec /private/baseline-exec.jsonl \
+node scripts/lacc.mjs usage-report capture-codex-exec /private/baseline-exec.jsonl \
   --task-id auth-check --pair-id 1 --model EXACT_CONFIGURED_MODEL \
   --fixture-commit EXACT_APP_COMMIT --config-id PINNED_AGENT_CONFIG \
   --cache-mode cold --quality unverified > baseline.jsonl
@@ -172,7 +172,7 @@ reported data. After independent acceptance checks, set
 `quality_passed` to true or false, without dropping failures.
 
 ```bash
-python3 scripts/session-totals.py baseline.jsonl optimized.jsonl --json
+node scripts/lacc.mjs session-totals baseline.jsonl optimized.jsonl --json
 ```
 
 The total-only comparator reports aggregate savings, matched median/range,
@@ -207,7 +207,7 @@ Raw measurements remain visible, including increased output or lower cache reuse
 For price estimates, explicitly supply current per-million uncached-input, cached-input and output rates:
 
 ```bash
-python3 scripts/usage-report.py compare baseline.jsonl optimized.jsonl \
+node scripts/lacc.mjs usage-report compare baseline.jsonl optimized.jsonl \
   --input-rate INPUT_RATE --cached-input-rate CACHED_RATE --output-rate OUTPUT_RATE
 ```
 

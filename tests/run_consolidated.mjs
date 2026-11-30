@@ -124,7 +124,7 @@ function run() {
     const status = label === 'installer-smoke' && !res.error && res.code === 3
       ? 'UNVERIFIED'
       : res.error || res.code !== 0 ? 'FAIL'
-      : tap && (!tap.complete || tap.failed !== 0 || tap.skipped !== 0 || tap.todo !== 0) ? 'INCOMPLETE'
+      : tap && (!tap.complete || tap.failed !== 0 || tap.skipped !== 0 || tap.todo !== 0 || tap.cancelled !== 0) ? 'INCOMPLETE'
       : pyUnit && (pyUnit.tests === null || pyUnit.tests < 1 || pyUnit.skipped !== 0)
         ? 'INCOMPLETE' : 'PASS';
     const reason = res.error ?? (status === 'UNVERIFIED'

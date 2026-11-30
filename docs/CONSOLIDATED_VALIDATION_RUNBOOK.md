@@ -55,10 +55,7 @@ Attach `report.json` and the **failed-suite** logs; summaries alone
 cannot distinguish source regression from Git/Python/Windows fixture
 configuration. The runner does not upload diagnostics.
 
-The runner executes all discovered `tests/test_*.mjs` suites separately
-with timeouts, then Python unit tests if Python 3.9+ is available.
-It **does not** install Python, Git, npm packages or agent CLIs.
-If optional Python parity is unavailable, report INCOMPLETE/UNVERIFIED.
+The runner defaults to Node-only suites (including the independent source-trust regression), excluding the historical Python differential suite. `--legacy` explicitly adds that differential suite and Python unittest. It never installs runtimes. Missing or failed requested legacy checks remain INCOMPLETE/UNVERIFIED.
 No success can be inferred from a skipped test, missing Git, or failing
 exit code. Captured TAP totals and exit codes are saved per suite.
 
@@ -68,23 +65,14 @@ It refuses a dirty checkout. Reports can contain stack traces, private
 workspace paths and environment information: **inspect/redact before
 sharing publicly**. Do not commit raw reports or real agent transcripts.
 
-For a deliberately **partial** Node-only check (not release acceptance):
+Default Node-only validation (aliases: `--node-only`, `--bash-free`):
 
 ```sh
-node tests/run_consolidated.mjs --node-only
+node tests/run_consolidated.mjs
+node tests/run_consolidated.mjs --installer
 ```
 
-For **experimental BF-4 Bash-free Node core acceptance**, run:
-
-```sh
-node tests/run_consolidated.mjs --bash-free
-```
-
-This runs the Node suites (including optional Node/Python parity), reports
-`node_core_status` separately and explicitly marks the old Python
-`unittest` integration suite UNVERIFIED. Do **not** interpret a
-`node_core_status: PASS` as release acceptance: legacy Bash tests and
-real host/OS checks are still mandatory where appropriate.
+The local status applies only to the selected scope. Legacy is explicitly `NOT_RUN`; this is not legacy parity or overall release acceptance. For migration evidence, explicitly run `node tests/run_consolidated.mjs --legacy` on a supported host. Legacy checks remain required for physical retirement until the migration gate is updated with reviewed evidence.
 
 For redacted corporate proxy diagnosis use
 `node tests/install_smoke.mjs --proxy-diagnostics` first.

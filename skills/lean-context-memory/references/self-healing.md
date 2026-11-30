@@ -31,18 +31,18 @@ For a flagged key:
 - Change/remove obsolete claims only in a reviewed diff; do not delete
   independently valid security invariants or decisions.
 - Never select the newest verified commit as the automatic winner.
-- Run memory-health.py and relevant tests before stamping ACTIVE_STATE.
+- Run health and relevant tests before stamping ACTIVE_STATE.
 
 ## Diagnose and propose review actions
 
 Run on demand after health warnings or a major refactor:
 
 ```bash
-python3 <skill_dir>/scripts/memory-doctor.py . --json
-python3 <skill_dir>/scripts/memory-doctor.py . --limit 10 --max-bytes 4000
+node <skill_dir>/scripts/lacc.mjs doctor . --json
+node <skill_dir>/scripts/lacc.mjs doctor . --limit 10 --max-bytes 4000
 ```
 
-`memory-doctor.py` is read-only. It reports issue types, affected topic lines,
+`doctor` is read-only. It reports issue types, affected topic lines,
 candidate source paths and safe review actions without printing raw file
 contents or rewriting memory.
 
@@ -63,7 +63,7 @@ Response budgets use project `load_bytes` (default 8192) or
 1 MiB per topic and 1000 accepted facts. Incomplete coverage is disclosed;
 absence of an issue in an incomplete scan is **not** evidence of safety.
 
-`memory-health.py` remains authoritative for structural checks,
+`health` remains authoritative for structural checks,
 unsupported prose, index/checkpoint limits and complete provenance.
 The doctor is a bounded, supplemental triage tool.
 
@@ -72,13 +72,13 @@ The doctor is a bounded, supplemental triage tool.
 After inspecting current source code and relevant passing tests:
 
 ```bash
-python3 <skill_dir>/scripts/memory-maintain.py revalidate . --topic architecture.md --line 5 --reviewed
+node <skill_dir>/scripts/lacc.mjs memory-maintain revalidate . --topic architecture.md --line 5 --reviewed
 ```
 
 This prints a preview and `Plan: DIGEST`. Apply only the reviewed selection:
 
 ```bash
-python3 <skill_dir>/scripts/memory-maintain.py revalidate . --topic architecture.md --line 5 --reviewed --apply --expect DIGEST
+node <skill_dir>/scripts/lacc.mjs memory-maintain revalidate . --topic architecture.md --line 5 --reviewed --apply --expect DIGEST
 ```
 
 Selected revalidation retains optional `key` metadata and never
@@ -88,7 +88,7 @@ Do not stamp the checkpoint while health or required tests are failing.
 
 ## Retrieval protection
 
-`memory-search.py` withholds keyed facts belonging to potential-conflict
+`search` withholds keyed facts belonging to potential-conflict
 groups. `--include-review` displays them only as review candidates.
 If a topic was skipped by scan limits, keyed facts are conservatively flagged
 because an omitted claim might disagree. This is a lexical/structural guard,

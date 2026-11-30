@@ -3,8 +3,7 @@
 A skill from **LACC — Lean Agent Capabilities Collection**.
 Runtime-adaptive project memory. **Node.js 22+ with Git is sufficient for core
 init/read/search/health/doctor/sync on Windows, Linux and macOS**; no Python,
-Bash or WSL required for that path. Node uses only built-in modules. The older
-Python 3.9+/Bash helpers remain available for advanced maintenance and tools.
+Bash or WSL required for that path. Node uses only built-in modules. Historical Python/Bash helpers are retained for explicit differential validation only.
 If no Node exists, follow the limited native-agent fallback described below.
 The integrated runtime is available on the default branch; full native and real-agent acceptance is pending. See [release status](../../docs/RELEASE_STATUS.md) for evidence and limitations.
 
@@ -53,14 +52,12 @@ requests and captured output over 16 MiB fail visibly. The existing
 ```powershell
 node <skill_dir>/scripts/lacc.mjs reference-scan src/api.ts exportClient --signal client.connected
 node <skill_dir>/scripts/lacc.mjs signatures src/api.ts --limit 80
-node <skill_dir>/scripts/lacc.mjs signatures src/handlers.py --require-ast
+node <skill_dir>/scripts/lacc.mjs signatures src/handlers.py --no-python
 ```
 
 Reference scanning never executes project scripts and excludes private
 files while disclosing incomplete coverage. It is separate from
-Git-revision-aware `dependency-impact`. Python AST extraction uses the
-existing stdlib parser through a direct Python process when installed;
-Node-only fallback explicitly reports heuristic/AST-unavailable status.
+Git-revision-aware `dependency-impact`. Python declaration candidates are heuristic; exact AST is unavailable, and `--require-ast` fails closed without executing Python.
 Neither path guarantees semantic/call-graph correctness.
 Bootstrap/sync safeguards are authored with dedicated native regression
 tests, but cross-OS and legacy parity remain unverified.
@@ -89,8 +86,7 @@ node <skill_dir>/scripts/lacc.mjs init . --agent claude
 ```
 
 Replace `<skill_dir>` with the actual installed skill path. This is a
-bundled script, **not** a published `npx lacc` package. The Bash/Python
-initializer remains an optional legacy alternative.
+bundled script, **not** a published `npx lacc` package. The Bash/Python initializer is a historical baseline only.
 
 | Target | Entry point |
 |---|---|
@@ -238,7 +234,7 @@ node <skill_dir>/scripts/lacc.mjs doctor . --json
 These commands do not require Bash/WSL/Python. Git is required for confirmed
 source evidence; without Git the CLI cannot confirm a fact. The Node CLI
 supports explicit `sync --strict` and guarded `sync --stamp`.
-The Python/Bash helpers are retained for existing workflows and features
+The historical Python/Bash helpers are retained for explicit differential validation, not normal agent workflows
 not yet implemented in the Node CLI.
 
 Default sync checks Git drift without a whole-memory audit. It returns 0 for an advisory
@@ -259,7 +255,7 @@ ACTIVE_STATE first so an oversized index cannot hide the task checkpoint.
 For a machine-readable, read-only provenance check:
 
 ```bash
-python3 /path/to/lean-context-memory/scripts/memory-health.py . --json
+node /path/to/lean-context-memory/scripts/lacc.mjs health . --json
 ```
 
 The JSON response contains `status` (`healthy` or `review`), `findings_total`,
@@ -402,7 +398,7 @@ No automatic fact promotion or provenance fabrication. See
 ## Runtime coverage and fallback
 
 See [runtime compatibility matrix](references/runtime.md): Node is the
-preferred cross-platform core, Python/Bash remain optional for advanced
+active cross-platform runtime, with legacy baselines retained for differential validation rather than advanced
 maintenance, and native agent file/Git tools give a limited manual mode
 when no executable runtime exists. A Markdown skill cannot execute checks
 without a capable runtime; do not fabricate verified provenance. Bundled
@@ -425,11 +421,11 @@ WARM facts under `memory/topics/` can now be searched by task phrase using a
 local, read-only lexical ranker. No embeddings, daemon, external LLM or network:
 
 ```bash
-python3 /path/to/lean-context-memory/scripts/memory-search.py . \
+node /path/to/lean-context-memory/scripts/lacc.mjs search . \
   --query "OIDC Keycloak session persistence" --limit 5 --max-bytes 5000
 
 # Optional structured output
-python3 /path/to/lean-context-memory/scripts/memory-search.py . \
+node /path/to/lean-context-memory/scripts/lacc.mjs search . \
   --query "event consumer contract" --json
 ```
 
@@ -442,7 +438,7 @@ for *where to inspect*, not proof that a claim is semantically correct.
 
 New installs also create `memory/topics/decisions.md` and
 `memory/topics/lessons.md` with empty, example-only instructions. Existing
-projects can rerun init-memory.sh safely; it does not overwrite existing
+projects can rerun `lacc.mjs init` safely; it does not overwrite existing
 facts, but old index pointers should be reviewed before adding new ones.
 HOT = ACTIVE_STATE + MEMORY_INDEX; WARM = source-backed topics;
 COLD is historical knowledge not loaded automatically and is not indexed
@@ -460,20 +456,20 @@ identity, for example:
 Replace `CHECKED_COMMIT` with a commit you actually inspected. The key is
 a lower-case dotted identifier (max 96 chars); existing unkeyed facts remain valid.
 Two *different claims* sharing the same key produce a **potential-conflict**,
-not a claim that the facts are definitively contradictory. `memory-health.py`
-reports it and `memory-search.py` excludes those claims by default.
+not a claim that the facts are definitively contradictory. `health`
+reports it and `search` excludes those claims by default.
 
 When health reports conflicts, stale sources or review-state facts, run the
 new optional, entirely local, **read-only** triage tool:
 
 ```bash
-python3 /path/to/lean-context-memory/scripts/memory-doctor.py . --json
+node /path/to/lean-context-memory/scripts/lacc.mjs doctor . --json
 ```
 
 The doctor supplies source-specific review actions, counts, and capped output.
 It does not edit facts, guess replacement content, auto-stamp or call an AI.
 Manual evidence review and tests are required before applying corrections.
-`memory-maintain.py revalidate` now retains the optional `key` metadata.
+`memory-maintain revalidate` now retains the optional `key` metadata.
 
 The doctor and keyed conflict detection are opt-in safety aids, not background
 workers. Use on health warnings or before a risky memory migration, **not**
@@ -485,14 +481,14 @@ Context-window compaction is separate from persisted-memory compaction. When the
 current/main-request input tokens and the active model's context window is known, run:
 
 ```bash
-python3 /path/to/lean-context-memory/scripts/context-pressure.py \
+node /path/to/lean-context-memory/scripts/lacc.mjs context-pressure \
   --input-tokens CURRENT_INPUT_TOKENS --context-window KNOWN_CONTEXT_WINDOW
 ```
 
 For Codex, an explicitly supplied session JSONL can be read instead:
 
 ```bash
-python3 /path/to/lean-context-memory/scripts/context-pressure.py \
+node /path/to/lean-context-memory/scripts/lacc.mjs context-pressure \
   --codex-trace /path/to/session.jsonl --context-window KNOWN_CONTEXT_WINDOW
 ```
 
@@ -504,11 +500,11 @@ can be overridden with `--checkpoint-at`, `--compact-at` and `--urgent-at`.
 The script is read-only. It does not discover session traces, infer model context windows, edit
 memory, or invoke a host command. If usage or the context window is unavailable, do not fabricate
 a percentage. After a host compacts the conversation, reload the hot index/checkpoint with
-`memory-read.py`. Observed request input is a pressure proxy, not exact remaining context.
+`read`. Observed request input is a pressure proxy, not exact remaining context.
 
 ## Correct context signals vs request tokens
 
-The read-only `context-pressure.py` now accepts host-reported active-context
+The read-only `context-pressure` now accepts host-reported active-context
 tokens directly, or (when supplied) reads `last_token_usage.total_tokens`
 and `model_context_window` from an explicit Codex session trace. This is
 different from cumulative session usage. The legacy `--input-tokens` remains
@@ -516,10 +512,10 @@ available but is clearly labeled as a rough request-input proxy.
 
 ```bash
 # When a host reports active context and window
-python3 scripts/context-pressure.py --used-context-tokens 120000 --context-window 200000
+node scripts/lacc.mjs context-pressure --used-context-tokens 120000 --context-window 200000
 
 # When a Codex token_count event provides both values
-python3 scripts/context-pressure.py --codex-trace /private/session.jsonl --json
+node scripts/lacc.mjs context-pressure --codex-trace /private/session.jsonl --json
 ```
 
 A missing context window is never inferred from the model name. Reported
@@ -528,12 +524,12 @@ context pressure is advisory only and never invokes `/compact`.
 ## Benchmarking in Rider and Codex CLI
 
 For JetBrains AI Assistant → Claude Agent, use the optional
-`session-totals.py` comparator with independently verified total tokens
+`session-totals` comparator with independently verified total tokens
 per distinct completed session, obtained from JetBrains Session explorer
 **only if it is available for your account and session**:
 
 ```bash
-python3 scripts/session-totals.py baseline.jsonl optimized.jsonl --json
+node scripts/lacc.mjs session-totals baseline.jsonl optimized.jsonl --json
 ```
 
 This comparator reports only *total-token* savings; it never fabricates
@@ -541,7 +537,7 @@ input/output/cache counts. The in-IDE context indicator and AI credits
 are not substitute token totals.
 
 Codex CLI `codex exec --json` streams can instead be normalized by
-`usage-report.py capture-codex-exec`; internal Codex session rollouts use
+`usage-report capture-codex-exec`; internal Codex session rollouts use
 the separate `capture-codex` mode. Both require complete traces and
 independent quality validation. See the [benchmark protocol](references/benchmark.md)
 for the matched-run data contract and restrictions.
@@ -555,7 +551,7 @@ Existing topics and checkpoint are preserved. Remove only unused example bullets
 - Default sync is now advisory; use `--strict` for shell/CI review gates.
 - Default disk caps are removed. Existing configured `topic_bytes`/`topics_total_bytes` still apply.
 - `load_bytes` controls recall output; storage is never silently deleted.
-- `usage-report.py` remains optional tooling in this skill under `scripts/`; normal memory
+- `usage-report` remains optional tooling in this skill under `scripts/`; normal memory
   operations do not invoke it. See [benchmark protocol](references/benchmark.md) before measuring.
 - No hooks are installed. Agent-specific automation and measured A/B savings remain separate work.
 
@@ -572,5 +568,5 @@ in the same scope/agent. Back up local customizations before replacing an instal
 
 Benchmarking is bundled with this skill but is not part of the daily memory path. It makes no
 provider API calls and does not run automatically. Read [the benchmark protocol](references/benchmark.md)
-first, then use `python3 scripts/usage-report.py --help` for supported import and comparison commands.
+first, then use `node scripts/lacc.mjs usage-report --help` for supported import and comparison commands.
 Real token savings require matched end-to-end model runs; synthetic tests do not establish a savings claim.
