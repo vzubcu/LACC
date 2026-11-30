@@ -61,8 +61,8 @@ export function git(root, args, options = {}) {
 }
 export const gitText = result => result.stdout.toString('utf8').trim();
 export function isGit(root) { return git(root, ['rev-parse', '--is-inside-work-tree']).ok; }
-export function checkedCommit(root, rev, cache = new Map()) {
-  if (!cache.has(rev)) cache.set(rev, commitPattern.test(rev) && git(root, ['rev-parse', '--verify', rev + '^{commit}']).ok);
+export function checkedCommit(root, rev, cache = new Map(), runGit = git) {
+  if (!cache.has(rev)) cache.set(rev, commitPattern.test(rev) && runGit(root, ['rev-parse', '--verify', rev + '^{commit}']).ok);
   return cache.get(rev);
 }
 
@@ -177,12 +177,14 @@ export function inventory(root, { bounded = true, maximumFacts = Infinity } = {}
   return { facts, invalid, unsupported, files, skipped, bytes, incomplete: skipped > 0 };
 }
 
-export function verifySources(root, facts) {
+export function verifySources(root, facts, { guard = null } = {}) {
   const result = new Map(), commits = new Map(), working = new Map();
-  const inside = isGit(root);
+  const runGit = guard?.runGit ?? git;
+  const inside = runGit(root, ['rev-parse', '--is-inside-work-tree']).ok;
   for (const row of facts) {
+    guard?.check();
     const status = [];
-    if (!inside || !checkedCommit(root, row.revision, commits)) {
+    if (!inside || !checkedCommit(root, row.revision, commits, runGit)) {
       result.set(row.location, [{ code: 'unavailable-commit' }]); continue;
     }
     for (const source of row.sources) {
@@ -193,8 +195,8 @@ export function verifySources(root, facts) {
       const key = row.revision + '\0' + source;
       if (!working.has(key)) {
         const args = ['--', source];
-        const index = git(root, ['ls-files', '--stage', '-z', ...args]);
-        const hist = git(root, ['ls-tree', '-r', '-z', '--full-tree', row.revision, ...args]);
+        const index = runGit(root, ['ls-files', '--stage', '-z', ...args]);
+        const hist = runGit(root, ['ls-tree', '-r', '-z', '--full-tree', row.revision, ...args]);
         if (!index.ok || !hist.ok) throw Error('Git provenance command failed');
         const indexEntries = index.stdout.toString('utf8').split('\0').filter(Boolean);
         const histEntries = hist.stdout.toString('utf8').split('\0').filter(Boolean);
@@ -207,8 +209,8 @@ export function verifySources(root, facts) {
           const staged = current.length === 3 && current[2] === '0' && previous.length === 3 && previous[1] === 'blob' && current[0] === previous[0] && current[1] === previous[2];
           if (!staged) code = 'changed-source';
           else {
-            const raw = fs.readFileSync(dest);
-            const hash = git(root, ['hash-object', '--path=' + source, '--stdin'], { input: raw });
+            const raw = guard ? guard.readSource(dest) : fs.readFileSync(dest);
+            const hash = runGit(root, ['hash-object', '--path=' + source, '--stdin'], { input: raw });
             if (!hash.ok) throw Error('Git worktree hashing failed');
             if (gitText(hash) !== previous[2]) code = 'changed-source';
           }

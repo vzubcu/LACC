@@ -157,3 +157,31 @@ test('LACC-02 invalid limits and unrelated command flags fail closed', t => {
     assert.equal(r.status, 2, r.stderr);
   }
 });
+
+test('LACC-02b budget exhaustion cannot report checked facts', t => {
+  const dir = setup(t); seedFacts(dir, 10);
+  for (const [flag, reason] of [['--max-git-calls','git-call-budget'],['--max-source-bytes','source-byte-budget']]) {
+    const r = node(dir, 'session-check', '--json', flag, '1', '--verify-limit', '10');
+    assert.equal(r.status, 1, r.stderr);
+    assert.equal(r.report.status, 'incomplete');
+    assert.equal(r.report.reviewed_facts, 0);
+    assert.equal(r.report.verification.checked, 0);
+    assert.equal(r.report.resources.stopped, reason);
+  }
+});
+test('LACC-02b sufficient direct budgets preserve healthy result', t => {
+  const dir = setup(t); seedFacts(dir, 10);
+  const r = node(dir, 'session-check', '--json', '--max-git-calls', '64', '--max-source-files', '1');
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.report.status, 'healthy');
+  assert.equal(r.report.resources.stopped, null);
+  assert.equal(r.report.resources.used.source_reads, 1);
+  assert.ok(r.report.resources.used.git_calls <= 64);
+});
+test('LACC-02b rejects unsupported indirect budget and invalid values', t => {
+  const dir = setup(t);
+  for (const args of [['--deps','--max-git-calls','10'],['--verify-ms','0'],['--max-source-files','4097']]) {
+    const r = execute(process.execPath, [cli,'session-check',dir,'--json',...args],dir);
+    assert.equal(r.status, 2, r.stderr);
+  }
+});
