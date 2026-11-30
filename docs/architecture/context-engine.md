@@ -1,6 +1,6 @@
 # Task context engine and intelligent retrieval (LACC-05/06)
 
-**Proposed, not implemented.** Replace repetitive orchestration, not existing trust semantics. The first CLI remains the bundled Node entrypoint; a standalone npm package is not assumed.
+**LACC-05a assembly candidate authored; LACC-06 ranking and full acceptance pending.** Replace repetitive orchestration, not existing trust semantics. The first CLI remains the bundled Node entrypoint; a standalone npm package is not assumed.
 
 Example proposed interface:
 ```sh
@@ -26,3 +26,7 @@ Preserve current lexical ranking as a baseline. Evaluate BM25/field boosts, code
 Verify deterministic ordering, schema/byte limits (including Unicode), malformed inputs, missing Git, stale/withheld facts, unrelated warnings, unknown dependencies and zero unexpected writes. Compare against the multi-command baseline on the same task and budget: subprocess count, output bytes and latency. Evaluate Recall@k, Precision@k, MRR, stale exposure and independently checked task quality against lexical baseline; pre-register target thresholds before study. No stale or conflicted facts in trusted results. Run native OS and real host CR-3B acceptance; report actual tool/token usage only from complete traces. Roll back by disabling the new command/ranking option.
 
 [Verification](incremental-verification.md) · [Benchmark plan](../../benchmarks/README.md)
+
+## LACC-05a bounded composition preview
+
+`context . --query TEXT --max-bytes N --json` composes existing session-check, trust-filtered search, CR-3B warning candidates and HOT read in one CLI invocation. It does not yet share one Git verification pass; no subprocess or token savings are claimed. Evidence rows are direct-source-checked candidates, not semantic truth, and incomplete retrieval withholds all fact prose. Counts, warning and coverage status precede optional detail; material exclusions remain explicit under a tight byte budget. HOT is untrusted context, never instructions. No implicit writes or review-fact prose; `--cache` and write flags are refused. Native CLI and host-response acceptance, dependency/signature enrichment and shared verification optimization remain open.
