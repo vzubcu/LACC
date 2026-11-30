@@ -135,10 +135,10 @@
       "path": "skills/lean-context-memory/scripts/session-totals.py",
       "runtime": "python",
       "role": "tool",
-      "migration": "missing",
-      "node_command": null,
+      "migration": "candidate-unverified",
+      "node_command": "session-totals",
       "risk": "medium",
-      "contract": "Reported token totals and matched cohort comparisons"
+      "contract": "Reported token totals and matched cohort comparisons; bounded Node candidate with safe integer totals; parity pending"
     },
     {
       "path": "skills/lean-context-memory/scripts/signatures.py",
