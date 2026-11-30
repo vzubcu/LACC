@@ -23,7 +23,7 @@ Initial candidates for all ten directions are integrated; acceptance and remaini
 
 ## Second skill — Lean Tool Execution (LTE)
 
-Planned independent skill `lean-tool-execution`. [Architecture, security model, acceptance and LTE-00–12 roadmap](docs/architecture/lean-tool-execution.md). LTE-00 design authored; LTE-01 offline capability/router foundation and LTE-02 local catalog discovery implemented candidates. Isolated LTE-01 and LTE-02 tests 17/17 passed on Linux container Node 22.16.0; full native and installer acceptance pending. First milestone is a deterministic offline workflow runner, followed by explicitly authorized read-only MCP integration. Native host tool search/code mode is preferred when available. No arbitrary-code sandbox claim, implicit network access or automatic credential reuse. Existing memory acceptance gates remain open.
+Planned independent skill `lean-tool-execution`. [Architecture, security model, acceptance and LTE-00–12 roadmap](docs/architecture/lean-tool-execution.md). LTE-00 design authored; LTE-01 offline capability/router foundation and LTE-02 local catalog discovery, and LTE-03–05 deterministic fixture engine implemented candidates. Isolated LTE-01–05 tests 27/27 passed on Linux container Node 22.16.0; full native and installer acceptance pending. First milestone is a deterministic offline workflow runner, followed by explicitly authorized read-only MCP integration. Native host tool search/code mode is preferred when available. No arbitrary-code sandbox claim, implicit network access or automatic credential reuse. Existing memory acceptance gates remain open.
 
 ## Carry-forward obligations
 

@@ -1,6 +1,6 @@
 # Lean Tool Execution
 
-Independent experimental second skill of LACC. LTE-02 provides an offline capability report, advisory workload routing and bounded local catalog discovery. It is **not yet an MCP execution engine**.
+Independent experimental second skill of LACC. LTE-05 adds a deterministic synthetic fixture workflow interpreter to capability routing and catalog discovery. It does not dispatch live MCP calls.
 
 Requires Node.js 22+; no dependencies, Python, Bash, Git or memory skill needed by these commands. Node 22.20+ is required by the separate pinned skills installer.
 
@@ -36,3 +36,7 @@ node skills/lean-tool-execution/scripts/lte.mjs tools search --catalog skills/le
 Use the returned catalogRevision in tools describe --catalog FILE --id demo:list_issues --expect-revision SHA256. Import only validates; no file is created or updated. Search returns names and schema digests by default; descriptions are opt-in. See [catalog contract](references/catalog.md). No live tool calling, permissions, full JSON Schema validation or privacy guarantee.
 
 LTE-02 isolated validation: `node --test tests/test_lte_foundation.mjs tests/test_lte_catalog.mjs` passed 17/17 on Linux container Node 22.16.0. Full repository, external installer and native/host acceptance remain pending. The entire bounded snapshot is parsed locally; only selected metadata is disclosed to the model. This is not live lazy schema retrieval from MCP servers.
+
+## Deterministic offline workflows
+
+See [fixture engine contract](references/fixture-engine.md) and `tests/test_lte_engine.mjs`. Preview validates a plan against an explicit catalog and policy; run requires the exact preview digest and synthetic fixture. Eight fixed operators; no generated code. Partial/blocked runs exit 3. 27/27 isolated LTE tests passed (Linux Node 22.16.0); integrated/native gates remain open.
