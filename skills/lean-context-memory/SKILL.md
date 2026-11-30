@@ -5,6 +5,8 @@ description: Use for task-aware recall of source-backed project decisions and le
 
 # Lean Context Memory v3.2
 
+**Public preview, validation pending:** LACC-02–10 commands are experimental candidates. Keep the daily recipe below as the default. Use new commands only explicitly; test experimental maintenance writes in disposable fixtures, not valuable user memory. Consult [runtime](references/runtime.md) for limits. No certified v4.0 release is implied.
+
 Maintain a small working context with source-backed facts. Detect tools first:
 when Node.js 22+ and Git are available use the cross-platform Node CLI below;
 Python/Bash are optional legacy helpers. No WSL required for Node. If Node is
@@ -78,8 +80,9 @@ copy of stdin. It is not a trusted memory check. See
 If Node is absent but Python/Bash are available, the existing helpers remain
 supported. Without an executable runtime, use the host's native tools to inspect
 files and Git; mark unverified evidence honestly, and do not stamp automatically.
-Node does not yet provide all reviewed revalidation/compaction or
-benchmark imports. It now has a general candidate reference scan, which
+Node now includes experimental reviewed revalidation/compaction and
+benchmark import candidates; use legacy helpers until differential/native
+acceptance establishes parity. It now has a general candidate reference scan, which
 is distinct from the existing optional reverse dependency impact graph.
 Exact Python AST declaration extraction remains optional and requires
 Python; Node-only results are explicitly heuristic. Legacy helpers remain
