@@ -1,5 +1,9 @@
 # Changes
 
+## LTE — consolidated offline candidate
+
+- Revalidate catalog and compiled plan snapshots on execution, require explicit count for numeric output, add explicit immutable fixture receipt registry, bounded memory selection, synthetic write review/replay simulation and standalone installed demo. 51 isolated tests passed. Real SDK, external writes, genuine isolation and native/host/cost acceptance pending; no main promotion.
+
 ## LTE-08a/09a/11a — reuse, memory compatibility and metrics (candidate)
 
 - Portable fixture review receipts, optional explicit memory-export metadata, four-arm paired reported metrics and offline synthetic byte/quality benchmark. 42/42 isolated LTE tests passed. No authenticated review, canonical writes, actual token/cost savings or native acceptance claim.

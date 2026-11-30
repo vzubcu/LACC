@@ -149,3 +149,7 @@ Explicit project-local catalog import validates metadata without persistence; bo
 ## LTE-08a/09a/11a candidate
 
 [Reuse and metrics](../../skills/lean-tool-execution/references/reuse-and-metrics.md): explicit fixture receipts, memory compatibility metadata, four-arm paired metrics and offline byte benchmark. 42 isolated tests passed. Persistent registry, trusted host integration, live write journal, isolated code and native/real host acceptance remain open.
+
+## Consolidated candidate
+
+[Acceptance ledger](lte-acceptance.md) is authoritative for current status. The offline core, explicit receipt registry, memory candidate selection and synthetic write-safety state machine are available in develop. Standalone copied skill demo and 51 isolated tests passed. Real SDK transport, actual write dispatch, genuine arbitrary-code isolation and real host/cost acceptance remain outstanding. No release tag or main promotion.

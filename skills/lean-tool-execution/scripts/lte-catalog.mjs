@@ -43,7 +43,14 @@ export function validateCatalog(value) {
     normalized.push({id:c.id,revision:c.revision,tools:entries.sort((a,b)=>order(a.id,b.id))});
   }
   normalized.sort((a,b)=>order(a.id,b.id)); tools.sort((a,b)=>order(a.id,b.id));
-  return {revision:digest({schema:'lte.catalog.v1',connectors:normalized}),connectorCount:connectors.size,tools};
+  return {revision:digest({schema:'lte.catalog.v1',connectors:normalized}),connectorCount:connectors.size,connectors:normalized.map(c=>({id:c.id,revision:c.revision})),tools};
+}
+export function verifyCatalogSnapshot(catalog) {
+  if(!exactObject(catalog,['revision','connectorCount','connectors','tools'])||!Array.isArray(catalog.connectors)||catalog.connectors.length>MAX_CONNECTORS||!Array.isArray(catalog.tools)||catalog.tools.length>MAX_TOOLS)fail('invalid normalized catalog');
+  const raw={schema:'lte.catalog.v1',connectors:catalog.connectors.map(c=>({id:c.id,revision:c.revision,tools:catalog.tools.filter(t=>t.connector===c.id).map(t=>({name:t.name,description:t.description,inputSchema:t.inputSchema,outputSchema:t.outputSchema,annotations:t.annotations}))}))};
+  const verified=validateCatalog(raw);
+  if(canonical(verified)!==canonical(catalog))fail('catalog snapshot integrity mismatch');
+  return verified;
 }
 export function loadCatalog(root,file) {
   return validateCatalog(readLocalJson(root,file,MAX_INPUT,MAX_NODES));

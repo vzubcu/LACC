@@ -62,3 +62,7 @@ Status vocabulary: planned; authored/implemented; locally validated (scope and S
 LTE-06a connected-client embedding candidate authored; mock-client validation 7/7. Standalone transport integration, SDK pinning and live acceptance remain pending. LTE-07 live write dispatch disabled by design, not implemented.
 
 LTE-08a portable fixture review receipts, LTE-09a explicit memory export compatibility, LTE-11a paired reported metrics and offline byte/quality benchmark implemented candidates. 42 isolated LTE tests passed; no independent host token/cost evidence. Persistent authenticated registry, real host integration, LTE-10 isolated code, live write dispatch and LTE-12 native acceptance remain open.
+
+## LTE current acceptance
+
+[Consolidated LTE acceptance ledger](docs/architecture/lte-acceptance.md). LTE-07a synthetic write-safety, LTE-08b explicit local receipt registry, LTE-09b bounded memory candidate selection and LTE-12a standalone demo/installer assertions implemented. 51 isolated tests passed. Actual SDK transport, live writes, authenticated review, real isolated code, host A/B pilot and native/release gates remain open; no stage is certified merely by implementation.

@@ -1,0 +1,24 @@
+# LTE candidate acceptance — not release certification
+
+Develop now contains offline implementation plus experimental read-only embedding, synthetic write state machine, receipt registry, optional memory exports and metrics. Do not label every roadmap milestone complete.
+
+| Stage | Current evidence | Remaining acceptance |
+|---|---|---|
+| 00–05 | Designed and implemented bounded offline core; isolated fixtures | Full repository regression, native matrix, broader transform/schema/policy tests; no general DLP |
+| 06 | Injected-client library, mock tests only | Select and pin actual maintained SDK and lockfile, verify transport ingress limits, auth, negotiated protocol, real client and host tests |
+| 07 | Synthetic review/expiry/replay/unknown-effect state machine | Trusted approval UI, durable journal, real non-destructive writes and upstream idempotency; no live writes until independently validated |
+| 08 | Explicit local digest-addressed fixture receipt registry | Real authenticated review, multi-writer and crash recovery acceptance; no automatic promotion |
+| 09 | Explicit compatible export inspection and bounded candidate selection | Same-project actual LACC export and native host integration; no canonical writes |
+| 10 | Advisory native routing, fail closed without verified isolation | Actual native/isolated-code adapter, no unsafe substitute |
+| 11 | Offline byte/quality fixture and paired reported metrics | Real quality-matched four-arm usage/cost trials; no measured token savings |
+| 12 | Standalone copy demo; installer smoke extended (not run) | Clean same-SHA full test/installer reports Windows/Linux/macOS; independent and combined installation; host/security gates and owner-approved promotion |
+
+## Reproducible checks
+From a clean develop checkout:
+- node tests/run_consolidated.mjs --installer
+- node benchmarks/lte/fixture-benchmark.mjs
+- node skills/lean-tool-execution/scripts/lte.mjs demo
+
+Current isolated result 51/51 on Linux Node 22.16.0. No full checkout, pinned installer or real host claim. DNS access to GitHub/npm registry unavailable in development container. Do not modify hosted workflow or run hosted CI for this gate. Record actual SHA, tool versions, exit codes, platform and failure logs. Existing memory runtime retirement gates remain separate and open.
+
+The byte benchmark uses synthetic data and correct output oracle, not an LLM benchmark. Report all four matched arms and quality, cold/warm separately. Never convert bytes into tokens or make a universal reduction claim.

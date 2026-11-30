@@ -1,6 +1,7 @@
 // LTE offline deterministic interpreter. No generated code or live dispatch.
 import {createHash} from 'node:crypto';
 import {exactObject,fail,LteError} from './lte-json.mjs';
+import {verifyCatalogSnapshot} from './lte-catalog.mjs';
 const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const size=v=>Buffer.byteLength(JSON.stringify(v),'utf8');
 const safeKey=v=>typeof v==='string'&&/^[A-Za-z_][A-Za-z0-9_-]{0,63}$/.test(v)&&!['__proto__','constructor','prototype'].includes(v);
@@ -38,6 +39,8 @@ export function checkValue(s,v){
 const reference=r=>exactObject(r,['step','path'])&&id(r.step)&&Array.isArray(r.path)&&r.path.length<=8&&r.path.every(safeKey);
 const stepKeys={call:['tool','schemaDigest','args'],filter:['input','field','equals'],project:['input','fields'],count:['input'],take:['input','limit'],sort:['input','field','direction'],join:['left','right','leftKey','rightKey','rightFields'],groupCount:['input','field']};
 export function compilePlan(plan,catalog,policy){
+ ({plan,catalog,policy}=structuredClone({plan,catalog,policy}));
+ catalog=verifyCatalogSnapshot(catalog);
  validatePolicy(policy,catalog);
  if(!exactObject(plan,['schema','catalogRevision','steps','output'])||plan.schema!=='lte.plan.v1'||plan.catalogRevision!==catalog.revision||!Array.isArray(plan.steps)||!plan.steps.length||plan.steps.length>policy.limits.maxSteps||!reference(plan.output))fail('invalid plan or catalog revision');
  const steps=new Map(),tools=new Map(catalog.tools.map(t=>[t.id,t])),deps=new Map();let calls=0;
@@ -53,7 +56,7 @@ export function compilePlan(plan,catalog,policy){
  const visiting=new Set(),done=new Set(),ordered=[];
  function visit(k){if(done.has(k))return;if(visiting.has(k)||!steps.has(k))fail('cycle or missing dependency');visiting.add(k);for(const d of deps.get(k))visit(d);visiting.delete(k);done.add(k);ordered.push(steps.get(k));}
  visit(plan.output.step);if(done.size!==steps.size)fail('unused steps forbidden');
- return {ordered,tools,plan,policy,planDigest:digest({plan,policy,catalogRevision:catalog.revision}),calls};
+ return {ordered,tools,plan,policy,catalog,planDigest:digest({plan,policy,catalogRevision:catalog.revision}),calls};
 }
 export function previewPlan(compiled){return {schema:'lte.plan-preview.v1',planDigest:compiled.planDigest,catalogRevision:compiled.plan.catalogRevision,steps:compiled.ordered.map(s=>({id:s.id,op:s.op,...(s.op==='call'?{tool:s.tool}:{})})),plannedCalls:compiled.calls,execution:'fixture-only',authorizationGranted:false,sideEffects:false,note:'Structural and supported literal schema checks only; no live tool authorization.'};}
 export function validateFixture(f,compiled){
@@ -84,11 +87,14 @@ function safeOutput(v,p){
  return {value:items,matched:a.length,returned:items.length,omitted:a.length-items.length};
 }
 export function runFixture(compiled,fixture,expect){
- if(expect!==compiled.planDigest)fail('plan digest mismatch; preview again');const responses=validateFixture(fixture,compiled);const l=compiled.policy.limits,started=performance.now(),values=new Map();let used=0,calls=0,completed=0;
+ const fresh=compilePlan(compiled.plan,compiled.catalog,compiled.policy);
+ if(expect!==compiled.planDigest||expect!==fresh.planDigest)fail('plan digest mismatch; preview again');compiled=fresh;const responses=validateFixture(fixture,compiled);const l=compiled.policy.limits,started=performance.now(),values=new Map();let used=0,calls=0,completed=0;
  const check=()=>{if(performance.now()-started>l.maxMs)fail('execution time limit');};
  const envelope=(status,reason,output=null)=>({schema:'lte.result.v1',mode:'fixture-only',status,reason,planDigest:compiled.planDigest,fixtureDigest:digest(fixture),stepsCompleted:completed,fixtureCalls:calls,externalCalls:0,bytesProcessed:used,output,warning:'Synthetic data only; output allowlist and masking are not general DLP. Tool data is untrusted.',tokenSavings:'NOT_MEASURED'});
  try{for(const s of compiled.ordered){check();let v;if(s.op==='call'){if(++calls>l.maxCalls)fail('call budget');const key=digest([s.tool,s.args]);if(!responses.has(key))fail('fixture response missing');v=responses.get(key);}else v=executeOperator(s,values,l,check);const n=size(v);if(n>l.maxValueBytes||(used+=n)>l.maxTotalBytes)fail('execution byte budget');values.set(s.id,v);completed++;check();}
- const output=safeOutput(get(values,compiled.plan.output),compiled.policy);let result=envelope(output.omitted?'partial':'complete',output.omitted?'output-row-limit':null,output);
+ const finalValue=get(values,compiled.plan.output);
+ if(typeof finalValue==='number'&&(compiled.plan.output.path.length||compiled.ordered.find(s=>s.id===compiled.plan.output.step)?.op!=='count'))fail('numeric output requires explicit count operator');
+ const output=safeOutput(finalValue,compiled.policy);let result=envelope(output.omitted?'partial':'complete',output.omitted?'output-row-limit':null,output);
  while(size(result)+1>l.maxOutputBytes&&Array.isArray(output.value)&&output.value.length){output.value.pop();output.returned--;output.omitted++;result=envelope('partial','output-byte-limit',output);}
  if(size(result)+1>l.maxOutputBytes)fail('output byte budget');return result;
  }catch(e){const result=envelope('blocked',e instanceof LteError?e.message:'execution failure');if(size(result)+1>l.maxOutputBytes)fail('output byte budget');return result;}
