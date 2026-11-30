@@ -28,3 +28,5 @@ An optional trusted application embedding adapter is described in [connected-cli
 For reviewed synthetic workflows, use the portable review receipt contract in [reuse-and-metrics.md](references/reuse-and-metrics.md); receipts do not grant authority. Optional explicit memory exports provide compatibility metadata; only an explicitly authorized memory context request discloses bounded candidates, not HOT text. Keep quality gates and missing measurements visible; never convert byte reductions into token savings.
 
 Run the self-contained `demo` to verify the installed offline path. See [consolidated contracts](references/consolidated-contracts.md) for registry, memory selection and write-simulation limits.
+
+For operator-owned MCP embedding only, see [SDK bridge](references/sdk-bridge.md). Never supply a fabricated approval callback, obtain host tokens, or treat the optional SDK bridge as a certified sandbox or live connector. No automatic SDK install. Prefer native host tools when available.

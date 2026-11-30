@@ -1,5 +1,9 @@
 # Changes
 
+## LTE-06b — explicit SDK bridge and session limits (candidate)
+
+- Add optional v1/v2 request bridge with host-provided per-request approval, combined discovery/call budgets, deadline/cancellation and sealed failures. Explicit capture API and actual SDK smoke harness authored. Nine mock bridge tests passed; integrated and real SDK smoke pending.
+
 ## LTE — consolidated offline candidate
 
 - Revalidate catalog and compiled plan snapshots on execution, require explicit count for numeric output, add explicit immutable fixture receipt registry, bounded memory selection, synthetic write review/replay simulation and standalone installed demo. 51 isolated tests passed. Real SDK, external writes, genuine isolation and native/host/cost acceptance pending; no main promotion.

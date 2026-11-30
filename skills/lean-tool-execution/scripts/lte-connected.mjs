@@ -29,6 +29,12 @@ async function discover(client,identity,deadline){
  }while(cursor!==undefined);
  return {catalog:validateCatalog({schema:'lte.catalog.v1',connectors:[{...identity,tools}]}),pages};
 }
+// Explicit discovery for trusted embedding code. Use a bridge with list-only approval.
+// The returned catalog stays in the embedding process; do not emit raw schemas to the model.
+export async function captureConnectedCatalog({client,identity,maxMs=30000}={}){
+ if(!client||typeof client.request!=='function'||!exactObject(identity,['id','revision'])||typeof identity.id!=='string'||!/^[a-z][a-z0-9_-]{0,47}$/.test(identity.id)||typeof identity.revision!=='string'||!/^[a-f0-9]{64}$/.test(identity.revision)||!Number.isSafeInteger(maxMs)||maxMs<1||maxMs>120000)fail('invalid explicit discovery scope');
+ return discover(client,structuredClone(identity),performance.now()+maxMs);
+}
 // Explicit trusted embedding boundary, not an authorization protocol. A review object
 // must originate from the operator's authorization mechanism, never from model data.
 export async function runConnectedReadOnly({client,identity,catalog,plan,policy,review,now=Date.now}){
@@ -50,7 +56,7 @@ export async function runConnectedReadOnly({client,identity,catalog,plan,policy,
    let result;externalCalls++;
    try{result=bounded(await request(client,'tools/call',{name:t.name,arguments:s.args},deadline),approved.policy.limits.maxValueBytes);}
    catch{return errorResult('call outcome unavailable','unknown_effect');}
-   if(result.isError===true||!record(result.structuredContent)||Object.hasOwn(result,'inputRequired')||Object.hasOwn(result,'input_required'))return errorResult('tool error or unsupported response','unknown_effect');
+   if(result.isError===true||!record(result.structuredContent)||Object.hasOwn(result,'inputRequired')||Object.hasOwn(result,'input_required')||Object.hasOwn(result,'inputRequests')||Object.hasOwn(result,'requestState')||Object.hasOwn(result,'task')||Object.hasOwn(result,'resultType')&&result.resultType!=='complete')return errorResult('tool error or unsupported response','unknown_effect');
    rawBytes+=size(result);if(rawBytes>approved.policy.limits.maxTotalBytes)return errorResult('connector byte budget exhausted','unknown_effect');
    try{checkValue(t.outputSchema,result.structuredContent);}catch{return errorResult('structured output rejected','unknown_effect');}
    responses.push({tool:s.tool,args:s.args,result:result.structuredContent});

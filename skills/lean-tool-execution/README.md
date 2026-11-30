@@ -53,3 +53,7 @@ See [fixture engine contract](references/fixture-engine.md) and `tests/test_lte_
 ## Consolidated offline candidate
 
 [Consolidated contracts](references/consolidated-contracts.md). 51/51 isolated LTE tests passed on Linux Node 22.16.0, including standalone copied skill demo, explicit receipt storage, snapshot revalidation and write safety simulation. No external writes or arbitrary code. The native matrix and real SDK/host acceptance remain pending. See [LTE acceptance](../../docs/architecture/lte-acceptance.md).
+
+## SDK bridge (LTE-06b)
+
+[Explicit SDK v1/v2 bridge](references/sdk-bridge.md): trusted host authorization per request, shared pagination/call/byte/time limits, cancellation and fail-closed result handling. Nine mock bridge tests passed. Actual SDK in-memory smoke harness authored, not run; SDK must be reviewed and provisioned independently. Standalone CLI remains offline.
