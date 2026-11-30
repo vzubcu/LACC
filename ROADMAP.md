@@ -60,3 +60,5 @@ Use separate branches (no worktrees required), reviewed PRs to develop and `[ski
 Status vocabulary: planned; authored/implemented; locally validated (scope and SHA); pilot reported; partial; certified (all applicable gates). Record exact source SHA and environment for every validation claim.
 
 LTE-06a connected-client embedding candidate authored; mock-client validation 7/7. Standalone transport integration, SDK pinning and live acceptance remain pending. LTE-07 live write dispatch disabled by design, not implemented.
+
+LTE-08a portable fixture review receipts, LTE-09a explicit memory export compatibility, LTE-11a paired reported metrics and offline byte/quality benchmark implemented candidates. 42 isolated LTE tests passed; no independent host token/cost evidence. Persistent authenticated registry, real host integration, LTE-10 isolated code, live write dispatch and LTE-12 native acceptance remain open.

@@ -24,3 +24,5 @@ LTE-05 never calls MCP tools, executes model-generated code, starts a sandbox, m
 See [runtime contract](references/execution-contract.md) and [security](references/security.md).
 
 An optional trusted application embedding adapter is described in [connected-client.md](references/connected-client.md). Do not instantiate or use it from model-generated code to bypass host permissions; actual SDK and host acceptance are pending. The CLI remains fixture-only and never authorizes or performs live writes.
+
+For reviewed synthetic workflows, use the portable review receipt contract in [reuse-and-metrics.md](references/reuse-and-metrics.md); receipts do not grant authority. Optional explicit memory exports provide compatibility metadata only. Keep quality gates and missing measurements visible; never convert byte reductions into token savings.
