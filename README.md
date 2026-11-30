@@ -70,7 +70,7 @@ remains the agent's responsibility.
 | Skill | Status |
 |---|---|
 | [lean-context-memory](skills/lean-context-memory/README.md) — source-backed project memory | Available |
-| [lean-tool-execution](skills/lean-tool-execution/README.md) — advisory routing foundation; orchestration planned | Experimental develop only (LTE-01) |
+| [lean-tool-execution](skills/lean-tool-execution/README.md) — advisory routing and local tool discovery; orchestration planned | Experimental develop only (LTE-02) |
 | .NET development | Planned |
 | Security and compliance | Planned |
 

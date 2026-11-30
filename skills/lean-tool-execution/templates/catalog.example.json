@@ -1,0 +1,37 @@
+{
+  "schema": "lte.catalog.v1",
+  "connectors": [
+    {
+      "id": "demo",
+      "revision": "0000000000000000000000000000000000000000000000000000000000000000",
+      "tools": [
+        {
+          "name": "list_issues",
+          "description": "List synthetic issue summaries",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "outputSchema": {
+            "type": "object",
+            "properties": {
+              "issues": {
+                "type": "array"
+              }
+            }
+          },
+          "annotations": {
+            "readOnlyHint": true
+          }
+        }
+      ]
+    }
+  ]
+}

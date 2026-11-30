@@ -4,14 +4,43 @@ import path from 'node:path';
 
 export class LteError extends Error {}
 export const fail = message => { throw new LteError(message); };
-export function parseBoundedJson(bytes, maxBytes = 32768) {
+// JSON.parse accepts duplicate keys. Reject them before using a document as
+// a revisioned snapshot. Scan only after syntax validation, without regex backtracking.
+function rejectDuplicateKeys(text) {
+  const stack = [];
+  let i = 0;
+  while (i < text.length) {
+    const c = text[i++];
+    if (c === '{' || c === '[') {
+      if (stack.length >= 25) fail('JSON complexity limit');
+      stack.push(c === '{' ? {keys:new Set(), key:true} : null);
+    } else if (c === '}' || c === ']') stack.pop();
+    else if (c === ',') { if (stack.at(-1)) stack.at(-1).key=true; }
+    else if (c === '"') {
+      const start = i - 1;
+      while (i < text.length) {
+        const ch = text[i++];
+        if (ch === '\\') i++;
+        else if (ch === '"') break;
+      }
+      const top = stack.at(-1);
+      if (top?.key) {
+        const key = JSON.parse(text.slice(start,i));
+        if (top.keys.has(key)) fail('duplicate JSON key');
+        top.keys.add(key); top.key=false;
+      }
+    }
+  }
+}
+export function parseBoundedJson(bytes, maxBytes = 32768, maxNodes = 10000) {
   if (!Buffer.isBuffer(bytes) || bytes.length > maxBytes) fail('input byte limit');
-  let value;
-  try { value = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)); }
+  let value, text;
+  try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); value = JSON.parse(text); }
   catch { fail('invalid UTF-8 or JSON'); }
+  rejectDuplicateKeys(text);
   let nodes = 0;
   function visit(v, depth) {
-    if (++nodes > 10000 || depth > 24) fail('JSON complexity limit');
+    if (++nodes > maxNodes || depth > 24) fail('JSON complexity limit');
     if (typeof v === 'number' && (!Number.isFinite(v) || Number.isInteger(v) && !Number.isSafeInteger(v))) fail('unsupported JSON number');
     if (v && typeof v === 'object') {
       for (const key of Object.keys(v)) {
@@ -27,7 +56,7 @@ export function exactObject(value, keys) {
   return value !== null && typeof value === 'object' && !Array.isArray(value) &&
     Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
 }
-export function readLocalJson(root, filename, maxBytes = 32768) {
+export function readLocalJson(root, filename, maxBytes = 32768, maxNodes = 10000) {
   if (typeof filename !== 'string' || !filename || /[\x00-\x1f\x7f]/.test(filename)) fail('invalid input path');
   let fd;
   try {
@@ -55,7 +84,7 @@ export function readLocalJson(root, filename, maxBytes = 32768) {
     }
     const after = fs.fstatSync(fd);
     if (after.size !== opened.size || after.mtimeMs !== opened.mtimeMs || size !== opened.size) fail('input changed during read');
-    return parseBoundedJson(bytes.subarray(0, size), maxBytes);
+    return parseBoundedJson(bytes.subarray(0, size), maxBytes, maxNodes);
   } catch (error) {
     if (error instanceof LteError) throw error;
     fail('local input unavailable');

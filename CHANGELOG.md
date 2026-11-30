@@ -1,5 +1,9 @@
 # Changes
 
+## LTE-02 — Local tool catalog (candidate)
+
+- Add explicit local catalog validation, deterministic lexical discovery, bounded progressive disclosure and revision-bound one-tool schema lookup. Reject duplicate JSON keys; no live MCP calls, persistence or authorization. Native acceptance pending.
+
 ## LTE-01 — Lean Tool Execution foundation (candidate)
 
 - Add independent second skill on develop with bounded local host manifest, capability report and advisory workload router. No network, execution, writes or host session access. Eight isolated foundation tests passed on Linux container; full acceptance pending.
