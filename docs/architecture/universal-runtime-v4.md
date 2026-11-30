@@ -120,3 +120,7 @@ Node `context-pressure` is authored with explicit measurements or explicit Codex
 ## UR-4 M4 session-totals candidate
 
 Node `session-totals BASELINE.jsonl OPTIMIZED.jsonl --json` compares complete matched reported totals, rejects duplicated sessions, mismatched metadata, unsafe integers and missing attempts, and withholds all savings percentages when any quality check fails or is unverified. Shared explicit JSONL bounds apply. Inventory now has 14 unverified candidates and 2 gaps; provider-specific usage imports and reviewed maintenance remain outstanding. Retain legacy Python and record precise differential/rounding/native acceptance separately.
+
+## UR-4 M4 usage-report candidate
+
+Node `usage-report` supports compare, capture-api (four final provider formats), capture-codex and capture-codex-exec. Bounded explicit JSONL, safe integers, strict cohort grouping, reported usage and quality gating; no network or provider SDK. Mixed cohorts, unpriced cache-write tokens, incomplete Codex boundaries and missing metrics fail closed. This is not proof a trace contains all external/delegated requests; review capture completeness independently. Current inventory: 15 unverified candidates, one missing tool (reviewed maintenance), two legacy libraries under review. Keep the legacy implementations pending differential and native acceptance.
