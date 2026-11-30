@@ -18,7 +18,9 @@ function fixture(t){
   return root;
 }
 function run(t,root,args=[]){
-  const r=spawnSync(process.execPath,['tests/run_consolidated.mjs',...args],{cwd:root,encoding:'utf8',timeout:60000,windowsHide:true,env:{...process.env,LACC_PYTHON:path.join(root,'missing-python')}});
+  const env={...process.env,LACC_PYTHON:path.join(root,'missing-python')};
+  delete env.NODE_TEST_CONTEXT;
+  const r=spawnSync(process.execPath,['tests/run_consolidated.mjs',...args],{cwd:root,encoding:'utf8',timeout:60000,windowsHide:true,env});
   const dir=r.stdout.match(/^Local report: (.+)\r?$/m)?.[1]?.trim();
   assert.ok(dir,r.stderr+r.stdout);t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
   return {r,report:JSON.parse(fs.readFileSync(path.join(dir,'report.json'),'utf8'))};
