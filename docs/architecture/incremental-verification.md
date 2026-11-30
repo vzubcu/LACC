@@ -1,6 +1,6 @@
 # Incremental memory verification (LACC-02/03)
 
-**Proposed, not implemented.** At the planning baseline session-check examines at most 64 facts in inventory order and explicitly reports incomplete coverage. The existing verifier uses synchronous Git calls and within-run memoization. Keep the current verifier as differential oracle initially.
+**LACC-02a authored; native validation pending.** The remaining scheduling budgets, measured baseline, race controls and batch verifier are not implemented. At the planning baseline session-check examines at most 64 facts in inventory order and explicitly reports incomplete coverage. The existing verifier uses synchronous Git calls and within-run memoization. Keep the current verifier as differential oracle initially.
 
 ## LACC-02 — bounded scheduling
 
@@ -15,3 +15,12 @@ Group literal source paths by checked revision and index/worktree snapshot; dedu
 Use synthetic fixtures with 10/100/1000 facts, repeated and unique sources, historical revisions, staged/dirty/untracked/deleted/renamed paths, assume-unchanged, missing Git, timeout, large/invalid UTF-8, symlink and concurrent edits. Compare eligibility, freshness, findings and exit behavior to the existing oracle for the same full scope; scoped outputs cannot promote any fact the oracle withholds. Record subprocess count, wall time, memory use, bytes and checked counts; report cold/warm separately. Require a measured reduction in subprocesses for shared-source cases, no trust regression, deterministic ordering and hard budget behavior on native Windows/Linux/macOS. Record thresholds and fixtures before benchmarking, including unfavorable cases. No token-saving inference from faster Git.
 
 Roll out additive flags first. Revert to the current verifier if differential parity fails. See [roadmap](../../ROADMAP.md) and [validation gate](../VALIDATION_GATE.md).
+
+## LACC-02a additive CLI (implementation pending acceptance)
+
+```sh
+node <skill_dir>/scripts/lacc.mjs session-check . --json --verify-limit 100
+node <skill_dir>/scripts/lacc.mjs session-check . --json --query "payment ledger" --verify-limit 20 --source-limit 100
+```
+
+Default invocation keeps 64 facts and existing JSON fields. Explicit flags add a verification coverage object. Query scope only checks matching facts, stable relevance ties preserve inventory order, and even a zero-match or all-match task scope is incomplete for whole-memory health. Source limits count cited references, not distinct files or subprocesses; a fact is never partially checked. The default source-reference limit applies only with explicit scheduling flags. The existing 1000-fact bounded inventory now checks whether later topics contain excess facts. No persistence or cross-run cache. A Git failure remains a failure, not a positive result. Wall time, Git-call budgets, hard filesystem byte budgets, race handling and performance measurements remain outstanding; do not confuse source-reference limits with those controls.

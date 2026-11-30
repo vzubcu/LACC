@@ -88,3 +88,72 @@ test('session-check fails closed without available git', t => {
   const report = JSON.parse(r.stdout);
   assert.ok(report.counts['unavailable-commit']);
 });
+
+// LACC-02a: scheduling is additive; the same verifier remains authoritative.
+function seedFacts(dir, count) {
+  const head = git(dir, 'rev-parse', 'HEAD');
+  const tick = String.fromCharCode(96);
+  const rows = Array.from({ length: count }, (_, i) =>
+    '- ' + (i === count - 1 ? 'Payment ledger unique' : 'Auth record ' + i) +
+    ' | source: ' + tick + 'src/auth.ts' + tick + ' | verified: ' + tick + head + tick);
+  fs.writeFileSync(path.join(dir, 'memory/topics/architecture.md'), '# Architecture\n' + rows.join('\n') + '\n');
+  const active = path.join(dir, 'memory/ACTIVE_STATE.md');
+  fs.writeFileSync(active, fs.readFileSync(active, 'utf8').replace('UNSYNCED', head));
+}
+test('LACC-02 default cap remains 64; explicit full scope checks 100', t => {
+  const dir = setup(t); seedFacts(dir, 100);
+  const legacy = node(dir, 'session-check', '--json');
+  assert.equal(legacy.report.reviewed_facts, 64);
+  assert.equal(legacy.report.status, 'incomplete');
+  assert.equal(legacy.report.verification, undefined);
+  const result = node(dir, 'session-check', '--json', '--verify-limit', '100');
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.report.status, 'healthy');
+  assert.equal(result.report.verification.checked, 100);
+  assert.equal(result.report.verification.withheld_observed, 0);
+});
+test('LACC-02 task scope finds late relevant fact without claiming full health', t => {
+  const dir = setup(t); seedFacts(dir, 100);
+  fs.writeFileSync(path.join(dir, 'src/auth.ts'), 'changed\n');
+  const r = node(dir, 'session-check', '--json', '--query', 'Payment ledger', '--verify-limit', '1');
+  assert.equal(r.status, 1);
+  assert.equal(r.report.status, 'incomplete');
+  assert.equal(r.report.verification.eligible, 1);
+  assert.equal(r.report.verification.checked, 1);
+  assert.equal(r.report.verification.withheld_observed, 99);
+  assert.ok(r.report.items.some(x => x.code === 'changed-source' && x.location.includes(':101 ')));
+  const absent = node(dir, 'session-check', '--json', '--query', 'nonexistent');
+  assert.equal(absent.report.status, 'incomplete');
+  assert.equal(absent.report.verification.checked, 0);
+});
+test('LACC-02 source reference budget withholds entire multi-source fact', t => {
+  const dir = setup(t); seedFacts(dir, 1);
+  const file = path.join(dir, 'memory/topics/architecture.md');
+  const tick = String.fromCharCode(96);
+  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(
+    ' | verified:', ', ' + tick + 'src/missing.ts' + tick + ' | verified:'));
+  const before = fs.readFileSync(file);
+  const r = node(dir, 'session-check', '--json', '--source-limit', '1');
+  assert.equal(r.status, 1);
+  assert.equal(r.report.verification.checked, 0);
+  assert.ok(r.report.verification.reasons.includes('source-reference-budget'));
+  assert.deepEqual(fs.readFileSync(file), before);
+});
+test('LACC-02 exact inventory cap cannot hide later topic facts', t => {
+  const dir = setup(t); seedFacts(dir, 1000);
+  const extra = path.join(dir, 'memory/topics/zzz.md');
+  const fact = fs.readFileSync(path.join(dir, 'memory/topics/architecture.md'), 'utf8').split('\n')[1];
+  fs.writeFileSync(extra, '# Extra\n' + fact + '\n');
+  const r = node(dir, 'session-check', '--json', '--verify-limit', '1000');
+  assert.equal(r.status, 1);
+  assert.equal(r.report.verification.checked, 1000);
+  assert.equal(r.report.verification.inventory_incomplete, true);
+  assert.equal(r.report.status, 'incomplete');
+});
+test('LACC-02 invalid limits and unrelated command flags fail closed', t => {
+  const dir = setup(t);
+  for (const args of [['session-check','--verify-limit','1001'], ['session-check','--source-limit','0'], ['session-check','--query','the'], ['read','--verify-limit','1']]) {
+    const r = execute(process.execPath, [cli,args[0],dir,...args.slice(1)], dir);
+    assert.equal(r.status, 2, r.stderr);
+  }
+});
