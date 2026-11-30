@@ -51,6 +51,10 @@ Before LACC-02 collect an offline baseline for 10/100/1000 facts (shared and uni
 
 For the new real-host pilot, pin the current integrated LACC candidate and native memory setting, compare no skill / native memory / LACC / LACC with context engine when available. Use paired tasks, cold and warm cohorts, independent quality checks and complete usage traces including maintenance, retries and delegated agents. Keep the historical v2.4 experiment below as historical methodology, not the current candidate. Pre-register task prompts, retrieval labels and acceptance thresholds before testing; publish aggregate sanitized data and negative outcomes, not private raw traces. Measure Recall@k, Precision@k, MRR and stale exposure separately from full-run token/cost results. A missing trace is unmeasured, not zero.
 
+### Offline verification baseline runner (authored, not executed)
+
+Run `node benchmarks/verification-baseline.mjs` or pass `--cli /absolute/path/to/lacc.mjs` to compare a separate pinned checkout without changing it. Record that checkout SHA. The runner creates disposable synthetic Git repositories (10/100/1000 facts, shared/unique sources), repeats the default check three times, counts Git Trace2 start events and reports elapsed time, output bytes, checked counts and status. It requires working local Node/Git; OS cache state and peak memory are not controlled or measured. No model calls. The default 64-fact scope is intentionally kept identical for the comparison; use separate full-scope experiments later. Results remain unmeasured until executed.
+
 ## Initial pilot (historical protocol)
 
 Run three fixed tasks with five matched repetitions per task, in separate fresh sessions:
