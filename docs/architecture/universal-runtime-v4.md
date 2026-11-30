@@ -112,3 +112,19 @@ No optional external compiler may be silently installed or executed.
   rehearsed rollback and owner approval.
 - Until then the user-facing project remains LACC v3.2,
   with UR-4 strictly experimental.
+
+## UR-4 M3 context-pressure candidate
+
+Node `context-pressure` is authored with explicit measurements or explicit Codex JSONL input, bounded at 64 MiB / 1 MiB per line / 100000 records, safe integer counts, no auto-compaction, no trace discovery. This changes the current inventory to 13 unverified candidates and 3 gaps (historical M0 counts above remain historical). Python is retained; precise parity including rounding, bounds, native dispatch and host behavior remains pending. The Node trace limits and safe-integer range intentionally reject inputs the legacy tool may accept.
+
+## UR-4 M4 session-totals candidate
+
+Node `session-totals BASELINE.jsonl OPTIMIZED.jsonl --json` compares complete matched reported totals, rejects duplicated sessions, mismatched metadata, unsafe integers and missing attempts, and withholds all savings percentages when any quality check fails or is unverified. Shared explicit JSONL bounds apply. Inventory now has 14 unverified candidates and 2 gaps; provider-specific usage imports and reviewed maintenance remain outstanding. Retain legacy Python and record precise differential/rounding/native acceptance separately.
+
+## UR-4 M4 usage-report candidate
+
+Node `usage-report` supports compare, capture-api (four final provider formats), capture-codex and capture-codex-exec. Bounded explicit JSONL, safe integers, strict cohort grouping, reported usage and quality gating; no network or provider SDK. Mixed cohorts, unpriced cache-write tokens, incomplete Codex boundaries and missing metrics fail closed. This is not proof a trace contains all external/delegated requests; review capture completeness independently. Current inventory: 15 unverified candidates, one missing tool (reviewed maintenance), two legacy libraries under review. Keep the legacy implementations pending differential and native acceptance.
+
+## UR-4 M2 reviewed memory-maintain candidate
+
+Node `memory-maintain compact|revalidate` previews without writing. Apply requires explicit `--reviewed --apply --expect` from the same digest; revalidation also requires an explicitly selected topic/line and fresh Git source checks. It stages private proposals and reuses the recoverable transaction engine, including an internal evidence callback before each replacement and before completion. Compact removes only matching valid fact lines outside fences; other bytes and review states are preserved. No automatic cleanup, semantic proof or atomic cross-file visibility. Stricter Git, safe path, conflict and size requirements differ from legacy; keep Python. Inventory now has 16 unverified candidates and two library reviews, zero missing executable mappings, not zero gaps in parity or release acceptance.

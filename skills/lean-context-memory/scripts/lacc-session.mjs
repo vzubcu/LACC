@@ -4,23 +4,29 @@ import fs from 'node:fs';
 import { conflicts, emitLimited, git, gitText, inventory, LIMITS, localPath, utf8, verifySources } from './lacc-core.mjs';
 import { analyzeDependencyImpact } from './lacc-impact.mjs';
 import { normalizeMemoryFindings } from './lacc-findings.mjs';
+import { planVerification } from './lacc-verification-plan.mjs';
+import { createVerificationBudget, VerificationStopped } from './lacc-verification-budget.mjs';
 
 const HOT = [
   ['MEMORY_INDEX.md', LIMITS.indexLines, LIMITS.indexBytes],
   ['ACTIVE_STATE.md', LIMITS.stateLines, LIMITS.stateBytes],
 ];
 
-export function sessionCheck(root, { json = false, maxBytes = 8192, deps = false, explain = false, semantic = false, cache = false } = {}) {
+export function sessionCheck(root, { json = false, maxBytes = 8192, deps = false, explain = false, semantic = false, cache = false, query, verifyLimit, sourceLimit, verifyMs, maxGitCalls, maxSourceBytes, maxSourceFiles, batch = false } = {}) {
+  const guard = createVerificationBudget({ verifyMs: batch ? (verifyMs ?? 30000) : verifyMs, maxGitCalls, maxSourceBytes, maxSourceFiles });
+  if (guard && deps) throw Error('resource budgets currently support direct evidence only; omit --deps');
+  const runGit = guard?.runGit ?? git;
   const inv = inventory(root, { bounded: true, maximumFacts: 1000 });
-  const VERIFY_CAP = 64;
-  const facts = inv.facts.slice(0, VERIFY_CAP);
-  const incomplete = inv.incomplete || inv.facts.length > VERIFY_CAP;
+  let { facts, incomplete, coverage } = planVerification(inv, { query, verifyLimit, sourceLimit });
+  let stopped = null;
   const findings = [
     ...inv.invalid.map(x => ({ code: 'invalid-fact', location: x.location })),
     ...inv.unsupported.map(x => ({ code: 'invalid-fact-format', location: x.location })),
   ];
   const add = (code, location, details = null) => findings.push(details ? { code, location, ...details } : { code, location });
 
+  try {
+  guard?.begin(root);
   for (const [name, maxLines, maxSize] of HOT) {
     const relative = 'memory/' + name;
     let contents;
@@ -52,14 +58,14 @@ export function sessionCheck(root, { json = false, maxBytes = 8192, deps = false
       const records = [...contents.matchAll(/^- \*\*Last Synced Commit\*\*: `([^`]+)`[ \t]*$/gm)];
       if (records.length !== 1) { add('invalid-checkpoint', relative); continue; }
       const previous = records[0][1];
-      const current = git(root, ['rev-parse', '--verify', 'HEAD']);
+      const current = runGit(root, ['rev-parse', '--verify', 'HEAD']);
       if (!current.ok || previous === 'UNSYNCED') {
         add('unverified-checkpoint', relative);
       } else if (!/^[a-f\d]{7,40}$/i.test(previous) ||
-                 !git(root, ['rev-parse', '--verify', previous + '^{commit}']).ok) {
+                 !runGit(root, ['rev-parse', '--verify', previous + '^{commit}']).ok) {
         add('unavailable-checkpoint', relative);
       } else {
-        const drift = git(root, ['diff', '--name-only', '-z', previous, gitText(current)]);
+        const drift = runGit(root, ['diff', '--name-only', '-z', previous, gitText(current)]);
         if (!drift.ok) add('unavailable-checkpoint', relative);
         else if (drift.stdout.toString('utf8').split('\0')
           .some(name => name && !name.startsWith('memory/')))
@@ -70,7 +76,8 @@ export function sessionCheck(root, { json = false, maxBytes = 8192, deps = false
 
   for (const [key, locations] of conflicts(inv.facts))
     add('potential-conflict', 'key=' + key + ': ' + locations.slice(0, 3).join(', '));
-  const checked = verifySources(root, facts);
+  const checked = verifySources(root, facts, { guard, batch });
+  guard?.finish(root);
   for (const row of facts) {
     if (row.state !== 'confirmed') add('pending-review', row.location);
     for (const issue of checked.get(row.location) ?? [])
@@ -89,6 +96,16 @@ export function sessionCheck(root, { json = false, maxBytes = 8192, deps = false
               location: row.location, revision: row.revision, sources: row.sources } } : null);
     }
   }
+  } catch (error) {
+    if (!(error instanceof VerificationStopped)) throw error;
+    // Do not retain positive conclusions from a partial or unstable snapshot.
+    stopped = error.reason;
+    incomplete = true;
+    facts = [];
+    if (coverage) coverage = { ...coverage, checked: 0, withheld_observed: inv.facts.length,
+      reasons: [...coverage.reasons, stopped] };
+    add('verification-stopped', stopped);
+  }
   if (incomplete) add('scan-incomplete', 'Not every fact was verified');
 
   const counts = {};
@@ -100,6 +117,9 @@ export function sessionCheck(root, { json = false, maxBytes = 8192, deps = false
     scanned_topic_bytes: inv.bytes,
     scanned_topics: inv.files.length,
     scan_incomplete: incomplete,
+    ...(coverage ? { verification: coverage } : {}),
+    ...(guard ? { resources: { ...guard.report(), stopped } } : {}),
+    ...(batch ? { batch_git: 'metadata-opt-in' } : {}),
     counts,
     total_findings: findings.length,
     items: findings.slice(0, 30),

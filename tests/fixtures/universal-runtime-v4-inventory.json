@@ -54,10 +54,10 @@
       "path": "skills/lean-context-memory/scripts/context-pressure.py",
       "runtime": "python",
       "role": "tool",
-      "migration": "missing",
-      "node_command": null,
+      "migration": "candidate-unverified",
+      "node_command": "context-pressure",
       "risk": "medium",
-      "contract": "Codex trace ingestion and context pressure thresholds"
+      "contract": "Codex trace ingestion and context pressure thresholds; Node candidate bounds JSONL and safe integer range; parity not certified"
     },
     {
       "path": "skills/lean-context-memory/scripts/ctx_slice.py",
@@ -99,10 +99,10 @@
       "path": "skills/lean-context-memory/scripts/memory-maintain.py",
       "runtime": "python",
       "role": "tool",
-      "migration": "missing",
-      "node_command": null,
+      "migration": "candidate-unverified",
+      "node_command": "memory-maintain",
       "risk": "critical",
-      "contract": "Compact/revalidate preview, digest CAS, --reviewed and --apply writes"
+      "contract": "Compact/revalidate preview, digest CAS, --reviewed and --apply writes; Node candidate uses reviewed recoverable transaction and stricter Git/budget rules; parity pending"
     },
     {
       "path": "skills/lean-context-memory/scripts/memory-read.py",
@@ -135,10 +135,10 @@
       "path": "skills/lean-context-memory/scripts/session-totals.py",
       "runtime": "python",
       "role": "tool",
-      "migration": "missing",
-      "node_command": null,
+      "migration": "candidate-unverified",
+      "node_command": "session-totals",
       "risk": "medium",
-      "contract": "Reported token totals and matched cohort comparisons"
+      "contract": "Reported token totals and matched cohort comparisons; bounded Node candidate with safe integer totals; parity pending"
     },
     {
       "path": "skills/lean-context-memory/scripts/signatures.py",
@@ -153,10 +153,10 @@
       "path": "skills/lean-context-memory/scripts/usage-report.py",
       "runtime": "python",
       "role": "tool",
-      "migration": "missing",
-      "node_command": null,
+      "migration": "candidate-unverified",
+      "node_command": "usage-report",
       "risk": "high",
-      "contract": "Codex/API usage imports, matched token savings and cost accounting"
+      "contract": "Codex/API usage imports, matched token savings and cost accounting; Node candidate with bounded explicit traces, safe integers and stricter cohort grouping; parity pending"
     },
     {
       "path": "skills/lean-context-memory/scripts/usage_providers.py",

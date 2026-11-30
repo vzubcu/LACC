@@ -15,8 +15,8 @@ test('UR-4 inventories every shipped Bash/Python script without claiming parity'
   assert.equal(result.total, 18);
   assert.equal(result.bash, 5);
   assert.equal(result.python, 13);
-  assert.equal(result.candidates, 12);
-  assert.equal(result.gaps, 4);
+  assert.equal(result.candidates, 16);
+  assert.equal(result.gaps, 0);
   assert.equal(result.libraries, 2);
 });
 test('missing, duplicate, or unreviewed legacy scripts fail the migration gate', () => {
@@ -25,7 +25,7 @@ test('missing, duplicate, or unreviewed legacy scripts fail the migration gate',
     rows => rows.push({...rows[0]}),
     rows => rows[0].path = 'skills/lean-context-memory/scripts/../unsafe.py',
     rows => rows[0].migration = 'verified',
-    rows => rows.find(row => row.migration === 'missing').node_command = 'init',
+    rows => rows.find(row => row.migration === 'library-review').node_command = 'init',
   ]) {
     const sample = structuredClone(manifest);
     modify(sample.legacy);
@@ -54,6 +54,12 @@ test('BF candidates remain non-equivalent and preserve distinct legacy contracts
       assert.equal(candidates.get(name).node_command, command);
     }
   }
-  for (const name of ['context-pressure.py','memory-maintain.py','session-totals.py','usage-report.py'])
-    assert.equal(candidates.get(name).migration, 'missing');
+  assert.equal(candidates.get('context-pressure.py').migration, 'candidate-unverified');
+  assert.equal(candidates.get('context-pressure.py').node_command, 'context-pressure');
+  assert.equal(candidates.get('session-totals.py').migration, 'candidate-unverified');
+  assert.equal(candidates.get('session-totals.py').node_command, 'session-totals');
+  assert.equal(candidates.get('usage-report.py').migration, 'candidate-unverified');
+  assert.equal(candidates.get('usage-report.py').node_command, 'usage-report');
+  assert.equal(candidates.get('memory-maintain.py').migration, 'candidate-unverified');
+  assert.equal(candidates.get('memory-maintain.py').node_command, 'memory-maintain');
 });

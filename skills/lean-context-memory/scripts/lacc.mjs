@@ -22,6 +22,15 @@ import { buildAnswerDisclosure, auditSuppliedAnswer } from './lacc-answer-disclo
 import { sliceContext } from './ctx-slice.mjs';
 import { referenceScan } from './reference-scan.mjs';
 import { signatures } from './signatures.mjs';
+import { contextPressure } from './lacc-context-pressure.mjs';
+import { sessionTotals } from './lacc-session-totals.mjs';
+import { usageReport } from './lacc-usage-report.mjs';
+import { maintenanceCli } from './lacc-maintenance.mjs';
+import { assembleContext } from './lacc-context.mjs';
+import { bm25Scores } from './lacc-ranking.mjs';
+import { learningPropose,learningList,learningRead,learningReview } from './lacc-learning.mjs';
+import { coordinate } from './lacc-coordination.mjs';
+import { integrationContract } from './lacc-integration.mjs';
 import { parsePorcelainZ, parseDiffNameStatusZ, changesOutsideMemory, formatGitChanges } from './lacc-git-parity.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -45,8 +54,8 @@ function options(argv) {
     const arg = argv[i];
     if (arg.startsWith('--')) {
       const key = arg.slice(2);
-      if (['json', 'include-review', 'strict', 'stamp', 'apply', 'deps', 'reviewed', 'explain', 'detail', 'semantic', 'cache'].includes(key)) opts[key] = true;
-      else if (['query', 'agent', 'limit', 'max-bytes', 'topic', 'expect', 'snapshot', 'task', 'actor', 'message', 'expect-head', 'id', 'file', 'content-file', 'plan', 'claim', 'response-file'].includes(key)) {
+      if (['json', 'include-review', 'strict', 'stamp', 'apply', 'deps', 'reviewed', 'explain', 'detail', 'semantic', 'cache', 'batch-git'].includes(key)) opts[key] = true;
+      else if (['query', 'agent', 'limit', 'max-bytes', 'topic', 'expect', 'snapshot', 'task', 'actor', 'message', 'expect-head', 'id', 'file', 'content-file', 'plan', 'claim', 'response-file', 'verify-limit', 'source-limit', 'verify-ms', 'max-git-calls', 'max-source-bytes', 'max-source-files','ranking','decision'].includes(key)) {
         if (!argv[i + 1] || argv[i + 1].startsWith('--')) throw Error('missing value for ' + arg);
         if (key === 'topic') (opts.topic ??= []).push(argv[++i]);
         else opts[key] = argv[++i];
@@ -68,7 +77,7 @@ function runtimeStatus() {
     git: probe('git', ['--version']), python: probe('python', ['--version']) ?? probe('python3', ['--version']),
     // BF core never attempts to launch a legacy shell, even for detection.
     bash: null,
-    commands: { init: true, 'ctx-slice': true, 'reference-scan': true, signatures: true, read: true, search: true, health: true, doctor: true, sync: true, 'session-check': true, 'task-end-review': true, 'migration-audit': true, 'migration-backup': true, 'migration-inspect': true, 'handoff-publish': true, 'handoff-list': true, 'handoff-read': true, 'canonical-preview': true, 'canonical-apply': true, 'migration-plan': true, 'migration-apply': true, 'migration-restore-preview': true, 'migration-restore-apply': true, 'migration-transaction-inspect': true, 'migration-recover': true, 'dependency-contract': true, 'dependency-impact': true, 'explain-findings': true, 'disclosure-contract': true, 'disclosure-summary': true, 'disclosure-mark-seen': true, 'answer-disclosure': true, 'semantic-hints': true, 'parse-cache': true },
+    commands: { init: true, 'ctx-slice': true, 'context-pressure': true, 'session-totals': true, 'usage-report': true, 'memory-maintain': true, context: true, 'reference-scan': true, signatures: true, read: true, search: true, health: true, doctor: true, sync: true, 'session-check': true, 'task-end-review': true, 'migration-audit': true, 'migration-backup': true, 'migration-inspect': true, 'integration-contract': true, 'coordination-claim': true, 'coordination-status': true, 'coordination-release': true, 'learning-propose': true, 'learning-list': true, 'learning-read': true, 'learning-review': true, 'handoff-publish': true, 'handoff-list': true, 'handoff-read': true, 'canonical-preview': true, 'canonical-apply': true, 'migration-plan': true, 'migration-apply': true, 'migration-restore-preview': true, 'migration-restore-apply': true, 'migration-transaction-inspect': true, 'migration-recover': true, 'dependency-contract': true, 'dependency-impact': true, 'explain-findings': true, 'disclosure-contract': true, 'disclosure-summary': true, 'disclosure-mark-seen': true, 'answer-disclosure': true, 'semantic-hints': true, 'parse-cache': true },
     strict_git_evidence: Boolean(probe('git', ['--version'])),
     python_maintenance: 'optional separate Python tool; not implemented in Node',
     mode: 'node',
@@ -189,7 +198,9 @@ function searchMemory(root, opts) {
   if (!Number.isSafeInteger(limit) || limit < 1 || limit > 20) throw Error('--limit must be 1..20');
   const all = inventory(root);
   const ambiguous = conflicts(all.facts);
-  const matches = all.facts.map(row => ({ ...row, score: relevance(query, row), potential_conflict: Boolean(row.key && ambiguous.has(row.key)), conflict_check_incomplete: Boolean(row.key && all.incomplete) })).filter(x => x.score > 0).sort((a, b) => b.score - a.score || a.location.localeCompare(b.location));
+  const requestedRanking=opts.ranking??'lexical';
+  const ranked=requestedRanking==='bm25'?bm25Scores(query,all.facts):null;
+  const matches = all.facts.map((row,i) => ({ ...row, score: ranked?.scores?.[i]??relevance(query, row), potential_conflict: Boolean(row.key && ambiguous.has(row.key)), conflict_check_incomplete: Boolean(row.key && all.incomplete) })).filter(x => x.score > 0).sort((a, b) => b.score - a.score || a.location.localeCompare(b.location));
   const limited = matches.length > LIMITS.candidateCount;
   const candidates = matches.slice(0, LIMITS.candidateCount);
   const states = verifySources(root, candidates);
@@ -215,11 +226,12 @@ function searchMemory(root, opts) {
           dependency_local_scan_complete: Boolean(dep?.complete) } : {}) });
   }
   const result = {
-    query, status: (all.incomplete || limited ? 'incomplete' : 'complete'), results: selected.slice(0, limit),
+    query, status: (all.incomplete || limited || ranked?.reason ? 'incomplete' : 'complete'), results: selected.slice(0, limit),
+    ...(opts.ranking !== undefined ? { ranking: { requested: requestedRanking, effective: ranked?.scores ? 'bm25' : 'lexical', fallback_reason: ranked?.reason ?? null } } : {}),
     stats: { matched: matches.length, invalid_facts: all.invalid.length, skipped_untrusted: candidates.length - selected.length, scan_incomplete: all.incomplete, verification_limited: limited, returned: Math.min(selected.length, limit), output_truncated: selected.length > limit },
     note: opts.deps ? 'Experimental bounded static cross-language dependency scan. Unknown MSBuild symbols, Composer autoload and Python runtime imports require review; no semantic proof.' : 'Only explicitly cited Git sources are checked; indirect dependencies not verified by default.',
     ...(opts.explain ? normalizeMemoryFindings([
-      ...diagnosticIssues, ...(all.incomplete || limited ? [{ code: 'scan-incomplete', location: 'memory/topics' }] : []),
+      ...diagnosticIssues, ...(all.incomplete || limited || ranked?.reason ? [{ code: 'scan-incomplete', location: 'memory/topics' }] : []),
     ], { facts: new Map(candidates.map(row => [row.location, row])) }) : {}),
   };
   let output = emitLimited(result, cap(root, opts));
@@ -324,13 +336,17 @@ function sync(root, opts) {
   const review = !valid || committed.length || clean.length;
   return { text: output + (review ? 'REVIEW: inspect source changes\n' : 'NO SOURCE DRIFT; not semantic proof\n'), code: strict && review ? 1 : 0 };
 }
-function help() { return `LACC Runtime v3.2 — node lacc.mjs <command> [project_dir] [flags]\nCommands: capabilities, init, sync, ctx-slice, reference-scan, signatures, read, search, health, doctor, session-check, migration-audit, migration-backup, migration-inspect, task-end-review, handoff-publish, handoff-list, handoff-read, canonical-preview, canonical-apply, migration-plan, migration-apply, migration-restore-preview, migration-restore-apply, migration-transaction-inspect, migration-recover, dependency-contract, dependency-impact, disclosure-contract, disclosure-summary, disclosure-mark-seen, answer-disclosure\nFlags: --agent auto|claude|codex|gemini|roo|all; --query TEXT; --topic FILE;\n --json; --include-review; --explain (normalized, agent-only); --detail (disclosure summary); --deps (experimental); --semantic (literal JS/TS alias hints); --cache (private parse-token writes); --limit N; --max-bytes N; --strict; --stamp; --apply; --expect DIGEST; --snapshot DIGEST; --file PATH; --content-file PATH; --plan PATH; --id DIGEST; --task ID; --expect-head SHA; --reviewed; --claim TEXT; --response-file PATH (answer-disclosure only)\nCore Node commands require no Python, Bash, WSL, cloud SDK, or external npm packages.\nFor ctx-slice: node lacc.mjs ctx-slice [file|-] [max_lines=100] [--keep].\nFor reference-scan: node lacc.mjs reference-scan FILE [SYMBOL] [--signal LITERAL].\nFor signatures: node lacc.mjs signatures FILE [--require-ast | --no-python].\nGit is needed for trusted provenance; without it retrieval excludes unverifiable facts.\n` }
+function help() { return `LACC Runtime v3.2 — node lacc.mjs <command> [project_dir] [flags]\nCommands: capabilities, init, sync, ctx-slice, context-pressure, session-totals, usage-report, memory-maintain, context, reference-scan, signatures, read, search, health, doctor, session-check, migration-audit, migration-backup, migration-inspect, task-end-review, integration-contract, coordination-claim, coordination-status, coordination-release, learning-propose, learning-list, learning-read, learning-review, handoff-publish, handoff-list, handoff-read, canonical-preview, canonical-apply, migration-plan, migration-apply, migration-restore-preview, migration-restore-apply, migration-transaction-inspect, migration-recover, dependency-contract, dependency-impact, disclosure-contract, disclosure-summary, disclosure-mark-seen, answer-disclosure\nFlags: --agent auto|claude|codex|gemini|roo|all; --query TEXT; --topic FILE;\n --json; --include-review; --explain (normalized, agent-only); --detail (disclosure summary); --deps (experimental); --semantic (literal JS/TS alias hints); --cache (private parse-token writes); --limit N; --max-bytes N; --strict; --stamp; --apply; --expect DIGEST; --snapshot DIGEST; --file PATH; --content-file PATH; --plan PATH; --id DIGEST; --task ID; --expect-head SHA; --reviewed; --claim TEXT; --response-file PATH (answer-disclosure only)\nCore Node commands require no Python, Bash, WSL, cloud SDK, or external npm packages.\nFor session-check: optional --query TEXT (task scope), --verify-limit 1..1000, --source-limit 1..4096.\nDirect evidence budgets (no --deps): --verify-ms 1..120000; --max-git-calls 1..8192; --max-source-bytes 1..67108864; --max-source-files 1..4096; --batch-git (experimental metadata batching, enables resource guard).\nFor search/context: --ranking lexical|bm25 (experimental, default lexical).\nFor context: node lacc.mjs context . --query TEXT --max-bytes N --json (read-only preview).\nFor memory-maintain: node lacc.mjs memory-maintain compact|revalidate [project_dir] [--json] (reviewed apply requires --apply --expect DIGEST --reviewed).\nFor usage-report: node lacc.mjs usage-report compare BASELINE.jsonl OPTIMIZED.jsonl --json (or capture-api, capture-codex, capture-codex-exec; see benchmark guide).\nFor session-totals: node lacc.mjs session-totals BASELINE.jsonl OPTIMIZED.jsonl [--json].\nFor context-pressure: node lacc.mjs context-pressure --used-context-tokens N --context-window W [--json] (or --input-tokens / --codex-trace FILE|-).\nFor ctx-slice: node lacc.mjs ctx-slice [file|-] [max_lines=100] [--keep].\nFor reference-scan: node lacc.mjs reference-scan FILE [SYMBOL] [--signal LITERAL].\nFor signatures: node lacc.mjs signatures FILE [--require-ast | --no-python].\nGit is needed for trusted provenance; without it retrieval excludes unverifiable facts.\n` }
 export function main(argv = process.argv.slice(2)) {
   const [command = 'help', ...args] = argv;
   if (['help', '--help', '-h'].includes(command)) { process.stdout.write(help()); return 0; }
   const opts = options(args);
   const root = path.resolve(opts._[0] || '.');
   if (opts._.length > 1) throw Error('only one project_dir is allowed');
+  if (opts.ranking !== undefined && (!['search','context'].includes(command) || !['lexical','bm25'].includes(opts.ranking)))
+    throw Error('--ranking lexical|bm25 requires search or context');
+  if (['verify-limit','source-limit','verify-ms','max-git-calls','max-source-bytes','max-source-files','batch-git'].some(key => opts[key] !== undefined) && command !== 'session-check')
+    throw Error('verification budget flags require session-check');
   if ((opts.semantic || opts.cache) &&
       !['search','session-check','dependency-impact',
         'disclosure-summary','disclosure-mark-seen','answer-disclosure'].includes(command))
@@ -339,6 +355,7 @@ export function main(argv = process.argv.slice(2)) {
     throw Error('--semantic and --cache require explicit --deps');
 
   if (command === 'capabilities') { process.stdout.write(JSON.stringify(runtimeStatus(), null, 2) + '\n'); return 0; }
+  if (command === 'integration-contract') { process.stdout.write(JSON.stringify(integrationContract())+'\n');return 0; }
   if (command === 'disclosure-contract') { process.stdout.write(JSON.stringify(disclosureContract(), null, 2) + '\n'); return 0; }
   if (command === 'dependency-contract') {
     process.stdout.write(JSON.stringify({
@@ -419,6 +436,24 @@ export function main(argv = process.argv.slice(2)) {
     process.stdout.write(emitLimited(result, maxBytes));
     return result.supplied_response_audit?.status === 'canonical-warning-missing' ? 1 : 0;
   }
+  if (command === 'context') {
+    if (typeof opts.query !== 'string' || utf8(opts.query) > 256 || !words(opts.query).size)
+      throw Error('context requires meaningful --query, max 256 bytes');
+    if (opts['include-review'] || opts.cache || opts.apply || opts.stamp || opts.topic || opts.semantic)
+      throw Error('context is read-only and does not accept review prose, cache, write, topic or semantic options');
+    const maxBytes=cap(root,opts), internalBytes=Math.min(32768,budget(root).load_bytes);
+    let session=null,search=null,hot=null,disclosure=null;
+    // Existing routines remain the evidence oracle; no second trust algorithm.
+    // A low upstream budget becomes explicitly unavailable, never a clean result.
+    const collect=fn=>{try{return fn();}catch(error){if(/response metadata exceeds output budget|memory output exceeds budget/.test(error.message))return null;throw error;}};
+    session=collect(()=>JSON.parse(sessionCheck(root,{json:true,explain:true,deps:Boolean(opts.deps),maxBytes:internalBytes}).text));
+    search=collect(()=>JSON.parse(searchMemory(root,{...opts,json:true,explain:true,'max-bytes':internalBytes})));
+    if(search)disclosure=buildAnswerDisclosure(search,{limit:10});
+    hot=collect(()=>readMemory(root,{'max-bytes':internalBytes}));
+    const result=assembleContext({session,search,hot,disclosure,maxBytes});
+    process.stdout.write(result.text);
+    return result.code;
+  }
   if (command === 'read') { process.stdout.write(readMemory(root, opts)); return 0; }
   if (command === 'search') { process.stdout.write(searchMemory(root, opts)); return 0; }
   if (command === 'dependency-impact') {
@@ -494,6 +529,15 @@ export function main(argv = process.argv.slice(2)) {
     process.stdout.write(emitLimited(result, cap(root, opts)));
     return 0;
   }
+  if (['coordination-claim','coordination-status','coordination-release'].includes(command)) {
+    const r=coordinate(root,command,{task:opts.task,actor:opts.actor,expectedHead:opts['expect-head'],expect:opts.expect,maxBytes:cap(root,opts)});
+    process.stdout.write(r.text);return r.code;
+  }
+  if (['learning-propose','learning-list','learning-read','learning-review'].includes(command)) {
+    const common={task:opts.task,actor:opts.actor,id:opts.id,expectedHead:opts['expect-head'],contentFile:opts['content-file'],decision:opts.decision,reviewed:Boolean(opts.reviewed),maxBytes:cap(root,opts)};
+    const handler={'learning-propose':learningPropose,'learning-list':learningList,'learning-read':learningRead,'learning-review':learningReview}[command];
+    const r=handler(root,common);process.stdout.write(r.text);return r.code;
+  }
   if (command === 'handoff-publish') {
     const r = handoffPublish(root, { task: opts.task, actor: opts.actor,
       message: opts.message, expectedHead: opts['expect-head'], maxBytes: cap(root, opts) });
@@ -525,7 +569,7 @@ export function main(argv = process.argv.slice(2)) {
     return r.code;
   }
   if (command === 'session-check') {
-    const r = sessionCheck(root, { json: Boolean(opts.json), maxBytes: cap(root, opts), deps: Boolean(opts.deps), explain: Boolean(opts.explain), semantic: Boolean(opts.semantic), cache: Boolean(opts.cache) });
+    const r = sessionCheck(root, { json: Boolean(opts.json), maxBytes: cap(root, opts), deps: Boolean(opts.deps), explain: Boolean(opts.explain), semantic: Boolean(opts.semantic), cache: Boolean(opts.cache), query: opts.query, verifyLimit: opts['verify-limit'] === undefined ? undefined : Number(opts['verify-limit']), sourceLimit: opts['source-limit'] === undefined ? undefined : Number(opts['source-limit']), verifyMs: opts['verify-ms'] === undefined ? undefined : Number(opts['verify-ms']), maxGitCalls: opts['max-git-calls'] === undefined ? undefined : Number(opts['max-git-calls']), maxSourceBytes: opts['max-source-bytes'] === undefined ? undefined : Number(opts['max-source-bytes']), maxSourceFiles: opts['max-source-files'] === undefined ? undefined : Number(opts['max-source-files']), batch: Boolean(opts['batch-git']) });
     process.stdout.write(r.text);
     return r.code;
   }
@@ -534,7 +578,15 @@ export function main(argv = process.argv.slice(2)) {
 }
 // Context slicing consumes streamed stdin and is intentionally dispatched
 // outside the project-root CLI parser; it never accesses memory or Git.
-if (['ctx-slice', 'context-slice'].includes(process.argv[2])) {
+if (process.argv[2] === 'memory-maintain') {
+  process.exitCode = maintenanceCli(process.argv.slice(3));
+} else if (process.argv[2] === 'usage-report') {
+  usageReport(process.argv.slice(3)).then(code => { process.exitCode = code; });
+} else if (process.argv[2] === 'session-totals') {
+  sessionTotals(process.argv.slice(3)).then(code => { process.exitCode = code; });
+} else if (process.argv[2] === 'context-pressure') {
+  contextPressure(process.argv.slice(3)).then(code => { process.exitCode = code; });
+} else if (['ctx-slice', 'context-slice'].includes(process.argv[2])) {
   sliceContext(process.argv.slice(3)).then(code => { process.exitCode = code; })
     .catch(error => {
       process.stderr.write('ERROR: ' + error.message + '\n'); process.exitCode = 2;

@@ -33,6 +33,10 @@ across conversations — with facts grounded in source code instead of an opaque
 Designed for Codex, Claude Code, Gemini CLI and Roo Code across Windows, Linux and macOS.
 Full native platform and agent-host acceptance is tracked separately.
 
+## Public preview — validation pending
+
+> The default `main` distribution includes the experimental LACC-02–10 candidates under explicit owner authorization. Full regression, native platform, installer and agent-host acceptance are pending. Use a disposable checkout for testing; do not run experimental memory-maintenance writes against valuable project memory. See [release status](docs/RELEASE_STATUS.md) and [acceptance issue #72](https://github.com/vzubcu/LACC/issues/72). No certified v4.0 release or measured savings is claimed.
+
 ## Quick start
 
 With Git and Node.js 22.20+ installed, run from your project directory:
@@ -65,7 +69,7 @@ remains the agent's responsibility.
 | .NET development | Planned |
 | Security and compliance | Planned |
 
-[Explore the roadmap](ROADMAP.md)
+[Explore the roadmap](ROADMAP.md) · [Architecture and candidate context/learning engines](docs/ARCHITECTURE.md)
 
 ## Documentation
 

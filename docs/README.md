@@ -14,6 +14,8 @@ Choose the guide that fits your task. The public README focuses on what LACC off
 
 ## Engineering references
 
+[Architecture overview and future contracts](ARCHITECTURE.md) distinguish integrated code from planned context, verification, learning and skill integration.
+
 Engineering contracts for the integrated runtime:
 
 - [Bash-free migration](BASH_FREE_RUNTIME_MIGRATION.md)

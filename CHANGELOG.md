@@ -1,5 +1,12 @@
 # Changes
 
+## 2026-11-30 — LACC-02–10 public preview (validation pending)
+
+- Publish the integrated candidates from PRs #57–71 under an explicit owner-authorized exception, followed by local tests of the public main snapshot.
+- Add opt-in verification scheduling and resource budgets, Git metadata batching, Node candidates for context pressure, session totals, usage reporting and reviewed memory maintenance, bounded context composition, BM25 retrieval, evaluation tooling, private learning proposals, cooperative task ownership and an optional integration contract.
+- Retain legacy helpers and existing default workflows. Experimental write paths are for disposable test fixtures until validated. No runtime version bump, release tag, native certification or token-savings claim.
+- Track remaining implementation and acceptance in [issue #72](https://github.com/vzubcu/LACC/issues/72); see [release status](docs/RELEASE_STATUS.md) for rollback and test scope.
+
 ## 2026-11-30 — integrated public distribution (validation pending)
 
 - Synchronize the entire develop implementation to the default main branch under explicit owner approval, including the BF runtime, RD/CR diagnostics, memory transactions/handoffs, ML-1 and UR-4/M0 tooling.

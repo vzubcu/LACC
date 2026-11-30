@@ -1,5 +1,13 @@
 # Release and validation
 
+## Current public preview — LACC-02–10 (2026-11-30)
+
+**Owner-authorized early distribution; validation incomplete.** The owner requested merging the integrated candidate into main and testing that public snapshot locally afterward. The feature baseline is `73f609463e2fc7a7d8497c3a60cc596041ac31c4` (PRs #57–71); the promotion includes this documentation update. Pin the actual main HEAD for the next test round. The previous public main `485ac0d1fcb0759dea5aa69cf6db53d8ff32bfd0` is the immediate rollback reference (not a certified release).
+
+All ten roadmap directions have initial implementations, not completed acceptance. All 16 legacy executable mappings have Node candidates, with two legacy library reviews and differential parity outstanding. Isolated Linux-container tests were reported for selected modules; the full suite, supported Node version, native OS matrix, installer and actual agent answers remain unverified for this candidate. No new test result is implied by this promotion. Experimental maintenance writes should only be tested against disposable fixtures until validated. Existing default workflows and legacy scripts remain available. No automatic promotion of memory, no general savings claim and no new version or tag.
+
+Track regressions and remaining scope in [issue #72](https://github.com/vzubcu/LACC/issues/72). Roll back through a reviewed revert, not a force push; preserve user memory and private backups. Prior distribution evidence below is historical.
+
 ## Public distribution — 2026-11-30 integration
 
 **Status: available on main; validation incomplete.** The owner explicitly
@@ -26,6 +34,14 @@ node <skill_dir>/scripts/lacc.mjs task-end-review . --json
 These tools remain bounded and advisory. Git freshness is not semantic
 truth; reference discovery is not a compiler-grade call graph; ML-1 is
 not an automatic learning hook. Optional legacy helpers remain available.
+
+## Planning baseline (LACC-01)
+
+At the audit on 2026-11-30, main and develop both pointed to `485ac0d1fcb0759dea5aa69cf6db53d8ff32bfd0`.
+The revised roadmap defines future work; it adds no runtime capability or test evidence.
+Use the exact current candidate SHA when coordinating new acceptance runs;
+[issue #47](https://github.com/vzubcu/LACC/issues/47) historical results remain historical.
+No GitHub Release or new version is implied. See [architecture](ARCHITECTURE.md).
 
 ## Evidence and outstanding acceptance
 

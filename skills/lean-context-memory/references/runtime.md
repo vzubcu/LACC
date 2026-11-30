@@ -132,3 +132,23 @@ must invoke it before trusting memory. Exit codes: 0 healthy Git evidence,
 1 review/incomplete, 2 invalid invocation/fatal errors. Unchanged Git
 content is not semantic correctness. Tests are authored for later local
 Windows/Linux execution; no pass claim is made here.
+
+## UR-4 preview: advisory context pressure
+
+`node <skill_dir>/scripts/lacc.mjs context-pressure --used-context-tokens N --context-window W --json` uses explicit host measurements; `--input-tokens` is a proxy and `--codex-trace FILE|-` reads only an explicitly provided bounded trace. No compact command or writes occur. Retain the Python helper until differential/native acceptance.
+
+## UR-4 preview: reported session totals
+
+`node <skill_dir>/scripts/lacc.mjs session-totals baseline.jsonl optimized.jsonl --json` compares matched reported totals only (including unsuccessful or expensive attempts). No token breakdown or cost inferred. Quality blocked returns 1, invalid input returns 2. Python remains available until acceptance.
+
+## UR-4 preview: usage-report
+
+`node <skill_dir>/scripts/lacc.mjs usage-report compare baseline.jsonl optimized.jsonl --json` and the three explicit capture subcommands are available as Node candidates. See the benchmark protocol for identity and quality fields. No auto-discovery, network, or inferred token counts; native and legacy parity pending.
+
+## UR-4 preview: reviewed maintenance
+
+`node <skill_dir>/scripts/lacc.mjs memory-maintain compact . --json` previews exact duplicate removal. `memory-maintain revalidate . --topic architecture.md --line N --reviewed --json` previews a reviewed source-backed change. Apply only with explicit `--reviewed --apply --expect DIGEST`; private proposals and transaction journal remain for review. Do not automatically promote or delete facts. Retain legacy Python until native and differential acceptance.
+
+## LACC-05a context preview
+
+`node <skill_dir>/scripts/lacc.mjs context . --query "tenant isolation" --max-bytes 8192 --json` returns one bounded JSON context with coverage, source-checked candidates, matched warning details and optional HOT text. It is read-only; inspect current code and tests and disclose material withheld evidence. Existing helper verification is reused, not yet a single shared pass. No measured savings or host certification.

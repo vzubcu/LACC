@@ -45,7 +45,17 @@ metrics such as Recall@5, stale-fact exposure and output bytes. Measure total
 agent tokens separately using complete paired model sessions. No percentage
 for either quality or token savings is published from these synthetic cases.
 
-## Initial pilot
+## LACC-01 measurement update (planned)
+
+Before LACC-02 collect an offline baseline for 10/100/1000 facts (shared and unique sources): Git subprocesses, wall time, checked/withheld counts, output bytes and peak memory where available. Repeat identical fixtures after LACC-02/03, record OS/runtime/SHA and report failures. Bytes and latency are not tokens.
+
+For the new real-host pilot, pin the current integrated LACC candidate and native memory setting, compare no skill / native memory / LACC / LACC with context engine when available. Use paired tasks, cold and warm cohorts, independent quality checks and complete usage traces including maintenance, retries and delegated agents. Keep the historical v2.4 experiment below as historical methodology, not the current candidate. Pre-register task prompts, retrieval labels and acceptance thresholds before testing; publish aggregate sanitized data and negative outcomes, not private raw traces. Measure Recall@k, Precision@k, MRR and stale exposure separately from full-run token/cost results. A missing trace is unmeasured, not zero.
+
+### Offline verification baseline runner (authored, not executed)
+
+Run `node benchmarks/verification-baseline.mjs` or pass `--cli /absolute/path/to/lacc.mjs` to compare a separate pinned checkout without changing it. Record that checkout SHA. The runner creates disposable synthetic Git repositories (10/100/1000 facts, shared/unique sources), repeats the default check three times, counts Git Trace2 start events and reports elapsed time, output bytes, checked counts and status. It requires working local Node/Git; OS cache state and peak memory are not controlled or measured. No model calls. The default 64-fact scope is intentionally kept identical for the comparison; use separate full-scope experiments later. Results remain unmeasured until executed. LACC-03a adds `--mode legacy|guarded|batch`; compare guarded versus batch on the same pinned CLI and verify reviewed counts/status before comparing Git starts or timing. No savings claim is inferred from the runner.
+
+## Initial pilot (historical protocol)
 
 Run three fixed tasks with five matched repetitions per task, in separate fresh sessions:
 
@@ -97,3 +107,15 @@ Report costs separately because cache reuse, output mix and rates may change the
 Five pairs are an initial observation, not a general guarantee or a significance threshold.
 Future published claims must identify the dataset, agent/model, tasks, cache regime and limitations.
 Raw traces may contain private source, prompts or secrets; they are not automatically public artifacts.
+
+### Node session-total comparison candidate (UR-4 M4)
+
+`node <skill_dir>/scripts/lacc.mjs session-totals baseline.jsonl optimized.jsonl --json` reads two explicit bounded JSONL files with the existing session-totals fields. No discovered sessions or estimated counts; quality must pass for any savings claim. Keep the Python comparator until differential and native acceptance. This tool is not real-agent benchmark data.
+
+### Node usage-report candidate
+
+Use `node <skill_dir>/scripts/lacc.mjs usage-report compare baseline.jsonl optimized.jsonl --json`. For capture, use `usage-report capture-api|capture-codex|capture-codex-exec TRACE --task-id ID --pair-id ID --model MODEL --fixture-commit SHA --config-id ID --cache-mode cold|warm --quality passed|failed|unverified` (capture-api also requires `--format openai-responses|openai-chat|anthropic|gemini`). Explicit per-million rates are supported only together; cache-write pricing is refused. Legacy contract and real-agent benchmark acceptance remain unchanged. Node bounds and mixed-cohort rejection are intentional candidate differences.
+
+## LACC-07a offline retrieval evaluation
+
+`node benchmarks/retrieval-eval.mjs LABELS.jsonl BASELINE.jsonl OPTIMIZED.jsonl --k 5` compares explicit outputs against independently supplied labels on identical query/fixture/snapshot identities. Labels rows: `query_id`, `fixture_commit` (Git object ID), `snapshot_sha` (hash of frozen memory snapshot), `judgments: [{fact_id,label}]`, where label is relevant, irrelevant or review-required. Prediction rows: same identity, `status: complete|incomplete`, `results: [fact_id,...]` in ranked order (max 20). Use stable opaque fact IDs and label every returned item; do not drop incomplete or failed attempts. No raw source text is required. Reports Recall@k, Precision@k (k slots), MRR@k, review-required exposure and unknown labels. Comparative deltas are blocked on incomplete queries, unknown labels or any review-required exposure. Synthetic tests exercise arithmetic/validation only. Independently labeled real-project datasets, matched real-agent quality, total tokens and performance remain required.

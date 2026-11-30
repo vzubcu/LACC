@@ -97,3 +97,7 @@ checks; publish only after acceptance criteria pass.
 Tests for CAS success, replay, stale proposals, competing writers, lock
 contention, unsafe paths and oversized HOT notes are authored, but local
 execution is pending.
+
+## Advisory task ownership (09a candidate)
+
+Use coordination-claim with --task, --actor and --expect-head. Use coordination-status with --task to inspect a claim and its digest. Use coordination-release with the same actor, the exact claim digest (--expect), and current HEAD (--expect-head). Status explicitly reports stale HEAD and held locks. Claims are cooperative metadata, not authenticated identity or permission to modify canonical memory. A crash-held lock is never stolen; inspect manually before removing a known-abandoned lock. No automatic expiration, distributed lock or cross-repository coordination. Native acceptance pending.
