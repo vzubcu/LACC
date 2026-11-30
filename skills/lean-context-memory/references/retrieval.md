@@ -88,3 +88,80 @@ update their MEMORY_INDEX.md pointers after review.
 This is **retrieval quality infrastructure**, not proof of model-token savings.
 To measure token savings, run paired complete model tasks with matching
 configurations and independent acceptance tests, as documented in benchmark.md.
+
+## Develop preview — experimental JS/TS dependency drift
+
+The bounded Node `search --deps` mode performs *additional*, opt-in checks
+of local static JS/TS imports at the original checked Git revision versus
+current Git index/worktree state. When an imported file changes, the fact
+is flagged `dependency-changed` and excluded from default results in this
+mode, even if its explicit `source:` file is unchanged. Use
+`--deps --include-review --json` to inspect implicated dependencies.
+A `session-check --deps` similarly applies the same heuristic during a
+pre-recall scan.
+
+These checks are **experimental and disabled by default** while
+unvalidated. Only static relative JS/TS imports are in scope, and the
+line-oriented parser is not a compiler. Dynamic imports, path aliases,
+external packages, unsupported languages, cycles beyond budget and
+unresolved modules trigger `dependency-coverage-incomplete` requiring
+review, not an invented "complete graph" certification. The graph is
+bounded at 3 levels, 32 edges, 128 KiB per scanned file and 1 MiB
+per fact. `dependency_local_scan_complete` only describes that
+heuristic's local scan, never semantic certainty. Existing `dep_graph.py`
+remains a manual inbound-reference exploration tool, not this validator.
+
+Do not enable as a default policy until both runtime validation and
+false-negative/false-positive fixtures are reviewed. No automatic
+revalidation, fact changes or file modifications occur.
+
+## Develop preview — RD-2 change-driven reverse impact (NOT validated)
+
+The Node CLI implements a bounded **reverse walk** using the RD-1 common
+graph contract. Each memory fact's cited file is evaluated at its own
+verified Git commit: historical and current JS/TS static relative imports
+form a union of dependent -> dependency edges. The existing LACC Git
+source verifier identifies changes in the revision/index/worktree
+(including staged-only and `assume-unchanged`). Inverting the scoped
+graph traces the changed file back to any cited source and fact.
+
+```powershell
+node <skill_dir>/scripts/lacc.mjs dependency-impact . --json
+node <skill_dir>/scripts/lacc.mjs search . --query "auth policy" --deps --include-review --json
+node <skill_dir>/scripts/lacc.mjs session-check . --deps --json
+```
+
+Output includes `dependency-changed` with an ordered `chain`, e.g.
+`["src/permissions.ts","src/auth.ts"]`, or
+`dependency-coverage-incomplete` for unsupported language, aliases,
+dynamic imports, unavailable sources or exhausted limits. The impact
+command scans **only the bounded dependency closure of memory-cited
+sources**, not every file in the repository. Unrelated files are not
+automatically indexed. No filesystem watcher or background work occurs.
+
+Default retrieval **without** `--deps` is unchanged. When explicitly
+enabled, flagged facts are excluded by default; `--include-review`
+shows why. An empty/clear result means only that nothing was affected
+within the supported, scanned scope, not that every runtime dependency
+or semantic behavior is validated.
+
+This prototype supports only static relative JS/TS imports, using a
+heuristic parser: React/TypeScript compiler aliases, dynamic resolution,
+external packages, reflection, hooks, runtime configuration and other
+languages require explicit review. Scan budgets bound facts, depth,
+edges, file bytes and historical Git lookups. Authored regression
+tests are not yet executed; integrate only on develop until validated.
+
+## RD-3 (develop preview) — cross-language static dependency evidence
+
+The optional `--deps` checker now recognizes C#/.NET project manifests,
+literal PHP includes/Composer manifests and Python local imports in
+addition to JS/TS. All are revision-scoped, mapped into the same RD-1
+index and scanned with the same bounded Git verifier and RD-2 reverse
+walk. The static adapters deliberately label dynamic, framework-specific
+or compiler-resolved dependencies **incomplete**, not clean.
+
+See [cross-language adapters](cross-language.md) for supported edges,
+limits and examples. Node/Git suffice; no `dotnet`, PHP, Composer or
+Python execution is performed. The new regression tests are authored
+only; there is no develop-release acceptance result yet.

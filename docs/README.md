@@ -14,12 +14,12 @@ Choose the guide that fits your task. The public README focuses on what LACC off
 
 ## Engineering references
 
-Preview contracts are maintained on develop until promotion:
+Engineering contracts for the integrated runtime:
 
-- [Bash-free migration](https://github.com/vzubcu/LACC/blob/develop/docs/BASH_FREE_RUNTIME_MIGRATION.md)
-- [Universal runtime parity inventory](https://github.com/vzubcu/LACC/blob/develop/docs/architecture/universal-runtime-v4.md)
-- [Task-end reconciliation](https://github.com/vzubcu/LACC/blob/develop/skills/lean-context-memory/references/task-end-reconciliation.md)
-- [Native validation runbook](https://github.com/vzubcu/LACC/blob/develop/docs/CONSOLIDATED_VALIDATION_RUNBOOK.md)
-- [Development and release workflow](https://github.com/vzubcu/LACC/blob/develop/docs/DEVELOPMENT_WORKFLOW.md)
+- [Bash-free migration](BASH_FREE_RUNTIME_MIGRATION.md)
+- [Universal runtime parity inventory](architecture/universal-runtime-v4.md)
+- [Task-end reconciliation](../skills/lean-context-memory/references/task-end-reconciliation.md)
+- [Native validation runbook](CONSOLIDATED_VALIDATION_RUNBOOK.md)
+- [Development and release workflow](DEVELOPMENT_WORKFLOW.md)
 
 [Roadmap](../ROADMAP.md) · [Changelog](../CHANGELOG.md) · [Contributing](../CONTRIBUTING.md) · [Security](../SECURITY.md) · [Code of conduct](../CODE_OF_CONDUCT.md) · [Project home](../README.md)

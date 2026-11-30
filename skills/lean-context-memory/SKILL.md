@@ -17,8 +17,13 @@ native file/Git tools; **never claim unchecked facts are verified**.
    `node <skill_dir>/scripts/lacc.mjs capabilities` to inspect the environment;
    initialize only if needed: `node <skill_dir>/scripts/lacc.mjs init . --agent auto`.
    Targets: `codex`, `claude`, `gemini`, `roo`, `all`.
-2. With Node + Git run `node <skill_dir>/scripts/lacc.mjs sync .`.
-   Read hot context once: `node <skill_dir>/scripts/lacc.mjs read .`.
+2. With Node + Git, **before trusting existing WARM facts**, run the
+   read-only `node <skill_dir>/scripts/lacc.mjs session-check . --json`.
+   A review/incomplete result means investigate current source and tests, not
+   that every memory note is false. This is an instruction, not an automatic
+   host hook. Use `node <skill_dir>/scripts/lacc.mjs sync .` for advisory
+   checkpoint drift, then read hot context once:
+   `node <skill_dir>/scripts/lacc.mjs read .`.
    For nontrivial tasks, selectively search verified WARM facts:
    `node <skill_dir>/scripts/lacc.mjs search . --query "task terms" --json`.
    Then open the relevant source code and tests. Search results reflect Git evidence freshness,
@@ -31,10 +36,15 @@ native file/Git tools; **never claim unchecked facts are verified**.
    At 70% refresh ACTIVE_STATE; at 80% checkpoint then recommend the host-native context compact;
    at 90% avoid substantial new exploration until checkpoint + compaction. Do not infer missing
    usage/window values and never invoke compaction automatically. After host compaction, reload hot memory.
-4. Before changing shared behavior, search direct references:
-   `bash <skill_dir>/scripts/dep-graph.sh src/checkout.ts publishCheckout`.
+4. Before changing shared behavior, search direct reference candidates
+   without Bash (BF-2b preview):
+   `node <skill_dir>/scripts/lacc.mjs reference-scan src/checkout.ts publishCheckout`.
    Expand using a named event/contract: append `--signal checkout.ready`.
-   Read candidate code and tests to verify coupling; inspect additional consumers when evidence requires it.
+   This is bounded lexical/static evidence, **not** a resolved call graph
+   or automatic memory verification. For declaration locations use
+   `node <skill_dir>/scripts/lacc.mjs signatures src/checkout.py`;
+   Python AST requires optional Python 3.9+ and `--require-ast` fails if
+   unavailable. Read candidate code and tests to verify coupling.
 5. Keep HOT task progress and hypotheses in `memory/ACTIVE_STATE.md`. Retain confirmed reusable
    contracts and invariants in WARM topics; record source-backed choices in `topics/decisions.md`
    and verified failure/fix/test patterns in `topics/lessons.md`. Do not auto-load a COLD archive.
@@ -58,19 +68,88 @@ native file/Git tools; **never claim unchecked facts are verified**.
    `node <skill_dir>/scripts/lacc.mjs doctor . --json` for a read-only triage plan.
    Verify current code and tests before any selected revalidation or factual rewrite.
 
+For portable, bounded debugging context (experimental BF-2a), use
+`node <skill_dir>/scripts/lacc.mjs ctx-slice <file> 100`, or
+`node <skill_dir>/scripts/lacc.mjs ctx-slice - 100` for stdin.
+Do not use `--keep` unless the user explicitly wants a retained private
+copy of stdin. It is not a trusted memory check. See
+[BF migration audit](../../docs/BASH_FREE_RUNTIME_MIGRATION.md).
+
 If Node is absent but Python/Bash are available, the existing helpers remain
 supported. Without an executable runtime, use the host's native tools to inspect
 files and Git; mark unverified evidence honestly, and do not stamp automatically.
-Node does not yet provide transactional revalidation/compact, dependency graph,
-AST extraction, or benchmark imports; use existing helpers when available.
+Node does not yet provide all reviewed revalidation/compaction or
+benchmark imports. It now has a general candidate reference scan, which
+is distinct from the existing optional reverse dependency impact graph.
+Exact Python AST declaration extraction remains optional and requires
+Python; Node-only results are explicitly heuristic. Legacy helpers remain
+available until parity and native OS acceptance are verified.
+
+## Task-end memory reconciliation (ML-1; host acceptance pending)
+
+For each nontrivial task **before the final response**, compare the new source/test
+evidence with HOT hypotheses and verified WARM facts. Run:
+
+```powershell
+node <skill_dir>/scripts/lacc.mjs task-end-review . --json
+```
+
+This is a **read-only inventory**, not a background hook, semantic
+contradiction detector, or automatic fact writer. A clean
+`agent-review-required` status means **the agent still has to inspect its
+own findings**; `evidence-review-required` means source or memory evidence
+needs attention. It lists open HOT hypotheses, pending checks and
+*exact-text* duplicate candidates by location only. It cannot read the
+conversation or judge whether discoveries are novel.
+
+Reconcile in this order:
+
+1. Check task-observed findings against existing facts and HOT hypotheses.
+   If a claim is contradicted by verified source/test evidence, **correct
+   the inaccurate claim**, even if the current task was only an analysis,
+   unless the user disallowed file edits. Prefer correcting an existing
+   fact over adding a second contradictory bullet.
+2. When new knowledge is reusable, append concise source-backed facts to the
+   appropriate topic with real `source:` paths and a **checked** `verified:`
+   commit. For uncommitted or unreviewed source changes, keep a
+   `state: review` candidate or a HOT hypothesis; never pretend a committed
+   revision already proves the uncommitted change.
+3. Resolve reviewed HOT hypotheses, retain open ones, and update
+   `MEMORY_INDEX.md` only for important navigation changes. Keep
+   `ACTIVE_STATE.md` within 30 lines/2048 bytes. An exact duplicate
+   candidate is **not** sufficient evidence to delete a distinct
+   constraint. Do not generate a large task log.
+4. After **permitted** memory edits, run `health . --json` and
+   `session-check . --json`. Do not stamp a dirty worktree or treat
+   `healthy` as proof of semantic completeness. Report important
+   uncertainties and any actual test results.
+5. If there are no useful new facts, make no memory edits and state that
+   reconciliation found no durable updates. If the user asked **not to
+   modify any files** or forbids memory changes, obey: perform the
+   read-only review and report pending corrections instead of editing.
+
+Keep the extra work bounded to task-relevant findings; do not perform
+repository-wide rediscovery to satisfy this checklist. `task-end-review`
+does not observe a host-generated response or measure token savings.
+See [ML-1 operating contract](references/task-end-reconciliation.md).
 
 ## Maintenance on demand
 
 - For stale facts, overflow, exact deduplication or batch revalidation, read [maintenance](references/maintenance.md).
+- For legacy topics, use `migration-audit` and preview `migration-backup` before any manual change; backup application requires an explicit reviewed digest. Never auto-promote legacy notes.
+- For reviewed multi-file legacy migration and restore, consult [maintenance](references/maintenance.md): `migration-plan`/`migration-apply`, `migration-restore-preview`/`migration-restore-apply` and explicit journal recovery. These operations are cooperative, recoverable, and NOT filesystem-wide atomic.
 - For runtime detection and native-tool fallback across OSes, read [runtime](references/runtime.md).
 - For initialization, upgrades and native instruction imports, read [setup](README.md).
 - For ranked source-backed fact recall and decision/lesson conventions, read [retrieval](references/retrieval.md).
+- For **experimental RD-2/RD-3 reverse impact**, use `dependency-impact . --json`, or `search . --query "task" --deps --include-review --json` when explicitly requested. Static adapters cover JS/TS, .NET project manifests, PHP literal includes/Composer and Python local imports; inspect [cross-language adapter limits](references/cross-language.md). All unsupported dynamic or symbol relationships require review; never infer semantic completeness.
+- For **optional RD-4 literal JS/TS alias hints**, append `--semantic` to `dependency-impact`, or to `search/session-check --deps`; for a **private-write** parse-token cache also opt in to `--cache`. See [semantic and cache limits](references/semantic-cache.md). The disk cache is independently re-parsed on read, can never confirm memory or skip Git verification, and has no measured token savings. Node.js 22+ and Git must work natively on **Windows, Linux and macOS**; no shell, compiler, WSL or Docker is required. Unresolved symbols/framework wiring remain review-required.
 - For key-based conflict triage and advisory self-healing, read [memory doctor](references/self-healing.md).
+- For CR-1/CR-2 read-only diagnostic evidence, append `--explain --json` to `search`, `health`, `doctor` or `session-check`; for indirect chains add `--deps`. Consult [memory findings](references/findings.md) and [evidence chains](references/evidence-chains.md). Trace hops carry checked Git baseline, static dependency relation and adapter; missing evidence is partial. Neither a trace nor Git hash drift proves semantic contradiction or that a user received notification.
+- For **CR-3 host disclosure**, consult [agent disclosure protocol](references/disclosure.md). When REVIEW/INCOMPLETE memory evidence materially affects the current task, explain to the user which source or dependency may have changed, what was actually verified and what is unresolved before relying on that fact. Use `--explain --json` when relevant. Suppress irrelevant/repetitive warnings and secrets. The CLI and instruction bridges cannot prove user-visible delivery; only a trusted host event could.
+- For **CR-3B answer-level disclosure**, before a final answer about recalled code run `answer-disclosure . --query "task terms" --json` (optionally `--claim "planned claim"` and `--deps`) to inspect withheld **matched** facts. Include the suggested warning **in the actual answer** if material, before or together with any conclusion that could rely on stale memory; recheck code/tests and do not echo raw notes. An unrelated fact is not a reason to interrupt the user; incomplete scans are not clean. Optional `--response-file draft.txt` checks only exact canonical wording in a supplied local draft and cannot confirm actual host output or delivery. See [CR-3B contract](../../docs/architecture/answer-level-disclosure-gate.md). The feature is available in the integrated distribution; full validation and real host responses remain unverified. Rerun `init` after upgrading to refresh host rules.
+- For **CR-4 bounded disclosure UX**, use `disclosure-summary . --task <short-task-id> --json` (or `--detail`, optional `--deps`) to group repeated source-backed review findings without removing any unresolved fact. Only if an agent explicitly inspected a current finding may it run `disclosure-mark-seen . --task <id> --id <finding-id> --expect-head <Git-HEAD>`; this writes private agent-seen metadata, **not** a user acknowledgment, semantic repair, notification receipt or suppression. Consult [disclosure UX](references/disclosure-ux.md). Default recall never writes these markers.
+- For concurrent task handoffs, use [multi-agent](references/multi-agent.md); all handoff messages are unverified proposals, never auto-promoted into source-backed facts.
+- For reviewed concurrent canonical file updates, use `canonical-preview` and `canonical-apply` with an exact `--expect` digest and `--reviewed`; inspect current Git sources first. This is single-file CAS, not multi-file transactions.
 - For bounded search, signature extraction and private log handling, read [exploration](references/exploration.md).
 - For provider/Codex token measurement use `scripts/usage-report.py`; for JetBrains per-session reported totals, use `scripts/session-totals.py`. Read [benchmark protocol](references/benchmark.md) and never infer tokens from context percentages.
 

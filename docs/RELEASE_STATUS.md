@@ -1,14 +1,20 @@
 # Release and validation
 
-| Channel | Scope | Status |
-|---|---|---|
-| [main](https://github.com/vzubcu/LACC/tree/main) | Public v3.2 core, source-backed memory and diagnostics | Public distribution; full native OS/host matrix not certified |
-| [develop](https://github.com/vzubcu/LACC/tree/develop) | Bash-free runtime migration, session freshness, dependency-aware impact, multi-agent handoff and task-end memory reconciliation | Experimental, validation pending |
+## Public distribution — 2026-11-30 integration
 
-### Engineering preview
+**Status: available on main; validation incomplete.** The owner explicitly
+authorized synchronizing the complete develop implementation to main before
+the outstanding acceptance results are available. This is an early public
+distribution of the existing `lean-context-memory v3.2` skill, not a
+certified Universal Runtime 4.0 release. No test result is inferred from
+the merge, and no release tag or new version number is implied.
 
-The following commands are available on **develop**, not assumed available
-on a default `main` installation:
+| Channel | Scope |
+|---|---|
+| [main](https://github.com/vzubcu/LACC/tree/main) | Default installation; core memory, Bash-free runtime additions, session freshness, dependency-aware diagnostics, handoffs, ML-1 and UR-4 inventory |
+| [develop](https://github.com/vzubcu/LACC/tree/develop) | Integration branch for subsequent changes |
+
+The public runtime includes:
 
 ```powershell
 node <skill_dir>/scripts/lacc.mjs session-check . --json
@@ -17,22 +23,38 @@ node <skill_dir>/scripts/lacc.mjs signatures src/api.ts
 node <skill_dir>/scripts/lacc.mjs task-end-review . --json
 ```
 
-Preview capabilities include bounded native exploration, evidence-aware stale
-memory checks, agent handoffs and a read-only task-end inventory to support
-agent-led corrections. They are not compiler-grade semantic analysis, an
-automatic learning hook or a guarantee of agent compliance.
+These tools remain bounded and advisory. Git freshness is not semantic
+truth; reference discovery is not a compiler-grade call graph; ML-1 is
+not an automatic learning hook. Optional legacy helpers remain available.
 
-**Validation record:** Native Windows and Ubuntu WSL2 runs passed 27 Node
-suites and the installer smoke at an earlier candidate SHA in
-[PR #46](https://github.com/vzubcu/LACC/pull/46). WSL2 is supplementary,
-not independent native Linux acceptance. ML-1's initial Windows regression
-failed in its test fixture; [PR #49](https://github.com/vzubcu/LACC/pull/49)
-contains the fix. No successful post-fix native run is recorded here.
-Native macOS/Linux and full real-host acceptance remain open. UR-4/M0 [PR #41](https://github.com/vzubcu/LACC/pull/41) adds reconciled legacy inventory and differential tooling to develop, not proven parity. See the [UR-4 contract](https://github.com/vzubcu/LACC/blob/develop/docs/architecture/universal-runtime-v4.md).
+## Evidence and outstanding acceptance
 
-- [Release gate](https://github.com/vzubcu/LACC/blob/develop/docs/VALIDATION_GATE.md)
-- [Native validation runbook](https://github.com/vzubcu/LACC/blob/develop/docs/CONSOLIDATED_VALIDATION_RUNBOOK.md)
-- [ML-1 operating contract](https://github.com/vzubcu/LACC/blob/develop/skills/lean-context-memory/references/task-end-reconciliation.md)
+| Scope | Evidence |
+|---|---|
+| BF runtime | Earlier native Windows and Ubuntu WSL2 runs reported 27 Node suites and installer smoke PASS at the PR #46 candidate. WSL2 is supplementary, not independent native Linux. |
+| ML-1 | Initial native Windows run: 3/5 targeted tests passed; 27/28 Node suites passed. Both ML-1 failures occurred in fixture checkpoint setup. PR #49 corrects the fixture; post-fix execution remains unverified. |
+| UR-4/M0 | Static inventory reconciled against 18 legacy scripts (12 candidate mappings, 4 gaps, 2 library reviews). Executable differential and regression results remain pending. |
+| Full native matrix | Current same-SHA Windows/Linux/macOS acceptance, real-agent host checks, and installer parity remain open. |
+| Usage efficiency | No general real-model token-saving result established. |
+
+The source integration candidate was
+`8055856b77dd44a5551675d78f86f3a21c51b310`, combining
+`develop@dc0dcb8efe51bcbddec06970ee552098cf4bf0ea` and the previous public
+`main@783247ee8632fa4f2281ca01bc7d67ed8f0568f8`.
+The old main SHA is retained as a rollback reference. Existing installations
+may intentionally pin that reviewed historical snapshot while the remaining
+checks are completed. No force-push or history rewrite is needed.
+
+The usual validation gate remains the standard for future certified releases.
+Report regressions through the [issue forms](https://github.com/vzubcu/LACC/issues/new/choose);
+use synthetic or sanitized evidence only.
+
+- [Acceptance gate](VALIDATION_GATE.md)
+- [Native validation runbook](CONSOLIDATED_VALIDATION_RUNBOOK.md)
+- [Bash-free matrix](BASH_FREE_ACCEPTANCE_MATRIX.md)
+- [UR-4 contract](architecture/universal-runtime-v4.md)
+- [ML-1 operating contract](../skills/lean-context-memory/references/task-end-reconciliation.md)
+- [Branch workflow](DEVELOPMENT_WORKFLOW.md)
 - [Roadmap](../ROADMAP.md) · [Changelog](../CHANGELOG.md)
 
-[Branch workflow](https://github.com/vzubcu/LACC/blob/develop/docs/DEVELOPMENT_WORKFLOW.md) · [Documentation index](README.md)
+[Documentation index](README.md)

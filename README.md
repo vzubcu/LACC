@@ -76,10 +76,10 @@ remains the agent's responsibility.
 | [Release and validation](docs/RELEASE_STATUS.md) | Public and preview capabilities, acceptance evidence |
 | [Benchmarking](docs/BENCHMARKING.md) | Measuring real efficiency without guessing token savings |
 
-The default installer selects `main`. Experimental capabilities are on
-[`develop`](https://github.com/vzubcu/LACC/tree/develop); consult the
-[release status](docs/RELEASE_STATUS.md) before opting in. No general
-token-saving percentage or full native platform certification is claimed.
+The default installer selects `main`, including the latest integrated runtime.
+Newer capabilities remain validation-pending; see the [release status](docs/RELEASE_STATUS.md).
+Use [`develop`](https://github.com/vzubcu/LACC/tree/develop) for future work in progress.
+No general token-saving percentage or full native platform certification is claimed.
 
 ## Help shape LACC
 

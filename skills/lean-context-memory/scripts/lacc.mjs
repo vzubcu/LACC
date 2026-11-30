@@ -7,6 +7,22 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { budget, checkMemory, conflicts, defaults, emitLimited, git, gitText, inventory, isGit, LIMITS, localPath, relevance, utf8, verifySources, words } from './lacc-core.mjs';
+import { sessionCheck } from './lacc-session.mjs';
+import { taskEndReview } from './lacc-task-end.mjs';
+import { migrationAudit, migrationBackup, migrationInspect } from './lacc-migrate.mjs';
+import { analyzeDependencyImpact, registeredImpactAdapters, IMPACT_LIMITS } from './lacc-impact.mjs';
+import { handoffPublish, handoffList, handoffRead } from './lacc-handoff.mjs';
+import { canonicalPreview, canonicalApply } from './lacc-cas.mjs';
+import { transactionPreview, transactionApply, transactionInspect, transactionRecover } from './lacc-transaction.mjs';
+import { dependencyGraphContract, createDependencyAdapterRegistry } from './lacc-graph-contract.mjs';
+import { normalizeMemoryFindings, FINDING_SCHEMA } from './lacc-findings.mjs';
+import { disclosureContract, DISCLOSURE_AGENT_RULES } from './lacc-disclosure.mjs';
+import { buildDisclosureSummary, markDisclosureSeen } from './lacc-disclosure-ux.mjs';
+import { buildAnswerDisclosure, auditSuppliedAnswer } from './lacc-answer-disclosure.mjs';
+import { sliceContext } from './ctx-slice.mjs';
+import { referenceScan } from './reference-scan.mjs';
+import { signatures } from './signatures.mjs';
+import { parsePorcelainZ, parseDiffNameStatusZ, changesOutsideMemory, formatGitChanges } from './lacc-git-parity.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const skill = path.resolve(here, '..');
@@ -29,8 +45,8 @@ function options(argv) {
     const arg = argv[i];
     if (arg.startsWith('--')) {
       const key = arg.slice(2);
-      if (['json', 'include-review', 'strict', 'stamp'].includes(key)) opts[key] = true;
-      else if (['query', 'agent', 'limit', 'max-bytes', 'topic'].includes(key)) {
+      if (['json', 'include-review', 'strict', 'stamp', 'apply', 'deps', 'reviewed', 'explain', 'detail', 'semantic', 'cache'].includes(key)) opts[key] = true;
+      else if (['query', 'agent', 'limit', 'max-bytes', 'topic', 'expect', 'snapshot', 'task', 'actor', 'message', 'expect-head', 'id', 'file', 'content-file', 'plan', 'claim', 'response-file'].includes(key)) {
         if (!argv[i + 1] || argv[i + 1].startsWith('--')) throw Error('missing value for ' + arg);
         if (key === 'topic') (opts.topic ??= []).push(argv[++i]);
         else opts[key] = argv[++i];
@@ -50,8 +66,9 @@ function runtimeStatus() {
   const result = {
     platform: process.platform, node: process.version,
     git: probe('git', ['--version']), python: probe('python', ['--version']) ?? probe('python3', ['--version']),
-    bash: probe('bash', ['--version']),
-    commands: { init: true, read: true, search: true, health: true, doctor: true, sync: true },
+    // BF core never attempts to launch a legacy shell, even for detection.
+    bash: null,
+    commands: { init: true, 'ctx-slice': true, 'reference-scan': true, signatures: true, read: true, search: true, health: true, doctor: true, sync: true, 'session-check': true, 'task-end-review': true, 'migration-audit': true, 'migration-backup': true, 'migration-inspect': true, 'handoff-publish': true, 'handoff-list': true, 'handoff-read': true, 'canonical-preview': true, 'canonical-apply': true, 'migration-plan': true, 'migration-apply': true, 'migration-restore-preview': true, 'migration-restore-apply': true, 'migration-transaction-inspect': true, 'migration-recover': true, 'dependency-contract': true, 'dependency-impact': true, 'explain-findings': true, 'disclosure-contract': true, 'disclosure-summary': true, 'disclosure-mark-seen': true, 'answer-disclosure': true, 'semantic-hints': true, 'parse-cache': true },
     strict_git_evidence: Boolean(probe('git', ['--version'])),
     python_maintenance: 'optional separate Python tool; not implemented in Node',
     mode: 'node',
@@ -72,10 +89,12 @@ function init(root, opts) {
   const common = `${START}\n## Project memory (lean-context-memory v3.2)\n` +
     `- Read ${path.join(skill, 'SKILL.md').replaceAll('\\','/')} and use memory/ as the project fact store.\n` +
     `- Prefer Node CLI: node ${path.join(here, 'lacc.mjs').replaceAll('\\','/')} <command> . (no Python/Bash required).\n` +
-    `- At task start run sync, read HOT, and search WARM by task; inspect code and tests before acting.\n` +
-    `- Keep confirmed facts with real sources and checked commits; run health before handoff.\n` +
-    `- If Git or Node is unavailable, use native agent tools and disclose unverified evidence.\n${END}`;
-  const bridge = `${START}\nRead marked LACC instructions in project-root AGENTS.md once; use the same memory/ facts.\n${END}`;
+    `- At task start run session-check before trusting WARM facts; read HOT and search WARM by task; if review/incomplete, inspect sources and tests.\n` +
+    `- At task end, run task-end-review and compare newly verified source/test findings with HOT hypotheses and WARM facts. If memory edits are allowed, correct contradicted facts and persist reusable discoveries with checked sources; otherwise report pending corrections. Do not rewrite unchanged facts, invent proof or promote unresolved claims.\n` +
+    `- Keep confirmed facts with real sources and checked commits; run health and session-check after permitted memory updates.\n` +
+    `- If Git or Node is unavailable, use native agent tools and disclose unverified evidence.\n` +
+    DISCLOSURE_AGENT_RULES.map(rule => '- ' + rule + '\n').join('') + `${END}`;
+  const bridge = `${START}\nRead marked LACC instructions in project-root AGENTS.md once; use the same memory/ facts.\nFollow AGENTS.md CR-3 material-finding disclosure rules; these are guidance only, not delivery receipts.\n${END}`;
   selected.set('AGENTS.md', common);
   for (const [name, dest] of Object.entries(native)) {
     // In auto mode a symlinked native file remains untouched; explicit targets
@@ -89,14 +108,17 @@ function init(root, opts) {
     }
     if (explicit || agent === 'auto') {
       localPath(root, dest);
-      selected.set(dest, name === 'claude' ? `${START}\n@AGENTS.md\n${END}` : bridge);
+      selected.set(dest, name === 'claude' ? `${START}\n@AGENTS.md\nFollow the shared CR-3 disclosure rules; LACC cannot confirm user-visible delivery.\n${END}` : bridge);
     }
   }
   const templatePaths = ['MEMORY_INDEX.md','ACTIVE_STATE.md','topics/architecture.md','topics/db-and-api.md','topics/gotchas.md','topics/decisions.md','topics/lessons.md'];
   const output = [];
   const manifest = localPath(root, 'memory/.bootstrap.json');
   const generated = fs.existsSync(manifest) ? JSON.parse(readUtf8(manifest)) : {};
-  if (!generated || typeof generated !== 'object' || Array.isArray(generated)) throw Error('invalid bootstrap manifest');
+  if (!generated || typeof generated !== 'object' || Array.isArray(generated) ||
+      Object.entries(generated).some(([key, value]) =>
+        typeof key !== 'string' || typeof value !== 'string'))
+    throw Error('invalid bootstrap manifest');
   const next = { ...generated };
   for (const [dest, block] of selected) {
     const target = localPath(root, dest);
@@ -108,13 +130,30 @@ function init(root, opts) {
     else delete next[dest];
     output.push([target, updated]);
   }
-  const templates = templatePaths.map(rel => [localPath(root, 'memory/' + rel), path.join(skill, 'templates', ...rel.split('/'))]);
-  // All paths were checked before any writes; preserve existing project facts.
-  for (const [dest, template] of templates) if (!fs.existsSync(dest)) { fs.mkdirSync(path.dirname(dest), { recursive: true }); fs.copyFileSync(template, dest); }
-  for (const [dest, value] of output) if (!fs.existsSync(dest) || readUtf8(dest) !== value) safeWrite(dest, value);
+  const templates = templatePaths.map(rel =>
+    [localPath(root, 'memory/' + rel), path.join(skill, 'templates', ...rel.split('/'))]);
+  // Preflight ALL destinations before creating ANY template, instruction,
+  // or manifest file. Existing user memory is never silently replaced.
+  for (const [dest, template] of templates) {
+    if (!fs.statSync(template).isFile()) throw Error('missing skill template: ' + template);
+    if (fs.existsSync(dest) && !fs.statSync(dest).isFile())
+      throw Error('memory template destination is not a regular file: ' + dest);
+  }
+  for (const [dest] of output) if (fs.existsSync(dest) && !fs.statSync(dest).isFile())
+    throw Error('instruction destination is not a regular file: ' + dest);
+  if (fs.existsSync(manifest) && !fs.statSync(manifest).isFile())
+    throw Error('bootstrap manifest destination is not a regular file');
+  const missing = templates.filter(([dest]) => !fs.existsSync(dest));
   const manifestData = JSON.stringify(next, null, 2) + '\n';
+  for (const [dest, template] of missing) {
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.copyFileSync(template, dest);
+  }
+  for (const [dest, value] of output)
+    if (!fs.existsSync(dest) || readUtf8(dest) !== value) safeWrite(dest, value);
   if (!fs.existsSync(manifest) || readUtf8(manifest) !== manifestData) safeWrite(manifest, manifestData);
-  return { status: 'initialized', agent, created_templates: templates.filter(([dest]) => fs.existsSync(dest)).length, maintained_paths: [...selected.keys()] };
+  return { status: 'initialized', agent, created_templates: missing.length,
+    maintained_paths: [...selected.keys()] };
 }
 function readMemory(root, opts) {
   const max = cap(root, opts), topic = opts.topic ?? [];
@@ -154,17 +193,34 @@ function searchMemory(root, opts) {
   const limited = matches.length > LIMITS.candidateCount;
   const candidates = matches.slice(0, LIMITS.candidateCount);
   const states = verifySources(root, candidates);
+  const dependencies = opts.deps ? analyzeDependencyImpact(root, candidates, { explain: Boolean(opts.explain), semantic: Boolean(opts.semantic), cache: Boolean(opts.cache) }).byFact : new Map();
   const selected = [];
+  const diagnosticIssues = [];
   for (const row of candidates) {
     const problems = states.get(row.location) ?? [];
     const freshness = problems[0]?.code ?? 'source-unchanged';
-    const review_required = row.state !== 'confirmed' || freshness !== 'source-unchanged' || row.potential_conflict || row.conflict_check_incomplete;
-    if (!review_required || opts['include-review']) selected.push({ ...row, freshness, review_required });
+    const dep = dependencies.get(row.location);
+    const dependency_issues = dep?.issues ?? [];
+    if (opts.explain) {
+      for (const item of problems) diagnosticIssues.push({ ...item, location: row.location });
+      for (const item of dependency_issues) diagnosticIssues.push({ ...item, location: row.location });
+      if (row.potential_conflict) diagnosticIssues.push({ code: 'potential-conflict', location: row.location });
+      if (row.state !== 'confirmed') diagnosticIssues.push({ code: 'pending-review', location: row.location });
+      if (row.conflict_check_incomplete) diagnosticIssues.push({ code: 'scan-incomplete', location: row.location });
+    }
+    const review_required = row.state !== 'confirmed' || freshness !== 'source-unchanged' || row.potential_conflict || row.conflict_check_incomplete || dependency_issues.length > 0;
+    if (!review_required || opts['include-review'])
+      selected.push({ ...row, freshness, review_required,
+        ...(opts.deps ? { dependency_scope: dep?.scope, dependency_issues,
+          dependency_local_scan_complete: Boolean(dep?.complete) } : {}) });
   }
   const result = {
     query, status: (all.incomplete || limited ? 'incomplete' : 'complete'), results: selected.slice(0, limit),
     stats: { matched: matches.length, invalid_facts: all.invalid.length, skipped_untrusted: candidates.length - selected.length, scan_incomplete: all.incomplete, verification_limited: limited, returned: Math.min(selected.length, limit), output_truncated: selected.length > limit },
-    note: 'Git source hashes are not semantic proof. Review flagged facts before use.',
+    note: opts.deps ? 'Experimental bounded static cross-language dependency scan. Unknown MSBuild symbols, Composer autoload and Python runtime imports require review; no semantic proof.' : 'Only explicitly cited Git sources are checked; indirect dependencies not verified by default.',
+    ...(opts.explain ? normalizeMemoryFindings([
+      ...diagnosticIssues, ...(all.incomplete || limited ? [{ code: 'scan-incomplete', location: 'memory/topics' }] : []),
+    ], { facts: new Map(candidates.map(row => [row.location, row])) }) : {}),
   };
   let output = emitLimited(result, cap(root, opts));
   const decoded = JSON.parse(output);
@@ -184,18 +240,24 @@ function searchMemory(root, opts) {
   return header + rows.join('') + footer;
 }
 function health(root, opts) {
-  const result = checkMemory(root);
-  const out = opts.json ? JSON.stringify(result) + '\n' : `${result.status.toUpperCase()}: ${result.findings_total} findings; ${result.topics} topics\n` + result.findings.slice(0, 18).map(x => `- ${x.code}: ${x.location}`).join('\n') + '\n';
+  const result = checkMemory(root, { sourceDetails: Boolean(opts.explain) });
+  const report = opts.explain
+    ? { ...result, ...normalizeMemoryFindings(result.findings) } : result;
+  const out = opts.json
+    ? (opts.explain ? emitLimited(report, cap(root, opts)) : JSON.stringify(report) + '\n')
+    : `${result.status.toUpperCase()}: ${result.findings_total} findings; ${result.topics} topics\n` +
+      result.findings.slice(0, 18).map(x => `- ${x.code}: ${x.location}`).join('\n') +
+      (opts.explain ? '[Use --json for normalized explanations; agent output only.]\n' : '\n');
   return { text: out, code: result.status === 'healthy' ? 0 : 1 };
 }
 function doctor(root, opts) {
-  const health = checkMemory(root), max = cap(root, opts);
+  const health = checkMemory(root, { sourceDetails: Boolean(opts.explain) }), max = cap(root, opts);
   const limit = opts.limit == null ? 20 : Number(opts.limit);
   if (!Number.isSafeInteger(limit) || limit < 1 || limit > 50) throw Error('--limit must be 1..50');
   const issues = health.findings.map(x => ({ code: x.code, location: x.location, action: actions[x.code] ?? 'Investigate with memory-health.py and current code before correcting facts.' }));
   const counts = {};
   for (const issue of issues) counts[issue.code] = (counts[issue.code] ?? 0) + 1;
-  const data = { status: issues.length ? 'review' : 'healthy', total_issues: issues.length, counts, items: issues.slice(0, limit), output_truncated: issues.length > limit, note: 'Read-only. No fact corrected; semantic review required.' };
+  const data = { status: issues.length ? 'review' : 'healthy', total_issues: issues.length, counts, items: issues.slice(0, limit), output_truncated: issues.length > limit, note: 'Read-only. No fact corrected; semantic review required.', ...(opts.explain ? normalizeMemoryFindings(health.findings) : {}) };
   const output = emitLimited(data, max), parsed = JSON.parse(output);
   if (opts.json) return { text: output, code: issues.length ? 1 : 0 };
   const header = parsed.status.toUpperCase() + ': ' + parsed.total_issues + ' issues\n';
@@ -210,6 +272,8 @@ function doctor(root, opts) {
 }
 function sync(root, opts) {
   const file = localPath(root, 'memory/ACTIVE_STATE.md');
+  if (!fs.existsSync(file) || !fs.statSync(file).isFile())
+    throw Error('missing or unsafe ACTIVE_STATE.md; run init first');
   const state = readUtf8(file);
   const match = [...state.matchAll(/^- \*\*Last Synced Commit\*\*: `([^`]+)`[ \t]*$/gm)];
   const strict = Boolean(opts.strict || opts.stamp);
@@ -220,19 +284,31 @@ function sync(root, opts) {
   const valid = /^[a-f\d]{7,40}$/i.test(previous) && git(root, ['rev-parse', '--verify', previous + '^{commit}']).ok;
   const dirty = git(root, ['status', '--porcelain=v1', '-z', '--untracked-files=all']);
   if (!dirty.ok) throw Error('git status failed');
-  const status = dirty.stdout.toString('utf8').split('\0').filter(Boolean).filter(x => !x.slice(3).startsWith('memory/'));
+  // Git -z rename/copy records include two paths; never treat the second
+  // token as a separate file or silently lose source provenance.
+  const status = changesOutsideMemory(parsePorcelainZ(dirty.stdout));
   const manifest = localPath(root, 'memory/.bootstrap.json');
-  const generated = fs.existsSync(manifest) ? JSON.parse(readUtf8(manifest)) : {};
+  let generated = {};
+  if (fs.existsSync(manifest)) {
+    try {
+      const value = JSON.parse(readUtf8(manifest));
+      if (value && typeof value === 'object' && !Array.isArray(value) &&
+          Object.values(value).every(x => typeof x === 'string')) generated = value;
+    } catch { /* invalid ownership metadata never suppresses dirty files */ }
+  }
+  const whitelist = new Set([
+    'AGENTS.md','CLAUDE.md','GEMINI.md','.roo/rules/lean-context-memory.md',
+  ]);
   const clean = status.filter(row => {
-    const name = row.slice(3);
-    if (!row.startsWith('?? ') || !['AGENTS.md','CLAUDE.md','GEMINI.md','.roo/rules/lean-context-memory.md'].includes(name)) return true;
-    try { return sha(fs.readFileSync(localPath(root, name))) !== generated[name]; }
+    if (row.status !== '??' || !whitelist.has(row.path)) return true;
+    try { return sha(fs.readFileSync(localPath(root, row.path))) !== generated[row.path]; }
     catch { return true; }
   });
-  const diff = valid ? git(root, ['diff', '--name-only', '-z', previous, current]) : null;
+  const diff = valid ? git(root, ['diff', '--name-status', '-z', previous, current]) : null;
   if (valid && !diff.ok) throw Error('Git diff failed');
-  const committed = diff ? diff.stdout.toString('utf8').split('\0').filter(x => x && !x.startsWith('memory/')) : [];
-  let output = `Committed drift: ${committed.length} paths\nWorking-tree drift: ${clean.length} paths\n`;
+  const committed = diff ? changesOutsideMemory(parseDiffNameStatusZ(diff.stdout)) : [];
+  let output = formatGitChanges(committed, 'Committed drift') +
+    formatGitChanges(clean, 'Working-tree drift');
   if (!valid) output += 'REVIEW: checkpoint unavailable or unverified\n';
   if (opts.stamp && ((!valid && previous !== 'UNSYNCED') || clean.length)) return { text: output + 'REVIEW: cannot stamp dirty sources or an unavailable prior commit\n', code: 1 };
   if (strict) {
@@ -248,22 +324,231 @@ function sync(root, opts) {
   const review = !valid || committed.length || clean.length;
   return { text: output + (review ? 'REVIEW: inspect source changes\n' : 'NO SOURCE DRIFT; not semantic proof\n'), code: strict && review ? 1 : 0 };
 }
-function help() { return `LACC Runtime v3.2 — node lacc.mjs <command> [project_dir] [flags]\nCommands: capabilities, init, sync, read, search, health, doctor\nFlags: --agent auto|claude|codex|gemini|roo|all; --query TEXT; --topic FILE;\n --json; --include-review; --limit N; --max-bytes N; --strict; --stamp\nNo Python, Bash, WSL, cloud SDK, or external npm packages required.\nGit is needed for trusted provenance; without it retrieval excludes unverifiable facts.\n` }
+function help() { return `LACC Runtime v3.2 — node lacc.mjs <command> [project_dir] [flags]\nCommands: capabilities, init, sync, ctx-slice, reference-scan, signatures, read, search, health, doctor, session-check, migration-audit, migration-backup, migration-inspect, task-end-review, handoff-publish, handoff-list, handoff-read, canonical-preview, canonical-apply, migration-plan, migration-apply, migration-restore-preview, migration-restore-apply, migration-transaction-inspect, migration-recover, dependency-contract, dependency-impact, disclosure-contract, disclosure-summary, disclosure-mark-seen, answer-disclosure\nFlags: --agent auto|claude|codex|gemini|roo|all; --query TEXT; --topic FILE;\n --json; --include-review; --explain (normalized, agent-only); --detail (disclosure summary); --deps (experimental); --semantic (literal JS/TS alias hints); --cache (private parse-token writes); --limit N; --max-bytes N; --strict; --stamp; --apply; --expect DIGEST; --snapshot DIGEST; --file PATH; --content-file PATH; --plan PATH; --id DIGEST; --task ID; --expect-head SHA; --reviewed; --claim TEXT; --response-file PATH (answer-disclosure only)\nCore Node commands require no Python, Bash, WSL, cloud SDK, or external npm packages.\nFor ctx-slice: node lacc.mjs ctx-slice [file|-] [max_lines=100] [--keep].\nFor reference-scan: node lacc.mjs reference-scan FILE [SYMBOL] [--signal LITERAL].\nFor signatures: node lacc.mjs signatures FILE [--require-ast | --no-python].\nGit is needed for trusted provenance; without it retrieval excludes unverifiable facts.\n` }
 export function main(argv = process.argv.slice(2)) {
   const [command = 'help', ...args] = argv;
   if (['help', '--help', '-h'].includes(command)) { process.stdout.write(help()); return 0; }
   const opts = options(args);
   const root = path.resolve(opts._[0] || '.');
   if (opts._.length > 1) throw Error('only one project_dir is allowed');
+  if ((opts.semantic || opts.cache) &&
+      !['search','session-check','dependency-impact',
+        'disclosure-summary','disclosure-mark-seen','answer-disclosure'].includes(command))
+    throw Error('--semantic and --cache require a dependency analysis command');
+  if ((opts.semantic || opts.cache) && command!=='dependency-impact' && !opts.deps)
+    throw Error('--semantic and --cache require explicit --deps');
+
   if (command === 'capabilities') { process.stdout.write(JSON.stringify(runtimeStatus(), null, 2) + '\n'); return 0; }
+  if (command === 'disclosure-contract') { process.stdout.write(JSON.stringify(disclosureContract(), null, 2) + '\n'); return 0; }
+  if (command === 'dependency-contract') {
+    process.stdout.write(JSON.stringify({
+      status: 'experimental-cross-language-static-reverse',
+      ...dependencyGraphContract,
+      registeredAdapters: registeredImpactAdapters(),
+      reverseTraversalImplemented: true,
+      currentJsTsPrototypeSeparate: false,
+      note: 'RD-3 opt-in static adapters cover JS/TS relative imports, .NET project references, literal PHP includes/Composer manifests and Python local imports. Compiler symbols, PSR-4 runtime resolution, dynamic imports and unknown dependencies require review; no semantic guarantee.',
+    }, null, 2) + '\n');
+    return 0;
+  }
   if (!fs.statSync(root).isDirectory()) throw Error('invalid project directory');
   if (command === 'init') { process.stdout.write(JSON.stringify(init(root, opts), null, 2) + '\n'); return 0; }
+  if (command === 'disclosure-summary' || command === 'disclosure-mark-seen') {
+    if (!opts.task) throw Error('--task is required for disclosure commands');
+    const maxBytes = cap(root, opts);
+    const scan = sessionCheck(root, {
+      json: true, explain: true, deps: Boolean(opts.deps), semantic: Boolean(opts.semantic), cache: Boolean(opts.cache), maxBytes,
+    });
+    const parsed = JSON.parse(scan.text);
+    if (command === 'disclosure-mark-seen') {
+      const text = markDisclosureSeen(root, parsed, {
+        task: opts.task, id: opts.id,
+        expectedHead: opts['expect-head'], maxBytes,
+      });
+      process.stdout.write(text);
+      return 0;
+    }
+    const limit = opts.limit == null ? 6 : Number(opts.limit);
+    const summary = buildDisclosureSummary(root, parsed, {
+      task: opts.task, detail: Boolean(opts.detail), limit, maxBytes,
+    });
+    if (opts.json) process.stdout.write(summary);
+    else {
+      const result = JSON.parse(summary);
+      const header = 'DISCLOSURE SUMMARY: ' + result.status +
+        '; groups=' + result.total_groups + '; unresolved=' +
+        result.unresolved_findings + '; new=' + result.new_findings +
+        '; seen-markers=' + result.seen_markers + '\n';
+      const lines = result.results.map(group =>
+        '- ' + group.focus + ': ' + group.findings + ' unresolved (' +
+        group.new_findings + ' new, ' + group.seen_markers +
+        ' seen markers); ' + group.kinds.join(', ') + '\n');
+      const footer = '[No memory facts resolved; user delivery not observed. ' +
+        'Use --json --detail for finding IDs.]\n';
+      let out = header;
+      for (const line of lines) {
+        if (utf8(out + line + footer) > maxBytes) break;
+        out += line;
+      }
+      process.stdout.write(out + footer);
+    }
+    return parsed.status === 'healthy' && !parsed.scan_incomplete &&
+      !parsed.diagnostics_truncated && !parsed.output_truncated ? 0 : 1;
+  }
+  if (command === 'answer-disclosure') {
+    if (!opts.query) throw Error('answer-disclosure requires --query');
+    if (opts['include-review']) throw Error('answer-disclosure never returns raw review facts');
+    const maxBytes = cap(root, opts);
+    // Reuse the EXACT existing trust-filtered search/Git verdict. A
+    // bounded diagnostic lost to search byte caps remains incomplete.
+    const searched = JSON.parse(searchMemory(root, {
+      ...opts, json: true, explain: true, limit: 1,
+    }));
+    const limit = opts.limit == null ? 4 : Number(opts.limit);
+    const result = buildAnswerDisclosure(searched, {
+      claim: opts.claim ?? '', limit,
+    });
+    if (opts['response-file']) {
+      const answerPath = localPath(root, opts['response-file']);
+      const stat = fs.statSync(answerPath);
+      if (!stat.isFile() || stat.size > 65536)
+        throw Error('response-file must be a regular file of at most 65536 bytes');
+      result.supplied_response_audit = auditSuppliedAnswer(
+        result, readUtf8(answerPath));
+    }
+    process.stdout.write(emitLimited(result, maxBytes));
+    return result.supplied_response_audit?.status === 'canonical-warning-missing' ? 1 : 0;
+  }
   if (command === 'read') { process.stdout.write(readMemory(root, opts)); return 0; }
   if (command === 'search') { process.stdout.write(searchMemory(root, opts)); return 0; }
+  if (command === 'dependency-impact') {
+    const count = opts.limit == null ? 20 : Number(opts.limit);
+    if (!Number.isSafeInteger(count) || count < 1 || count > 20)
+      throw Error('--limit must be 1..20');
+    const inv = inventory(root, { bounded: true, maximumFacts: IMPACT_LIMITS.facts });
+    const analysis = analyzeDependencyImpact(root, inv.facts, { explain: Boolean(opts.explain), semantic: Boolean(opts.semantic), cache: Boolean(opts.cache) });
+    const affected = inv.facts.map(row => ({
+      fact_id: row.key ?? row.location, location: row.location,
+      sources: row.sources, verified: row.revision,
+      trust: row.state, ...(analysis.byFact.get(row.location) ?? {
+        issues: [{ code: 'dependency-coverage-incomplete', source: '', dependency: 'not-scanned' }],
+        complete: false,
+      }),
+    })).filter(x => x.issues.length || x.trust !== 'confirmed');
+    const incomplete = inv.incomplete || inv.invalid.length > 0 ||
+      inv.unsupported.length > 0 ||
+      analysis.statistics.truncated || analysis.statistics.reportedScopeIncomplete ||
+      affected.some(x => x.issues.some(i => i.code === 'dependency-coverage-incomplete'));
+    const report = {
+      status: incomplete ? 'incomplete' : affected.length ? 'review' : 'clear-within-scanned-scope',
+      results: affected.slice(0, count),
+      stats: {
+        ...analysis.statistics, invalid_facts: inv.invalid.length,
+        unsupported_notes: inv.unsupported.length, inventory_incomplete: inv.incomplete,
+        matched_review_facts: affected.length, returned: Math.min(affected.length, count),
+        output_truncated: affected.length > count,
+      },
+      changed_paths: analysis.changedPaths.slice(0, 12),
+      note: 'Read-only, opt-in static cross-language reverse impact scoped to cited sources. .NET symbol resolution, PHP autoload, Python dynamic imports and unknown coverage require review. No automatic memory edit or semantic verification.',
+      ...(opts.explain ? normalizeMemoryFindings([
+        ...affected.flatMap(row => row.issues.map(issue => ({ ...issue, location: row.location }))),
+        ...(incomplete ? [{ code: 'scan-incomplete', location: 'memory/topics' }] : []),
+      ], { facts: new Map(inv.facts.map(row => [row.location, row])) }) : {}),
+    };
+    const text = emitLimited(report, cap(root, opts));
+    if (opts.json) process.stdout.write(text);
+    else {
+      const parsed = JSON.parse(text);
+      process.stdout.write('DEPENDENCY IMPACT: ' + parsed.status + '; review=' +
+        parsed.stats.matched_review_facts + '; scanned=' +
+        parsed.stats.analyzedFacts + '\n' +
+        parsed.results.map(x => '- ' + x.location + ': ' +
+          x.issues.map(i => i.code + ' ' + (i.chain?.join(' -> ') ?? i.dependency)).join('; ')
+        ).join('\n') + '\n');
+    }
+    return report.status === 'clear-within-scanned-scope' ? 0 : 1;
+  }
+
   if (command === 'health') { const r = health(root, opts); process.stdout.write(r.text); return r.code; }
   if (command === 'doctor') { const r = doctor(root, opts); process.stdout.write(r.text); return r.code; }
+  if (['migration-plan', 'migration-apply', 'migration-restore-preview', 'migration-restore-apply'].includes(command)) {
+    const options = { plan: opts.plan, snapshot: opts.snapshot, expect: opts.expect,
+      reviewed: Boolean(opts.reviewed) };
+    const result = command === 'migration-plan' || command === 'migration-restore-preview'
+      ? transactionPreview(root, options) : transactionApply(root, options);
+    process.stdout.write(emitLimited(result, cap(root, opts)));
+    return 0;
+  }
+  if (command === 'migration-transaction-inspect' || command === 'migration-recover') {
+    const result = command === 'migration-transaction-inspect'
+      ? transactionInspect(root, opts.id)
+      : transactionRecover(root, { id: opts.id, reviewed: Boolean(opts.reviewed) });
+    process.stdout.write(emitLimited(result, cap(root, opts)));
+    return 0;
+  }
+  if (command === 'canonical-preview' || command === 'canonical-apply') {
+    const details = { file: opts.file, contentFile: opts['content-file'],
+      expect: opts.expect, reviewed: Boolean(opts.reviewed) };
+    const result = command === 'canonical-preview'
+      ? canonicalPreview(root, details) : canonicalApply(root, details);
+    process.stdout.write(emitLimited(result, cap(root, opts)));
+    return 0;
+  }
+  if (command === 'handoff-publish') {
+    const r = handoffPublish(root, { task: opts.task, actor: opts.actor,
+      message: opts.message, expectedHead: opts['expect-head'], maxBytes: cap(root, opts) });
+    process.stdout.write(r.text); return r.code;
+  }
+  if (command === 'handoff-list') {
+    const r = handoffList(root, { task: opts.task, maxBytes: cap(root, opts) });
+    process.stdout.write(r.text); return r.code;
+  }
+  if (command === 'handoff-read') {
+    const r = handoffRead(root, { task: opts.task, id: opts.id, maxBytes: cap(root, opts) });
+    process.stdout.write(r.text); return r.code;
+  }
+  if (command === 'migration-audit') {
+    const r = migrationAudit(root, cap(root, opts));
+    process.stdout.write(r.text); return r.code;
+  }
+  if (command === 'migration-backup') {
+    const r = migrationBackup(root, { expect: opts.expect, apply: Boolean(opts.apply), maxBytes: cap(root, opts) });
+    process.stdout.write(r.text); return r.code;
+  }
+  if (command === 'migration-inspect') {
+    const r = migrationInspect(root, { snapshot: opts.snapshot, maxBytes: cap(root, opts) });
+    process.stdout.write(r.text); return r.code;
+  }
+  if (command === 'task-end-review') {
+    const r = taskEndReview(root, { json: Boolean(opts.json), maxBytes: cap(root, opts) });
+    process.stdout.write(r.text);
+    return r.code;
+  }
+  if (command === 'session-check') {
+    const r = sessionCheck(root, { json: Boolean(opts.json), maxBytes: cap(root, opts), deps: Boolean(opts.deps), explain: Boolean(opts.explain), semantic: Boolean(opts.semantic), cache: Boolean(opts.cache) });
+    process.stdout.write(r.text);
+    return r.code;
+  }
   if (command === 'sync') { const r = sync(root, opts); process.stdout.write(r.text); return r.code; }
   throw Error('unsupported command: ' + command);
 }
-try { process.exitCode = main(); }
-catch (error) { process.stderr.write('ERROR: ' + error.message + '\n'); process.exitCode = 2; }
+// Context slicing consumes streamed stdin and is intentionally dispatched
+// outside the project-root CLI parser; it never accesses memory or Git.
+if (['ctx-slice', 'context-slice'].includes(process.argv[2])) {
+  sliceContext(process.argv.slice(3)).then(code => { process.exitCode = code; })
+    .catch(error => {
+      process.stderr.write('ERROR: ' + error.message + '\n'); process.exitCode = 2;
+    });
+} else if (['reference-scan', 'signatures'].includes(process.argv[2])) {
+  // Source discovery is project-CWD scoped, not a Git-memory trust verdict.
+  try {
+    process.exitCode = process.argv[2] === 'reference-scan'
+      ? referenceScan(process.argv.slice(3)) : signatures(process.argv.slice(3));
+  } catch (error) {
+    process.stderr.write('ERROR: ' + error.message + '\n');
+    process.exitCode = 2;
+  }
+} else {
+  try { process.exitCode = main(); }
+  catch (error) { process.stderr.write('ERROR: ' + error.message + '\n'); process.exitCode = 2; }
+}

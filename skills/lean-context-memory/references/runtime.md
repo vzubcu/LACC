@@ -24,6 +24,7 @@ Use Node.js directly, not `npx lacc` (there is **no published package** called L
 
 ```
 node <skill_dir>/scripts/lacc.mjs init . --agent claude
+node <skill_dir>/scripts/lacc.mjs session-check . --json
 node <skill_dir>/scripts/lacc.mjs sync .
 node <skill_dir>/scripts/lacc.mjs read .
 node <skill_dir>/scripts/lacc.mjs search . --query "tenant isolation" --json
@@ -35,7 +36,19 @@ There is no WSL, Bash, Python, provider API, Docker, daemon or network access re
 
 Read-only commands: capabilities, read, search, health, doctor and sync (without `--stamp`). `init` writes agent bridges and missing templates but does not replace existing facts. `sync --stamp` is a write operation guarded by Git and health checks; agents must review semantics and tests before invoking it. No auto-promotion of stale or conflicting facts. `--json` enables structured output on search, health and doctor. `read --topic name.md` and `--max-bytes` remain bounded.
 
-Native Node does **not** yet implement the Python maintenance transaction machinery (`memory-maintain.py compact/revalidate`), AST signatures, dependency-graph discovery or private log slicing. If those are needed, use the existing Python/Bash scripts when available or use native editor tools for a carefully reviewed change; do **not** claim identical automated safety from an improvised fallback. Detailed benchmark adapters also remain Python-only.
+**Experimental BF-2a/BF-2b:** the Node CLI now supports `ctx-slice`,
+`reference-scan` (bounded lexical candidates, not a resolved call graph),
+and `signatures` (multi-language heuristics). Exact Python declaration
+starts can be delegated directly to the existing Python 3.9+ stdlib AST
+script **without Bash**; `--require-ast` fails closed when it is
+unavailable. The Node CLI also has transaction preview/apply/recovery
+functions for the separately documented canonical memory workflow.
+The older Python `memory-maintain.py compact/revalidate` operations and
+detailed benchmark import adapters are **not** claimed as migrated.
+Keep legacy helpers available where their semantic contract differs;
+no native Windows/Linux/macOS release validation has been completed
+for the stacked feature branches. See
+[BF migration contract](../../../docs/BASH_FREE_RUNTIME_MIGRATION.md).
 
 ## If there is no Node.js either
 
@@ -48,3 +61,74 @@ node --test tests/test_node_runtime.mjs
 ```
 
 Node tests create isolated temporary Git repositories and do not require Bash or Python. Windows and Linux parity should be validated on a real Windows workstation and at least one Linux runtime. No GitHub Actions workflows or runners are added. See also the existing Python suite for regression parity. Results from helper tests cannot establish token savings.
+
+## Develop preview: RD-4 optional JS/TS alias and private parser cache
+
+Native Node.js 22+ + Git is the intended environment on **Windows,
+Linux and macOS** (Apple Silicon/Intel); no WSL, Docker, Bash,
+Python, .NET, PHP or LSP is required.
+
+```bash
+node <skill_dir>/scripts/lacc.mjs dependency-impact . --semantic --json
+node <skill_dir>/scripts/lacc.mjs dependency-impact . --cache --json
+```
+
+`--semantic` uses exact literal tsconfig/jsconfig JS/TS aliases
+only. `--cache` **writes private parser-token metadata**, not memory
+or trusted Git evidence. On-disk hints are always re-parsed before
+they can influence a dependency edge; current Git verification is
+never cached. No host-specific binaries, measured speedup or semantic
+proof are claimed. Tests **must be executed on real macOS**, Windows
+and Linux before release; do not infer macOS support from Linux alone.
+See [semantic/cache reference](semantic-cache.md).
+
+## Develop preview: CR-4 task-scoped disclosure summaries
+
+The optional `disclosure-summary . --task <id> --json` command
+groups findings from the bounded session gate with brief or `--detail`
+modes, without changing canonical memory. `--deps` opts into
+experimental static dependency analysis. It reports all unresolved
+warnings and explicitly distinguishes new from previously
+agent-seen markers; no suppressed/confirmed facts are invented.
+
+An agent may run `disclosure-mark-seen` only for an **actually observed
+current finding**, with `--task`, `--id` and matching
+`--expect-head`. This explicit action writes private advisory
+metadata with at most seven-day validity. The CLI never proves a
+user was notified, never resolves memory, and performs no periodic
+file cleanup. See [CR-4 disclosure UX](disclosure-ux.md).
+Behavioral tests are authored but not executed.
+
+## Develop preview: CR-3 agent/host disclosure contract
+
+The local CLI can describe the **instruction-only** host protocol:
+
+```powershell
+node <skill_dir>/scripts/lacc.mjs disclosure-contract
+node <skill_dir>/scripts/lacc.mjs init . --agent all
+node <skill_dir>/scripts/lacc.mjs doctor . --json --explain
+```
+
+`disclosure-contract` reports Codex/Claude/Gemini/Roo instruction
+bridges, never observed user delivery. `init` updates marked LACC
+instructions in AGENTS.md and referenced native files; previously
+installed projects must rerun it to receive CR-3 guidance. Agents
+should tell users about **material, task-relevant** memory uncertainty
+before relying on the affected fact, without claiming notification
+unless host evidence exists. This is not a messaging API.
+See [host disclosure rules](disclosure.md). Tests are unexecuted.
+
+## Develop preview: session-start pre-recall gate
+
+The Node CLI supports `session-check` when installed from the `develop`
+branch containing this change. It scans WARM topics with bounded content
+and verification limits (16 MiB total, 1 MiB per topic, 1000 parsed facts,
+64 individually Git-verified facts). A truncated scan returns
+`status: incomplete` and exit 1, never a healthy certification.
+HOT budgets, pointers and the Git checkpoint are also checked.
+
+This operation is read-only and has **no automatic host hook**; each agent
+must invoke it before trusting memory. Exit codes: 0 healthy Git evidence,
+1 review/incomplete, 2 invalid invocation/fatal errors. Unchanged Git
+content is not semantic correctness. Tests are authored for later local
+Windows/Linux execution; no pass claim is made here.
