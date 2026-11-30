@@ -25,3 +25,7 @@ Engineering contracts for the integrated runtime:
 - [Development and release workflow](DEVELOPMENT_WORKFLOW.md)
 
 [Roadmap](../ROADMAP.md) · [Changelog](../CHANGELOG.md) · [Contributing](../CONTRIBUTING.md) · [Security](../SECURITY.md) · [Code of conduct](../CODE_OF_CONDUCT.md) · [Project home](../README.md)
+
+## Planned second skill
+
+- [Lean Tool Execution — architecture, roadmap and acceptance](architecture/lean-tool-execution.md) (design only; not installable).

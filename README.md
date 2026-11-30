@@ -70,6 +70,7 @@ remains the agent's responsibility.
 | Skill | Status |
 |---|---|
 | [lean-context-memory](skills/lean-context-memory/README.md) — source-backed project memory | Available |
+| [lean-tool-execution](docs/architecture/lean-tool-execution.md) — tool discovery, bounded orchestration and privacy | Planned (design only) |
 | .NET development | Planned |
 | Security and compliance | Planned |
 

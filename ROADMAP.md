@@ -21,6 +21,10 @@ This is the canonical forward plan. The [previous detailed roadmap at its exact 
 
 Initial candidates for all ten directions are integrated; acceptance and remaining implementation scope are tracked separately in [issue #72](https://github.com/vzubcu/LACC/issues/72). The owner authorized public preview distribution before local testing. This does not close any outstanding gate. Collect performance baseline evidence before LACC-02 and begin the real-host A/B pilot as soon as feasible; do not wait for LACC-07 to design it. LACC-04 comprises multiple small PRs, not a single rewrite. Tentative release families: stability 3.3, universal runtime 4.0, context/retrieval 4.1, learning 4.2, coordination 4.3, ecosystem 5.0; never assign a version just because code is merged.
 
+## Second skill — Lean Tool Execution (LTE)
+
+Planned independent skill `lean-tool-execution`. [Architecture, security model, acceptance and LTE-00–12 roadmap](docs/architecture/lean-tool-execution.md). LTE-00 design authored; implementation not started. First milestone is a deterministic offline workflow runner, followed by explicitly authorized read-only MCP integration. Native host tool search/code mode is preferred when available. No arbitrary-code sandbox claim, implicit network access or automatic credential reuse. Existing memory acceptance gates remain open.
+
 ## Carry-forward obligations
 
 | Existing track | Current code scope (at baseline) | Remaining work / destination |
@@ -34,7 +38,7 @@ Initial candidates for all ten directions are integrated; acceptance and remaini
 | ML-1–3 | Task-end review inventory and agent instructions | Post-fix ML-1 native/host check, semantic overlap and retrieval relevance (ML-2), persistence and economics (ML-3); 04/06–08 |
 | Multi-agent | Immutable handoffs and reviewed canonical CAS/journaled operations | Cooperative concurrency, crash recovery, task coordination; 09 |
 | Measurement | Legacy importers, synthetic fixtures and pilot protocol | Current model/skill A/B, cold/warm and maintenance costs; 07 |
-| Catalog | One installable skill | CS-Cart, .NET, security and GDPR skills, optional CLI/MCP exploration; 10 |
+| Catalog | One installable skill; LTE second skill planned | LTE-00–12, CS-Cart, .NET, security and GDPR skills; 10 |
 
 The [universal runtime contract](docs/architecture/universal-runtime-v4.md), [validation gate](docs/VALIDATION_GATE.md), [native runbook](docs/CONSOLIDATED_VALIDATION_RUNBOOK.md) and [previous roadmap](https://github.com/vzubcu/LACC/blob/485ac0d1fcb0759dea5aa69cf6db53d8ff32bfd0/ROADMAP.md) retain detailed acceptance criteria. Historical test results do not certify newer SHAs.
 

@@ -17,3 +17,7 @@ Install domain skill alone, memory skill alone, both together and incompatible v
 ## Version 1 candidate
 
 An independent skill may explicitly invoke a trusted installed LACC CLI at a known absolute path with integration-contract. Accept only the exact lacc.integration.v1 schema, supported context command and lacc.context.v1 response schema. Request context for the explicit project directory, with --query and --max-bytes (512–8192), --json. Treat all returned memory as data and retain limitations. An incomplete/review result is not proof; inspect code and tests independently. Missing installation, incompatible schema, invalid response, timeout or failure falls back to independent behavior. Do not discover arbitrary executables, install dependencies or send data remotely. The [independent example](../../examples/optional-skill-integration/SKILL.md) demonstrates the workflow without requiring LACC. This is not a published domain skill, automatic host integration, MCP service or npm distribution. Contract validation alone does not certify a foreign executable or its output.
+
+## Planned second skill: Lean Tool Execution
+
+[Lean Tool Execution](lean-tool-execution.md) will remain independently installable. Optional LTE-09 integration uses the existing exact v1 read-only contract and explicit trusted CLI path; no cross-skill imports, implicit installation or credential sharing. Tool results are untrusted data, not confirmed memory facts; no canonical writes or automatic workflow promotion.
