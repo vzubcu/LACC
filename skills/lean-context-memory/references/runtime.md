@@ -136,3 +136,7 @@ Windows/Linux execution; no pass claim is made here.
 ## UR-4 preview: advisory context pressure
 
 `node <skill_dir>/scripts/lacc.mjs context-pressure --used-context-tokens N --context-window W --json` uses explicit host measurements; `--input-tokens` is a proxy and `--codex-trace FILE|-` reads only an explicitly provided bounded trace. No compact command or writes occur. Retain the Python helper until differential/native acceptance.
+
+## UR-4 preview: reported session totals
+
+`node <skill_dir>/scripts/lacc.mjs session-totals baseline.jsonl optimized.jsonl --json` compares matched reported totals only (including unsuccessful or expensive attempts). No token breakdown or cost inferred. Quality blocked returns 1, invalid input returns 2. Python remains available until acceptance.

@@ -107,3 +107,7 @@ Report costs separately because cache reuse, output mix and rates may change the
 Five pairs are an initial observation, not a general guarantee or a significance threshold.
 Future published claims must identify the dataset, agent/model, tasks, cache regime and limitations.
 Raw traces may contain private source, prompts or secrets; they are not automatically public artifacts.
+
+### Node session-total comparison candidate (UR-4 M4)
+
+`node <skill_dir>/scripts/lacc.mjs session-totals baseline.jsonl optimized.jsonl --json` reads two explicit bounded JSONL files with the existing session-totals fields. No discovered sessions or estimated counts; quality must pass for any savings claim. Keep the Python comparator until differential and native acceptance. This tool is not real-agent benchmark data.

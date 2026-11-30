@@ -15,8 +15,8 @@ test('UR-4 inventories every shipped Bash/Python script without claiming parity'
   assert.equal(result.total, 18);
   assert.equal(result.bash, 5);
   assert.equal(result.python, 13);
-  assert.equal(result.candidates, 13);
-  assert.equal(result.gaps, 3);
+  assert.equal(result.candidates, 14);
+  assert.equal(result.gaps, 2);
   assert.equal(result.libraries, 2);
 });
 test('missing, duplicate, or unreviewed legacy scripts fail the migration gate', () => {
@@ -56,6 +56,8 @@ test('BF candidates remain non-equivalent and preserve distinct legacy contracts
   }
   assert.equal(candidates.get('context-pressure.py').migration, 'candidate-unverified');
   assert.equal(candidates.get('context-pressure.py').node_command, 'context-pressure');
-  for (const name of ['memory-maintain.py','session-totals.py','usage-report.py'])
+  assert.equal(candidates.get('session-totals.py').migration, 'candidate-unverified');
+  assert.equal(candidates.get('session-totals.py').node_command, 'session-totals');
+  for (const name of ['memory-maintain.py','usage-report.py'])
     assert.equal(candidates.get(name).migration, 'missing');
 });
