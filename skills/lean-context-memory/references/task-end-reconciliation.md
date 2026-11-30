@@ -83,3 +83,7 @@ for cost comparisons; the command doesn't measure tokens.
 The ML-1 helper is available in the integrated distribution, not proof that automatic
 agent learning has been achieved across all hosts. No macOS host acceptance
 has been claimed.
+
+## Optional learning proposals (LACC-08a preview)
+
+When the user permits memory writes and a concise reusable lesson needs review, use the explicit private candidate workflow in [learning engine](../../../docs/architecture/learning-engine.md). Do not capture full transcripts or auto-promote candidate text. No change to ML-1 defaults; real-host acceptance remains pending.
