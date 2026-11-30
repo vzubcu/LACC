@@ -29,3 +29,7 @@ preserve the previous public rollback SHA.
 ## M5c write-safety and regression candidates
 
 Added source mutation after the first transaction replacement, cooperative CAS/transaction lock exclusion, mode preservation under restrictive umask, cross-topic compaction, hidden worktree drift, the legacy labeled top-five retrieval fixture, cross-pair session reuse, zero token denominators and terminal provider usage/cost cases. POSIX permission bits are explicitly restored on newly created files. All updated cooperating writers share the migration lock; older clients or noncooperating editors are not made atomic by this protocol. Full integrated and native runs remain pending. Historical test methods remain inventoried, not waived.
+
+## M5d acceptance tooling
+
+The active Node-only native matrix has a separate aggregator, `tests/aggregate_node_only.mjs`. It validates exact candidate SHA, all selected suite counts, clean checkouts, native platform labels and installer results. It reports operator-supplied evidence only and never passes legacy acceptance or the release gate. Four isolated synthetic-report tests passed on Linux container Node 22.16.0; this is not an installer or native matrix result. Full candidate checkout remains unavailable in the execution environment. Collect the actual consolidated reports before any final archive retirement.

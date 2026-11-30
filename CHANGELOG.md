@@ -1,5 +1,10 @@
 # Changes
 
+## UR-4 M5d — separate Node-only native validation (candidate)
+
+- Add exact-SHA Node-only report aggregation for Windows, Linux and macOS, independent from the historical Python/Bash differential gate. Require complete suite and installer evidence per OS; never infer release or host acceptance.
+- Four isolated aggregator regression tests passed; full candidate and native matrix still pending.
+
 ## UR-4 M5c — reviewed-write safety and regression candidates
 
 - Preserve POSIX permission bits independently of umask during canonical replacement and transaction rollback backup. Coordinate CAS and migration writes under the same cooperative lock; refuse existing legacy per-target locks without stealing them.

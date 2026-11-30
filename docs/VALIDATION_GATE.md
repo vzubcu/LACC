@@ -41,6 +41,15 @@ certificates. These tests are NOT executed under the current workflow.
 Do not mark any item PASS until an actual command exits successfully and
 the relevant assertions are reviewed.
 
+## M5d scope separation
+
+The new active Node-only native matrix uses `tests/aggregate_node_only.mjs`
+and the [current runbook](CONSOLIDATED_VALIDATION_RUNBOOK.md). It requires
+three same-HEAD clean native reports, complete Node suite counts and
+installer PASS on each platform; it does not require Python. Historical
+legacy parity, assertion retirement, real-agent response and security gates
+remain open and separate. No report from a prior SHA counts for this candidate.
+
 ## 1. Freeze scope and record evidence
 
 ```powershell

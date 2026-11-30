@@ -4,6 +4,38 @@
 **NOT SATISFIED**. Running a command in one OS cannot certify another OS
 or prove that an AI host displayed its answer. No GitHub Actions.
 
+
+## M5d native Node-only acceptance (current candidate)
+
+For the active Node-only runtime, collect a clean, exact-SHA report on each
+of native Windows, Linux and macOS using Node 22.20+ and Git. With approved
+npm access run:
+
+```sh
+node tests/run_consolidated.mjs --installer
+```
+
+Expected: all selected Node suites PASS, installer-smoke PASS,
+`validation_mode: node-only`, `legacy_check: NOT_RUN`,
+`node_core_status: PASS`, `local_suite_status: PASS`. Overall release remains
+UNVERIFIED. A report from an earlier main preview does not validate M5a–M5d.
+
+Copy reviewed JSON reports **outside** the candidate checkout and run, on a
+clean checkout of the same SHA:
+
+```sh
+node tests/aggregate_node_only.mjs /private/windows.json /private/linux.json /private/macos.json
+```
+
+The aggregator requires every current Node suite and a real installer result
+on each host, rejects mismatched SHAs, repeated suites, dirty checkouts,
+missing counts, skipped/cancelled/todo cases and old tool versions. It
+inventories reported evidence, not attestation. It never certifies release,
+agent responses or legacy acceptance. Historical five-report BF-7 parity
+and the retirement ledger remain separate gates; use `--legacy` explicitly
+on POSIX when collecting that evidence. No Python prerequisite for this
+active native Node-only matrix.
+
 ## 1. Freeze the exact commit
 
 Use an isolated, **clean** checkout, Node.js 22+ and Git. Do not use
