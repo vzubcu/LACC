@@ -185,3 +185,32 @@ test('LACC-02b rejects unsupported indirect budget and invalid values', t => {
     assert.equal(r.status, 2, r.stderr);
   }
 });
+
+test('LACC-03a batch metadata agrees with guarded oracle and reduces calls', t => {
+  const dir = setup(t);
+  const tick = String.fromCharCode(96);
+  const sources = Array.from({length:20},(_,i)=>'src/file '+i+'.ts');
+  sources.push('src/ș.ts','src/untracked.ts','src/deleted.ts');
+  for (const source of sources.filter(x=>!x.includes('untracked'))) fs.writeFileSync(path.join(dir,source),'initial\n');
+  git(dir,'add','src'); git(dir,'commit','-qm','batch sources');
+  const rev=git(dir,'rev-parse','HEAD');
+  fs.writeFileSync(path.join(dir,sources[0]),'dirty\n');
+  fs.writeFileSync(path.join(dir,sources[1]),'staged\n'); git(dir,'add',sources[1]);
+  git(dir,'update-index','--assume-unchanged',sources[2]);
+  fs.writeFileSync(path.join(dir,sources[2]),'hidden dirty\n');
+  fs.writeFileSync(path.join(dir,'src/untracked.ts'),'untracked\n');
+  fs.unlinkSync(path.join(dir,'src/deleted.ts'));
+  const factFile=path.join(dir,'memory/topics/architecture.md');
+  fs.writeFileSync(factFile,'# Architecture\n'+sources.map((source,i)=>'- Fact '+i+' | source: '+tick+source+tick+' | verified: '+tick+rev+tick).join('\n')+'\n');
+  const active=path.join(dir,'memory/ACTIVE_STATE.md');
+  fs.writeFileSync(active,fs.readFileSync(active,'utf8').replace('UNSYNCED',rev));
+  const before=fs.readFileSync(factFile);
+  const args=['session-check','--json','--max-git-calls','512'];
+  const old=node(dir,...args), batched=node(dir,...args,'--batch-git');
+  assert.equal(old.status,1,old.stderr);
+  assert.equal(batched.status,old.status,batched.stderr);
+  for (const key of ['status','counts','items','reviewed_facts','observed_facts','scan_incomplete']) assert.deepEqual(batched.report[key],old.report[key]);
+  assert.equal(batched.report.resources.stopped,null);
+  assert.ok(batched.report.resources.used.git_calls < old.report.resources.used.git_calls);
+  assert.deepEqual(fs.readFileSync(factFile),before);
+});

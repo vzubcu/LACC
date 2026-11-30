@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { batchMetadata } from './lacc-git-batch.mjs';
 
 export const LIMITS = Object.freeze({ indexLines: 60, indexBytes: 4096, stateLines: 30, stateBytes: 2048, scanBytes: 16 * 1048576, topicBytes: 1048576, candidateCount: 200 });
 export const defaults = Object.freeze({ topic_bytes: null, topics_total_bytes: null, load_bytes: 8192 });
@@ -177,10 +178,26 @@ export function inventory(root, { bounded = true, maximumFacts = Infinity } = {}
   return { facts, invalid, unsupported, files, skipped, bytes, incomplete: skipped > 0 };
 }
 
-export function verifySources(root, facts, { guard = null } = {}) {
+export function verifySources(root, facts, { guard = null, batch = false } = {}) {
+  if (batch && !guard) throw Error('batched verification requires a resource guard');
   const result = new Map(), commits = new Map(), working = new Map();
   const runGit = guard?.runGit ?? git;
   const inside = runGit(root, ['rev-parse', '--is-inside-work-tree']).ok;
+  const groups = new Map();
+  if (batch && inside) for (const row of facts) {
+    guard.check();
+    if (!checkedCommit(root,row.revision,commits,runGit)) continue;
+    if (!groups.has(row.revision)) groups.set(row.revision,new Set());
+    for (const source of row.sources) {
+      guard.check();
+      let dest;
+      try { dest = localPath(root,source); } catch { continue; }
+      if (!fs.existsSync(dest) || !fs.statSync(dest).isFile()) continue;
+      guard.track(dest);
+      groups.get(row.revision).add(source);
+    }
+  }
+  const prefetched = batch ? batchMetadata(root,groups,runGit,guard) : new Map();
   for (const row of facts) {
     guard?.check();
     const status = [];
@@ -194,12 +211,16 @@ export function verifySources(root, facts, { guard = null } = {}) {
       if (!fs.existsSync(dest) || !fs.statSync(dest).isFile()) { status.push({ code: 'missing-source', source }); continue; }
       const key = row.revision + '\0' + source;
       if (!working.has(key)) {
-        const args = ['--', source];
-        const index = runGit(root, ['ls-files', '--stage', '-z', ...args]);
-        const hist = runGit(root, ['ls-tree', '-r', '-z', '--full-tree', row.revision, ...args]);
-        if (!index.ok || !hist.ok) throw Error('Git provenance command failed');
-        const indexEntries = index.stdout.toString('utf8').split('\0').filter(Boolean);
-        const histEntries = hist.stdout.toString('utf8').split('\0').filter(Boolean);
+        let metadata = prefetched.get(key);
+        if (!metadata) {
+          const args = ['--', source];
+          const index = runGit(root, ['ls-files', '--stage', '-z', ...args]);
+          const hist = runGit(root, ['ls-tree', '-r', '-z', '--full-tree', row.revision, ...args]);
+          if (!index.ok || !hist.ok) throw Error('Git provenance command failed');
+          metadata = { indexEntries: index.stdout.toString('utf8').split('\0').filter(Boolean),
+            histEntries: hist.stdout.toString('utf8').split('\0').filter(Boolean) };
+        }
+        const { indexEntries, histEntries } = metadata;
         let code = null;
         if (!indexEntries.length) code = 'untracked-source';
         else if (indexEntries.length !== 1 || histEntries.length !== 1) code = 'changed-source';

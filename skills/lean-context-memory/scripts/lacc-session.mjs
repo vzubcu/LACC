@@ -12,8 +12,8 @@ const HOT = [
   ['ACTIVE_STATE.md', LIMITS.stateLines, LIMITS.stateBytes],
 ];
 
-export function sessionCheck(root, { json = false, maxBytes = 8192, deps = false, explain = false, semantic = false, cache = false, query, verifyLimit, sourceLimit, verifyMs, maxGitCalls, maxSourceBytes, maxSourceFiles } = {}) {
-  const guard = createVerificationBudget({ verifyMs, maxGitCalls, maxSourceBytes, maxSourceFiles });
+export function sessionCheck(root, { json = false, maxBytes = 8192, deps = false, explain = false, semantic = false, cache = false, query, verifyLimit, sourceLimit, verifyMs, maxGitCalls, maxSourceBytes, maxSourceFiles, batch = false } = {}) {
+  const guard = createVerificationBudget({ verifyMs: batch ? (verifyMs ?? 30000) : verifyMs, maxGitCalls, maxSourceBytes, maxSourceFiles });
   if (guard && deps) throw Error('resource budgets currently support direct evidence only; omit --deps');
   const runGit = guard?.runGit ?? git;
   const inv = inventory(root, { bounded: true, maximumFacts: 1000 });
@@ -76,7 +76,7 @@ export function sessionCheck(root, { json = false, maxBytes = 8192, deps = false
 
   for (const [key, locations] of conflicts(inv.facts))
     add('potential-conflict', 'key=' + key + ': ' + locations.slice(0, 3).join(', '));
-  const checked = verifySources(root, facts, { guard });
+  const checked = verifySources(root, facts, { guard, batch });
   guard?.finish(root);
   for (const row of facts) {
     if (row.state !== 'confirmed') add('pending-review', row.location);
@@ -119,6 +119,7 @@ export function sessionCheck(root, { json = false, maxBytes = 8192, deps = false
     scan_incomplete: incomplete,
     ...(coverage ? { verification: coverage } : {}),
     ...(guard ? { resources: { ...guard.report(), stopped } } : {}),
+    ...(batch ? { batch_git: 'metadata-opt-in' } : {}),
     counts,
     total_findings: findings.length,
     items: findings.slice(0, 30),
