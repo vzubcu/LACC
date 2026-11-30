@@ -26,3 +26,10 @@ test('missing reports fail closed, with unknown counts rather than zero',()=>{
   const r=assembleContext({session:null,search:null,maxBytes:512});
   const v=parse(r);assert.equal(v.status,'incomplete');assert.equal(v.matched,null);assert.equal(v.withheld_observed,null);assert.equal(r.code,1);
 });
+
+test('unavailable HOT or truncated freshness diagnostics prevents ready status',()=>{
+  const a=assembleContext({session:{status:'healthy'},search:search(),disclosure});
+  assert.equal(parse(a).status,'incomplete');assert.equal(parse(a).hot_omitted,true);
+  const b=assembleContext({session:{status:'healthy',diagnostics_truncated:true},search:search(),hot:'state',disclosure});
+  assert.equal(parse(b).status,'incomplete');
+});
