@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 
-SCRIPT = Path(__file__).resolve().parents[1] / "skills/lean-context-memory/scripts/context-pressure.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "legacy/ur4/scripts/context-pressure.py"
 
 
 class ContextPressureTests(unittest.TestCase):

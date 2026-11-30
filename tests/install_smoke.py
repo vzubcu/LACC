@@ -37,27 +37,26 @@ def main():
                     assert expected == actual, (agent, source.name, expected-actual, actual-expected)
                     for name in expected:
                         assert (source/name).read_bytes() == (installed/name).read_bytes(), name
-                    for script in (installed/'scripts').glob('*.sh'):
-                        run(['bash', '-n', str(script)], project)
+                    # Historical CI adapter: verify the current Node-only installed
+                    # payload. The archived legacy wrappers are tested separately.
+                    assert not any(p.suffix.lower() in {'.py', '.sh', '.pyc'}
+                                   for p in installed.rglob('*') if p.is_file()), installed
                     if source.name == 'lean-context-memory':
+                        cli = str(installed/'scripts/lacc.mjs')
                         with tempfile.TemporaryDirectory(prefix='memory init ') as target:
                             target = Path(target)
-                            run(['bash', str(installed/'scripts/init-memory.sh'), str(target), '--agent', 'all'], project)
+                            run(['node', cli, 'init', str(target), '--agent', 'all'], project)
                             state = target/'memory/ACTIVE_STATE.md'
                             assert 'UNSYNCED' in state.read_text()
                             state.write_text(state.read_text() + '\nUser handoff: preserve me.\n')
-                            run(['bash', str(installed/'scripts/init-memory.sh'), str(target), '--agent', 'all'], project)
+                            run(['node', cli, 'init', str(target), '--agent', 'all'], project)
                             assert 'User handoff: preserve me.' in state.read_text()
-                            run(['python3', str(installed/'scripts/memory-read.py'), str(target)], project)
-                            run(['python3', str(installed/'scripts/memory-health.py'), str(target)], project)
-                        run(['node', str(installed/'scripts/lacc.mjs'), '--help'], project)
-                        run(['node', str(installed/'scripts/lacc.mjs'), 'capabilities'], project)
-                        run(['python3', str(installed/'scripts/memory-search.py'), '--help'], project)
-                        run(['python3', str(installed/'scripts/memory-doctor.py'), '--help'], project)
-                        run(['python3', str(installed/'scripts/context-pressure.py'), '--help'], project)
-                        run(['python3', str(installed/'scripts/session-totals.py'), '--help'], project)
-                        run(['python3', str(installed/'scripts/usage-report.py'), '--help'], project)
-                        run(['python3', str(installed/'scripts/usage-report.py'), 'capture-codex-exec', '--help'], project)
+                            run(['node', cli, 'read', str(target)], project)
+                            run(['node', cli, 'health', str(target)], project)
+                        run(['node', cli, '--help'], project)
+                        run(['node', cli, 'capabilities'], project)
+                        for command in ['context-pressure', 'session-totals', 'usage-report']:
+                            run(['node', cli, command, '--help'], project)
                     print(f'PASS {source.name}: {agent}, {"copy" if copy else "symlink"}', flush=True)
 
 

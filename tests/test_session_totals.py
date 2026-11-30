@@ -7,7 +7,7 @@ import unittest
 
 
 SCRIPT = (Path(__file__).resolve().parents[1]
-          / "skills/lean-context-memory/scripts/session-totals.py")
+          / "legacy/ur4/scripts/session-totals.py")
 
 
 class SessionTotalTests(unittest.TestCase):
