@@ -2,6 +2,7 @@
 // or project modification. A candidate replacement is NOT proven equivalent.
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 
 const BASE = 'legacy/ur4/scripts/';
 const ACTIVE = 'skills/lean-context-memory/scripts/';
@@ -25,6 +26,13 @@ export function validateUniversalRuntimeInventory(root, data) {
         !ALLOWED_RISKS.has(entry.risk) ||
         typeof entry.contract !== 'string' || entry.contract.length < 12)
       throw Error('UR-4 malformed, duplicated, or prematurely verified inventory entry');
+    if(!/^[a-f0-9]{40}$/.test(entry.baseline_blob??'')) throw Error('UR-4 missing archive baseline blob');
+    const raw=fs.readFileSync(path.join(root,entry.path));
+    const blobHash=bytes=>createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+    // A native Windows checkout may translate LF to CRLF. Accept only the
+    // pinned Git blob, or its line-ending-only checkout representation.
+    if(blobHash(raw)!==entry.baseline_blob && blobHash(Buffer.from(raw.toString('utf8').replace(/\r\n/g,'\n')))!==entry.baseline_blob)
+      throw Error('UR-4 archived baseline bytes changed: '+entry.path);
     declared.add(entry.path);
     const runtime = entry.path.endsWith('.sh') ? 'bash' : 'python';
     if (entry.runtime !== runtime || !['wrapper', 'tool', 'library'].includes(entry.role) ||

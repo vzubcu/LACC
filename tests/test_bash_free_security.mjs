@@ -55,7 +55,7 @@ test('candidate excerpts with secret-like assignments are withheld', t => {
   assert.match(result.stdout, /withheld/);
   assert.match(result.stdout, /incomplete/);
 });
-test('Python source is parsed rather than executed by optional AST mode', t => {
+test('Python source is scanned as inert text without executing Python', t => {
   const root = fixture(t);
   fs.writeFileSync(path.join(root, 'src/risky.py'),
     'from pathlib import Path\n' +
@@ -86,4 +86,17 @@ test('file inspection refuses a symlink through a parent directory', t => {
     assert.equal(result.status, 2, result.stderr);
     assert.doesNotMatch(result.stdout + result.stderr, /DO_NOT_REVEAL/);
   }
+});
+
+test('signature candidates accept UTF-8 BOM and keep physical editor line numbers',t=>{
+  const root=fixture(t);
+  fs.writeFileSync(path.join(root,'example.py'),'\uFEFFclass Example:\n    pass\n');
+  const py=call(root,'signatures','example.py');
+  assert.equal(py.status,0,py.stderr);
+  assert.match(py.stdout,/1: class Example/);
+  assert.match(py.stdout,/AST unavailable/);
+  fs.writeFileSync(path.join(root,'example.ts'),'// odd\fcomment\nexport class Example {}\n');
+  const js=call(root,'signatures','example.ts');
+  assert.equal(js.status,0,js.stderr);
+  assert.match(js.stdout,/2: export class Example/);
 });

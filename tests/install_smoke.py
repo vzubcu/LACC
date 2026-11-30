@@ -1,6 +1,7 @@
 """Real installer integration; isolated project installs, no global agent changes."""
 from pathlib import Path
 import argparse
+import json
 import os
 import subprocess
 import tempfile
@@ -55,8 +56,11 @@ def main():
                             run(['node', cli, 'health', str(target)], project)
                         run(['node', cli, '--help'], project)
                         run(['node', cli, 'capabilities'], project)
-                        for command in ['context-pressure', 'session-totals', 'usage-report']:
-                            run(['node', cli, command, '--help'], project)
+                        caps = json.loads(run(['node', cli, 'capabilities'], project))
+                        for command in ['context-pressure', 'session-totals', 'usage-report', 'memory-maintain']:
+                            assert caps['commands'][command] is True, command
+                        run(['node', cli, 'context-pressure', '--used-context-tokens', '700',
+                             '--context-window', '1000', '--json'], project)
                     print(f'PASS {source.name}: {agent}, {"copy" if copy else "symlink"}', flush=True)
 
 

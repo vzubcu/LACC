@@ -71,7 +71,7 @@ function compare(runtime, dir, { found, health, issue }) {
 test('Node preserves the source-trust contract independently of legacy runtimes', t => {
   const runtime = { kind: 'node', bin: process.execPath };
 
-  // Same files, revisions and uncommitted/staged changes for both runtimes.
+  // Source-trust regression uses only the native Node CLI.
   const healthy = fixture(t);
   compare(runtime, healthy.dir, { found: 1, health: 'healthy' });
 
@@ -133,4 +133,56 @@ test('Node preserves the source-trust contract independently of legacy runtimes'
     assert.ok(Buffer.byteLength(result.stdout, 'utf8') <= 512,
       subject.kind + ' exceeded UTF-8 read budget');
   }
+});
+
+test('legacy health read-only counts, literal pathspecs and multiple revisions survive Node migration',t=>{
+  const {dir,topic,fact,commit}=fixture(t);
+  const special='src/[value].ts';
+  fs.writeFileSync(path.join(dir,special),'export const special = true;\n');
+  git(dir,'add','--',special);git(dir,'commit','-qm','literal source');
+  const next=git(dir,'rev-parse','HEAD');
+  fs.writeFileSync(topic,'# Architecture\n'+fact('Tenant isolation is mandatory','src/tenant.ts',commit)+
+    fact('Special source contract',special,next).replace('auth.tenant.isolation','auth.special.contract')+
+    fact('Unchanged source at another revision','src/tenant.ts',next).replace('auth.tenant.isolation','auth.tenant.other'));
+  const before=fs.readFileSync(topic);
+  const runtime={bin:process.execPath};
+  const healthy=jsonCommand(runtime,dir,'health');
+  assert.equal(healthy.status,'healthy');assert.equal(healthy.findings_total,0);
+  assert.ok(Number.isInteger(healthy.topics));assert.ok(Number.isInteger(healthy.topic_bytes));
+  assert.deepEqual(healthy.findings,[]);assert.deepEqual(fs.readFileSync(topic),before);
+  fs.writeFileSync(path.join(dir,special),'changed\n');
+  const reviewed=jsonCommand(runtime,dir,'health',[],1);
+  assert.ok(reviewed.findings.some(x=>x.code==='changed-source'&&x.location.includes(special)));
+  assert.deepEqual(fs.readFileSync(topic),before);
+});
+test('Git index mode-only change requires review on every host',t=>{
+  const {dir}=fixture(t);
+  git(dir,'update-index','--chmod=+x','src/tenant.ts');
+  const runtime={bin:process.execPath};
+  const checked=jsonCommand(runtime,dir,'health',[],1);
+  assert.ok(checked.findings.some(x=>x.code==='changed-source'));
+  assert.equal(jsonCommand(runtime,dir,'search',['--query','tenant isolation']).results.length,0);
+});
+test('Node recall protects HOT state, rejects invalid UTF-8 and validates index pointers',t=>{
+  const {dir}=fixture(t),runtime={bin:process.execPath};
+  const index=path.join(dir,'memory/MEMORY_INDEX.md');
+  fs.writeFileSync(index,'# Index\n- '+String.fromCharCode(96)+'topics/gone.md'+String.fromCharCode(96)+'\n');
+  assert.ok(jsonCommand(runtime,dir,'health',[],1).findings.some(x=>x.code==='missing-topic-pointer'));
+  fs.writeFileSync(index,'# Index\n'+'A'.repeat(15000));
+  assert.ok(jsonCommand(runtime,dir,'health',[],1).findings.some(x=>x.code==='index-bytes'));
+  const bounded=invoke(process.execPath,[nodeCli,'read',dir],dir);
+  assert.match(bounded.stdout,/Last Synced Commit/);assert.match(bounded.stdout,/TRUNCATED/);
+  assert.ok(Buffer.byteLength(bounded.stdout)<=8192);
+  fs.writeFileSync(path.join(dir,'memory/topics/invalid.md'),Buffer.from([255,10]));
+  const invalid=invoke(process.execPath,[nodeCli,'read',dir,'--topic','invalid.md'],dir,2);
+  assert.doesNotMatch(invalid.stdout,/selection complete/i);
+});
+test('fenced examples and inline pipes cannot bypass fact parsing',t=>{
+  const {dir,topic,fact}=fixture(t),runtime={bin:process.execPath};
+  const q=String.fromCharCode(96);
+  fs.writeFileSync(topic,'# Architecture\n~~~text\n- Example without evidence\n~~~\n'+fact('Run '+q+'npm test | tee test.log'+q));
+  assert.equal(jsonCommand(runtime,dir,'health').status,'healthy');
+  const search=jsonCommand(runtime,dir,'search',['--query','npm test']);
+  assert.equal(search.results.length,1);
+  assert.match(search.results[0].fact,/npm test \| tee test.log/);
 });

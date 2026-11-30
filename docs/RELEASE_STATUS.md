@@ -1,5 +1,9 @@
 # Release and validation
 
+## Develop candidate — UR-4 M5b
+
+The public main preview is unchanged. Develop isolates the 18 original legacy files outside the installed skill; archive blob IDs are recorded in the inventory. New Node regression fixtures and installer assertions are authored, with full local/native validation pending. Historical `--legacy` remains opt-in and exact AST is not available in the active runtime. Final archive retirement and test parity remain open.
+
 ## Current public preview — LACC-02–10 (2026-11-30)
 
 **Owner-authorized early distribution; validation incomplete.** The owner requested merging the integrated candidate into main and testing that public snapshot locally afterward. The feature baseline is `73f609463e2fc7a7d8497c3a60cc596041ac31c4` (PRs #57–71); the promotion includes this documentation update. Pin the actual main HEAD for the next test round. The previous public main `485ac0d1fcb0759dea5aa69cf6db53d8ff32bfd0` is the immediate rollback reference (not a certified release).
