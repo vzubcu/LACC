@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "milestone": "Universal Runtime 4.0",
-  "baseline_commit": "cc4bc0bca2bea2e3cbc56a29a6101337f9e585b3",
+  "baseline_commit": "48e0b47c3abda65e1bf612d5e434d12981219104",
   "migration_state": "INVENTORY_ONLY",
   "policy": "No deletion or replacement of a legacy path before executed parity, security, and cross-OS acceptance",
   "legacy": [
@@ -9,28 +9,28 @@
       "path": "skills/lean-context-memory/scripts/ast-skeleton.sh",
       "runtime": "bash",
       "role": "wrapper",
-      "migration": "missing",
-      "node_command": null,
+      "migration": "candidate-unverified",
+      "node_command": "signatures",
       "risk": "high",
-      "contract": "AST/signature extraction wrapper; Python AST is not covered by a Node parser"
+      "contract": "AST/signature extraction wrapper; Python AST is not covered by a Node parser; current candidate: Optional Python AST; Node-only fallback explicitly heuristic"
     },
     {
       "path": "skills/lean-context-memory/scripts/ctx-slice.sh",
       "runtime": "bash",
       "role": "wrapper",
-      "migration": "missing",
-      "node_command": null,
+      "migration": "candidate-unverified",
+      "node_command": "ctx-slice",
       "risk": "medium",
-      "contract": "Bounded stdin/file slicing, retention, cleanup and binary output"
+      "contract": "Bounded stdin/file slicing, retention, cleanup and binary output; current candidate: Node bounded head/tail and opt-in private retention; limits differ"
     },
     {
       "path": "skills/lean-context-memory/scripts/dep-graph.sh",
       "runtime": "bash",
       "role": "wrapper",
-      "migration": "missing",
-      "node_command": null,
+      "migration": "candidate-unverified",
+      "node_command": "reference-scan",
       "risk": "high",
-      "contract": "Legacy literal signal/symbol references; Node dependency-impact has different semantics"
+      "contract": "Legacy literal signal/symbol references; Node dependency-impact has different semantics; current candidate: Bounded lexical candidate search; not a resolved graph or dependency-impact"
     },
     {
       "path": "skills/lean-context-memory/scripts/init-memory.sh",
@@ -63,19 +63,19 @@
       "path": "skills/lean-context-memory/scripts/ctx_slice.py",
       "runtime": "python",
       "role": "tool",
-      "migration": "missing",
-      "node_command": null,
+      "migration": "candidate-unverified",
+      "node_command": "ctx-slice",
       "risk": "medium",
-      "contract": "Stdin streaming, bounded head/tail and private temporary files"
+      "contract": "Stdin streaming, bounded head/tail and private temporary files; current candidate: Streaming Node replacement candidate; compare output, byte caps and retention"
     },
     {
       "path": "skills/lean-context-memory/scripts/dep_graph.py",
       "runtime": "python",
       "role": "tool",
-      "migration": "missing",
-      "node_command": null,
+      "migration": "candidate-unverified",
+      "node_command": "reference-scan",
       "risk": "high",
-      "contract": "Static reference candidate inventory, exclusions and scan budgets"
+      "contract": "Static reference candidate inventory, exclusions and scan budgets; current candidate: Lexical symbol/event/reference candidate search; exclusions and ranking require parity review"
     },
     {
       "path": "skills/lean-context-memory/scripts/memory-doctor.py",
@@ -144,10 +144,10 @@
       "path": "skills/lean-context-memory/scripts/signatures.py",
       "runtime": "python",
       "role": "tool",
-      "migration": "missing",
-      "node_command": null,
+      "migration": "candidate-unverified",
+      "node_command": "signatures",
       "risk": "high",
-      "contract": "Python ast parsing and bounded multilingual signature extraction"
+      "contract": "Python ast parsing and bounded multilingual signature extraction; current candidate: Python AST delegated when available; --require-ast fails closed"
     },
     {
       "path": "skills/lean-context-memory/scripts/usage-report.py",
@@ -167,5 +167,6 @@
       "risk": "high",
       "contract": "Final provider response normalization across 4 API formats"
     }
-  ]
+  ],
+  "historical_baseline_commit": "cc4bc0bca2bea2e3cbc56a29a6101337f9e585b3"
 }

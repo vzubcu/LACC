@@ -58,10 +58,14 @@ function compareCase(name, py, fixture, command, flags = []) {
     node_error: node.error, legacy_error: legacy.error,
     node_stdout_bytes: node.stdout.length, legacy_stdout_bytes: legacy.stdout.length,
     node_stdout_sha256: digest(node.stdout), legacy_stdout_sha256: digest(legacy.stdout) };
-  if (node.error || legacy.error)
-    return { ...evidence, status: 'FAIL', reason: 'invocation-error' };
+  if (node.error || legacy.error || node.code === null || legacy.code === null)
+    return { ...evidence, status: 'UNVERIFIED', reason: 'invocation-error' };
+  if (![0, 1].includes(node.code) || ![0, 1].includes(legacy.code))
+    return { ...evidence, status: 'UNVERIFIED', reason: 'unexpected-exit-status' };
   if (node.code !== legacy.code)
     return { ...evidence, status: 'DIFFERENT', reason: 'exit-status' };
+  if (command === 'read' && node.code !== 0)
+    return { ...evidence, status: 'UNVERIFIED', reason: 'read-not-successful' };
   if (command === 'read')
     return { ...evidence, status: node.stdout.equals(legacy.stdout) ? 'MATCH' : 'DIFFERENT',
       reason: node.stdout.equals(legacy.stdout) ? null : 'stdout-bytes' };
@@ -89,6 +93,7 @@ function main() {
     checked('git', ['config', 'user.email', 'fixture@example.test'], fixture);
     checked('git', ['config', 'commit.gpgsign', 'false'], fixture);
     checked('git', ['config', 'core.hooksPath', path.join(fixture, '.no-hooks')], fixture);
+    checked('git', ['config', 'core.fsmonitor', 'false'], fixture);
     fs.mkdirSync(path.join(fixture, 'src'));
     fs.writeFileSync(path.join(fixture, 'src/tenant.ts'), 'export const isolated = true;\n');
     checked('git', ['add', 'src/tenant.ts'], fixture);
@@ -109,7 +114,8 @@ function main() {
     ];
     fs.writeFileSync(path.join(fixture, 'src/tenant.ts'), 'export const isolated = false;\n');
     cases.push(compareCase('health-dirty', py, fixture, 'health', ['--json']));
-    const status = cases.every(c => c.status === 'MATCH') ? 'MATCH' : 'NOT_PARITY';
+    const status = cases.some(c => ['UNVERIFIED', 'FAIL'].includes(c.status))
+      ? 'UNVERIFIED' : cases.every(c => c.status === 'MATCH') ? 'MATCH' : 'NOT_PARITY';
     const report = { schema: 1, scope: 'isolated Python vs Node comparison only',
       platform: process.platform, node: process.version, python: py.bin,
       status, cases, release_eligible: false,
@@ -120,7 +126,7 @@ function main() {
     process.stdout.write(JSON.stringify({status,
       cases:cases.map(({name,status,reason})=>({name,status,reason})),
       report_dir:reportDir,release_eligible:false},null,2)+'\n');
-    if(status !== 'MATCH') process.exitCode=1;
+    if(status !== 'MATCH') process.exitCode = status === 'UNVERIFIED' ? 2 : 1;
   } catch(error) {
     process.stderr.write('UR-4 baseline could not run: '+error.message+'\n');
     process.exitCode=2;

@@ -47,7 +47,11 @@ export function validateUniversalRuntimeInventory(root, data) {
   const cli = fs.readFileSync(path.join(scripts, 'lacc.mjs'), 'utf8');
   for (const entry of data.legacy.filter(row => row.migration === 'candidate-unverified')) {
     // This proves a CLI dispatch exists, not semantic parity with its predecessor.
-    if (!cli.includes("command === '" + entry.node_command + "'"))
+    const earlyDispatch = entry.node_command === 'ctx-slice'
+      ? cli.includes("['ctx-slice', 'context-slice'].includes(process.argv[2])")
+      : ['reference-scan', 'signatures'].includes(entry.node_command) &&
+        cli.includes("['reference-scan', 'signatures'].includes(process.argv[2])");
+    if (!cli.includes("command === '" + entry.node_command + "'") && !earlyDispatch)
       throw Error('UR-4 candidate CLI dispatch absent: ' + entry.node_command);
   }
   return { status: 'INVENTORIED_NOT_MIGRATED', total: declared.size, ...counts };

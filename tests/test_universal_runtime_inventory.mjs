@@ -15,8 +15,8 @@ test('UR-4 inventories every shipped Bash/Python script without claiming parity'
   assert.equal(result.total, 18);
   assert.equal(result.bash, 5);
   assert.equal(result.python, 13);
-  assert.equal(result.candidates, 6);
-  assert.equal(result.gaps, 10);
+  assert.equal(result.candidates, 12);
+  assert.equal(result.gaps, 4);
   assert.equal(result.libraries, 2);
 });
 test('missing, duplicate, or unreviewed legacy scripts fail the migration gate', () => {
@@ -25,7 +25,7 @@ test('missing, duplicate, or unreviewed legacy scripts fail the migration gate',
     rows => rows.push({...rows[0]}),
     rows => rows[0].path = 'skills/lean-context-memory/scripts/../unsafe.py',
     rows => rows[0].migration = 'verified',
-    rows => rows[0].node_command = 'init',
+    rows => rows.find(row => row.migration === 'missing').node_command = 'init',
   ]) {
     const sample = structuredClone(manifest);
     modify(sample.legacy);
@@ -40,4 +40,20 @@ test('a matching CLI command name is not declared equivalent to legacy behavior'
   candidate.node_command = 'nonexistent-command';
   assert.throws(() => validateUniversalRuntimeInventory(root, sample),
     /candidate CLI dispatch absent/);
+});
+
+test('BF candidates remain non-equivalent and preserve distinct legacy contracts', () => {
+  const candidates = new Map(manifest.legacy.map(row => [row.path.split('/').at(-1), row]));
+  for (const [names, command] of [
+    [['ast-skeleton.sh', 'signatures.py'], 'signatures'],
+    [['ctx-slice.sh', 'ctx_slice.py'], 'ctx-slice'],
+    [['dep-graph.sh', 'dep_graph.py'], 'reference-scan'],
+  ]) {
+    for (const name of names) {
+      assert.equal(candidates.get(name).migration, 'candidate-unverified');
+      assert.equal(candidates.get(name).node_command, command);
+    }
+  }
+  for (const name of ['context-pressure.py','memory-maintain.py','session-totals.py','usage-report.py'])
+    assert.equal(candidates.get(name).migration, 'missing');
 });

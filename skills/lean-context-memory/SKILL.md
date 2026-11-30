@@ -36,10 +36,15 @@ native file/Git tools; **never claim unchecked facts are verified**.
    At 70% refresh ACTIVE_STATE; at 80% checkpoint then recommend the host-native context compact;
    at 90% avoid substantial new exploration until checkpoint + compaction. Do not infer missing
    usage/window values and never invoke compaction automatically. After host compaction, reload hot memory.
-4. Before changing shared behavior, search direct references:
-   `bash <skill_dir>/scripts/dep-graph.sh src/checkout.ts publishCheckout`.
+4. Before changing shared behavior, search direct reference candidates
+   without Bash (BF-2b preview):
+   `node <skill_dir>/scripts/lacc.mjs reference-scan src/checkout.ts publishCheckout`.
    Expand using a named event/contract: append `--signal checkout.ready`.
-   Read candidate code and tests to verify coupling; inspect additional consumers when evidence requires it.
+   This is bounded lexical/static evidence, **not** a resolved call graph
+   or automatic memory verification. For declaration locations use
+   `node <skill_dir>/scripts/lacc.mjs signatures src/checkout.py`;
+   Python AST requires optional Python 3.9+ and `--require-ast` fails if
+   unavailable. Read candidate code and tests to verify coupling.
 5. Keep HOT task progress and hypotheses in `memory/ACTIVE_STATE.md`. Retain confirmed reusable
    contracts and invariants in WARM topics; record source-backed choices in `topics/decisions.md`
    and verified failure/fix/test patterns in `topics/lessons.md`. Do not auto-load a COLD archive.
@@ -63,11 +68,70 @@ native file/Git tools; **never claim unchecked facts are verified**.
    `node <skill_dir>/scripts/lacc.mjs doctor . --json` for a read-only triage plan.
    Verify current code and tests before any selected revalidation or factual rewrite.
 
+For portable, bounded debugging context (experimental BF-2a), use
+`node <skill_dir>/scripts/lacc.mjs ctx-slice <file> 100`, or
+`node <skill_dir>/scripts/lacc.mjs ctx-slice - 100` for stdin.
+Do not use `--keep` unless the user explicitly wants a retained private
+copy of stdin. It is not a trusted memory check. See
+[BF migration audit](../../docs/BASH_FREE_RUNTIME_MIGRATION.md).
+
 If Node is absent but Python/Bash are available, the existing helpers remain
 supported. Without an executable runtime, use the host's native tools to inspect
 files and Git; mark unverified evidence honestly, and do not stamp automatically.
-Node does not yet provide transactional revalidation/compact, dependency graph,
-AST extraction, or benchmark imports; use existing helpers when available.
+Node does not yet provide all reviewed revalidation/compaction or
+benchmark imports. It now has a general candidate reference scan, which
+is distinct from the existing optional reverse dependency impact graph.
+Exact Python AST declaration extraction remains optional and requires
+Python; Node-only results are explicitly heuristic. Legacy helpers remain
+available until parity and native OS acceptance are verified.
+
+## Task-end memory reconciliation (ML-1 develop preview)
+
+For each nontrivial task **before the final response**, compare the new source/test
+evidence with HOT hypotheses and verified WARM facts. Run:
+
+```powershell
+node <skill_dir>/scripts/lacc.mjs task-end-review . --json
+```
+
+This is a **read-only inventory**, not a background hook, semantic
+contradiction detector, or automatic fact writer. A clean
+`agent-review-required` status means **the agent still has to inspect its
+own findings**; `evidence-review-required` means source or memory evidence
+needs attention. It lists open HOT hypotheses, pending checks and
+*exact-text* duplicate candidates by location only. It cannot read the
+conversation or judge whether discoveries are novel.
+
+Reconcile in this order:
+
+1. Check task-observed findings against existing facts and HOT hypotheses.
+   If a claim is contradicted by verified source/test evidence, **correct
+   the inaccurate claim**, even if the current task was only an analysis,
+   unless the user disallowed file edits. Prefer correcting an existing
+   fact over adding a second contradictory bullet.
+2. When new knowledge is reusable, append concise source-backed facts to the
+   appropriate topic with real `source:` paths and a **checked** `verified:`
+   commit. For uncommitted or unreviewed source changes, keep a
+   `state: review` candidate or a HOT hypothesis; never pretend a committed
+   revision already proves the uncommitted change.
+3. Resolve reviewed HOT hypotheses, retain open ones, and update
+   `MEMORY_INDEX.md` only for important navigation changes. Keep
+   `ACTIVE_STATE.md` within 30 lines/2048 bytes. An exact duplicate
+   candidate is **not** sufficient evidence to delete a distinct
+   constraint. Do not generate a large task log.
+4. After **permitted** memory edits, run `health . --json` and
+   `session-check . --json`. Do not stamp a dirty worktree or treat
+   `healthy` as proof of semantic completeness. Report important
+   uncertainties and any actual test results.
+5. If there are no useful new facts, make no memory edits and state that
+   reconciliation found no durable updates. If the user asked **not to
+   modify any files** or forbids memory changes, obey: perform the
+   read-only review and report pending corrections instead of editing.
+
+Keep the extra work bounded to task-relevant findings; do not perform
+repository-wide rediscovery to satisfy this checklist. `task-end-review`
+does not observe a host-generated response or measure token savings.
+See [ML-1 operating contract](references/task-end-reconciliation.md).
 
 ## Maintenance on demand
 

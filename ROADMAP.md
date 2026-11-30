@@ -8,6 +8,121 @@ This is the **canonical forward-looking roadmap**. `CHANGELOG.md` records shippe
 historical `docs/superpowers/plans/` describe earlier implementation plans, not the current backlog.
 Version labels below are *tentative*; priorities and acceptance criteria matter more than version numbers.
 
+## UR-4/M0 — Legacy runtime inventory (develop; validation pending)
+
+Reconcile PR #41 with the BF migration: all 18 legacy scripts remain present.
+12 script mappings have unverified Node alternatives, 4 tools remain gaps,
+and 2 Python libraries require review. The opt-in read/health differential
+probe compares four disposable fixture cases without changing project memory.
+This is inventory and validation tooling, not proof of runtime equivalence.
+See [the UR-4 contract](docs/architecture/universal-runtime-v4.md).
+Continue M1–M5 from that contract; retain all legacy files until reviewed
+native parity and safety acceptance. No full runtime promotion implied.
+
+## ML-1 — Task-end Memory Reconciliation (develop implementation; host test pending)
+
+**Problem:** Real Rider Claude Agent usage showed that an agent can discover
+a false HOT hypothesis (incorrectly claiming no CoreService unit tests)
+but leave it uncorrected unless the user explicitly requests a memory edit.
+A source-backed memory database alone does not guarantee task-end learning.
+
+**Implemented on this feature branch for develop integration:**
+- A read-only, bounded `task-end-review . --json` Node/Git command exposing
+  pending HOT hypotheses, unchecked items, exact-text duplicate candidates
+  and the existing freshness gate. No auto-promotion or memory mutation.
+- Task-end reconciliation rules injected through project `AGENTS.md`,
+  imported by Claude and reused by Codex/Gemini/Roo: reconcile verified
+  contradictions, retain unverified claims, and avoid needless writes.
+- Regression fixtures for read-only behavior, dirty source, fresh/UNSYNCED
+  state, privacy, idempotent Claude bridge and legacy Bash-free contracts.
+
+**Acceptance still required:** native Windows Rider Claude real-host test
+with an ordinary task, read-only user instruction test, tests of the helper,
+native Linux/macOS smoke, token/credit overhead and quality. A host agent
+still owns semantic review. No periodic hook, autonomous background work,
+semantic contradiction detection or measured token savings is claimed.
+
+**Next:** ML-2 evaluate semantic overlap and retrieval relevance using
+independently labeled fixtures (do not conflate exact duplicate candidates
+with semantic proof); ML-3 evaluate memory persistence and host usage
+economics. BF release gate remains separate.
+
+## BF — Bash-Free Runtime 4.0 (experimental)
+
+**Reconciled candidate:** the dedicated
+`integration/bash-free-v4-windows-stabilization-20261113` branch
+combines the historical draft PR #40 Windows source corrections
+and stacked BF feature PRs #42–#45. It has **not been executed as
+a combined native matrix**. The user-reported 19/19 Node PASS on an
+earlier PR #40 SHA is historical, not proof for this candidate.
+Linux/macOS, Node 22.20+ installer, native Windows rerun and real
+agent-host acceptance remain mandatory before promotion.
+
+
+[Audit, parity contract and staged acceptance](docs/BASH_FREE_RUNTIME_MIGRATION.md).
+
+- **BF-1 — Bash entrypoint audit:** map the five legacy `.sh` scripts,
+  their Python implementations, agent/installer references, safety
+  conditions and test coverage. **Authored in feature branch; not
+  merged into develop.**
+- **BF-2a — Node context slice:** streamed stdin/file with head/tail,
+  default no retention, explicit private `--keep`, bounded lines and
+  errors, native CLI exposure and Node regression suite. **Code/tests
+  authored; full cross-OS acceptance pending.**
+- **BF-2b — Native signature and reference-scan adapters:** code
+  authored in stacked feature branch: `reference-scan` provides
+  bounded ranked import/symbol/event candidates with privacy exclusions;
+  `signatures` uses the legacy Python AST parser directly when Python
+  is available (no Bash), otherwise marks its Python fallback explicitly
+  heuristic. Strict `--require-ast` refuses unsupported precision.
+  Tests authored; no full cross-OS/parity execution reported. The
+  reverse-dependency impact command is intentionally separate from
+  the historical general reference search.
+- **BF-2c — Init/sync behavior parity:** new safeguards authored
+  in the stacked feature branch: preflight template/instruction destinations
+  before any bootstrap writes; preserve existing memory, correct created-file
+  accounting and ownership manifest validation; parse NUL-delimited Git
+  rename/copy evidence without losing paths, filter only explicit memory
+  paths and bound disclosed drift. A native regression suite is authored.
+  Full comparison against legacy Python bootstrap, Windows, Linux and
+  macOS execution remains to be validated.
+- **BF-3 — Agent guidance:** existing legacy Bash initializer
+  now generates Node-first sync and health commands, even when launched
+  from Bash. The Node-native initializer remains the default.
+  Authored in stacked feature branch, awaiting native OS tests.
+- **BF-4 — Test migration:** a bounded execution probe classifies legacy
+  Bash tests as SKIP only when the shell truly cannot execute; original
+  POSIX assertions remain required on Linux/macOS. Separate native Node
+  tests exercise the actual Bash-free commands. The consolidated runner
+  has a clearly partial `--bash-free` scope and preserves UNVERIFIED
+  Python legacy acceptance. Authored, not yet executed end-to-end.
+- **BF-5 — Installer:** opt-in `tests/install_smoke.mjs` invokes pinned
+  `skills@1.7.4` through Node/npm with argument arrays, local temporary
+  projects, copy/link verification and real native bridges; no Bash or
+  Python prerequisite. Corporate HTTP 407 is explicitly UNVERIFIED,
+  not a LACC defect. Added an opt-in Windows system-proxy detector,
+  a read-only `--proxy-diagnostics` command and an explicit
+  `--prefer-windows-system-proxy` override for the isolated npm child
+  when proxy configurations disagree. The `--offline-local` file/agent
+  runtime smoke does not replace external installer acceptance. Actual
+  copy/link validation with the pinned package still requires
+  approved network access and possibly corporate proxy SSO support.
+- **BF-6 — Security:** add Node regression tests for sensitive files,
+  symlink refusal, terminal control escaping, source non-execution,
+  private retention and Git/source evidence. Authored; native results
+  pending, no threat-free claim.
+- **BF-7/8 — Same-SHA native Windows/Linux/macOS validation, host
+  responses and controlled deprecation** with a rollback plan. The
+  BF-7 five-report aggregator and native runbook are now **authored**:
+  it requires Node/installer core reports from Windows, Linux and
+  macOS, plus legacy Python/Bash results from Linux and macOS, without
+  demanding Bash on Windows. See the
+  [Bash-free acceptance matrix](docs/BASH_FREE_ACCEPTANCE_MATRIX.md).
+  **Actual three-OS execution, installer network verification and
+  host-generated answers remain unverified.** Until certified and
+  approved the five Bash wrappers stay available, PRs remain Draft,
+  and no `main` release is planned.
+
 ## Design constraints
 
 1. A Git-unchanged source is **evidence freshness**, not proof that the remembered claim is semantically true.
@@ -490,38 +605,6 @@ A generic catalog does not mean the future domain-specific skills are shipped.
 
 **Acceptance:** skills remain independently installable; shared runtime/memory does not
 create circular dependencies or unverifiable “self-improvement.”
-
-## Universal Runtime 4.0 — portable Node.js + Git (new, experimental)
-
-**Goal:** eliminate Bash/Python dependencies from the **user-facing runtime**
-without losing any existing memory, maintenance, dependency, security, metric,
-or agent-host behavior. Node.js 22+ and Git remain the intended prerequisites.
-
-- **UR-4/M0 — inventory + differential baseline (authored in separate branch,
-  tests not yet executed on the branch):** account for all five Bash scripts,
-  eleven executable Python scripts and two Python libraries. Classify all
-  overlaps as **unverified**, preserve old implementations, and run a small
-  read/health differential in a disposable Git fixture. See
-  [migration contract](docs/architecture/universal-runtime-v4.md).
-- **UR-4/M1 — core memory parity:** init, sync, read, search, health, doctor.
-  Verify Git provenance, permissions, UTF-8 budgets, retention, and no data loss.
-- **UR-4/M2 — memory maintenance:** port dedup/revalidate with explicit
-  approval and expected-digest checks; test rollback and concurrent edits.
-- **UR-4/M3 — exploration helpers:** legacy graph/signal scans, Python AST
-  signatures, context slices and context pressure. Never claim heuristic
-  regex extraction has full AST coverage.
-- **UR-4/M4 — accounting:** reported usage ingestion, provider final-response
-  normalization, context/session totals, cohort/token savings. No fabricated
-  measurements.
-- **UR-4/M5 — cutover:** migrate the legacy test suite and installer smoke,
-  run native Windows/Linux/macOS, preserve host CR-5 answer acceptance;
-  remove Python/Bash scripts **only after** all parity and privacy gates pass,
-  rollback is rehearsed and owner approves.
-
-**Isolation:** UR-4 is not part of draft PR #40. Neither `develop` nor
-`main` may be promoted solely on M0 inventory or partial differential
-evidence. Python/Bash are allowed as *temporary test oracles* during
-migration; they are not the intended production prerequisites.
 
 ## Working order and status rules
 

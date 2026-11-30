@@ -1,6 +1,6 @@
 # Universal Runtime 4.0 — migration contract and acceptance
 
-**Status:** UR-4/M0 inventory and differential tooling authored on a separate experimental branch.
+**Status:** UR-4/M0 inventory and differential tooling reconciled for develop integration, after BF-1..BF-7 and ML-1. Executable validation pending.
 **NOT IMPLEMENTED:** Node replacements for remaining Python/Bash functionality.
 **NOT VERIFIED:** full parity, regression compatibility, native Windows/Linux/macOS and
 release readiness. Do not remove the legacy runtime yet.
@@ -26,7 +26,7 @@ The Node test `tests/test_universal_runtime_inventory.mjs` fails if a
 shipped `.py` / `.sh` legacy script is missing from the list or if an
 unverified candidate is asserted to have completed parity.
 
-At the recorded starting point `develop@cc4bc0b`:
+At the reconciled source baseline `develop@48e0b47c` (historical baseline `cc4bc0b`):
 
 - **5 Bash scripts:** `init-memory.sh`, `sync-memory.sh`,
   `ast-skeleton.sh`, `dep-graph.sh`, `ctx-slice.sh`.
@@ -34,13 +34,8 @@ At the recorded starting point `develop@cc4bc0b`:
   memory-doctor, memory-health, memory-maintain, memory-read, memory-search,
   session-totals, signatures and usage-report.
 - **2 Python libraries:** `memory_common.py` and `usage_providers.py`.
-- **6 candidate Node command overlaps (UNVERIFIED):**
-  `init`, `sync`, `doctor`, `health`, `read`, `search`.
-  Same command *name* or similar output is not behavioral equivalence.
-- **10 gaps:** AST/signatures, context slicing, legacy dep-graph,
-  context pressure, memory-maintain, session totals, usage reports and
-  their Bash wrappers. Existing `dependency-impact` does *not*
-  automatically replace `dep-graph.py`.
+- **12 candidate script mappings (UNVERIFIED):** `init`, `sync`, `doctor`, `health`, `read`, `search`, plus Bash/Python pairs for `ctx-slice`, `reference-scan` and `signatures`. These are candidate alternatives, not parity evidence. Python AST still requires optional Python for exact parsing. `reference-scan` is not `dependency-impact`.
+- **4 remaining tool gaps:** context pressure, reviewed compact/revalidate in `memory-maintain`, session totals, and usage report imports. The existing Node transaction/CAS commands do not by themselves prove legacy maintenance parity.
 - **2 libraries require review** for implicit path/encoding, Git, source
   and API-provider behavior even if no executable is exposed.
 
@@ -51,9 +46,7 @@ also be ported without deleting their assertions.
 ## M0 — freeze evidence, not behavior
 
 1. Preserve an exact SHA of the source implementation under test.
-   This branch starts at `cc4bc0bca2bea2e3cbc56a29a6101337f9e585b3`.
-   PR #40 is separate, draft and contains Windows fixes that may require
-   rebasing/renewing the baseline after it is reviewed.
+   This inventory records the reconciled develop baseline `48e0b47c3abda65e1bf612d5e434d12981219104`. The historical PR #40 corrections are superseded by PR #46; old test evidence does not validate this snapshot.
 2. Maintain the manifest and explicit classifications:
    `candidate-unverified`, `missing`, `library-review`. No entry
    is marked parity-verified in M0.
@@ -106,7 +99,7 @@ No optional external compiler may be silently installed or executed.
 ## Promotion / rollback
 
 - Develop new code only in a **separate feature branch and PR**.
-  Do not modify PR #40 and do not touch `main`.
+  Keep legacy files intact and do not promote runtime changes to `main` before acceptance.
 - Preserve existing legacy implementations until each replacement is
   independently reviewed and validated. Do not weaken legacy tests or
   convert blocked Bash tests into PASS.
