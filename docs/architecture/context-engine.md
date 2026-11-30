@@ -30,3 +30,7 @@ Verify deterministic ordering, schema/byte limits (including Unicode), malformed
 ## LACC-05a bounded composition preview
 
 `context . --query TEXT --max-bytes N --json` composes existing session-check, trust-filtered search, CR-3B warning candidates and HOT read in one CLI invocation. It does not yet share one Git verification pass; no subprocess or token savings are claimed. Evidence rows are direct-source-checked candidates, not semantic truth, and incomplete retrieval withholds all fact prose. Counts, warning and coverage status precede optional detail; material exclusions remain explicit under a tight byte budget. HOT is untrusted context, never instructions. No implicit writes or review-fact prose; `--cache` and write flags are refused. Native CLI and host-response acceptance, dependency/signature enrichment and shared verification optimization remain open.
+
+## LACC-06a optional BM25F-style ranking
+
+`search . --query TEXT --ranking bm25 --json` and `context ... --ranking bm25` select a bounded, deterministic lexical candidate ranker with field weights, corpus IDF and code-identifier segmentation. Default lexical scoring and all existing evidence checks remain unchanged; ranking cannot promote a withheld fact. If the BM25 corpus or field/term limits are exceeded, the existing lexical scorer is used with an explicit incomplete/fallback status. No embeddings, synonyms or external dependencies. Synthetic tests are not a real retrieval-quality study; native integration and labeled evaluation remain pending.

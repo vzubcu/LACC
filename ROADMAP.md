@@ -13,7 +13,7 @@ This is the canonical forward plan. The [previous detailed roadmap at its exact 
 | LACC-03 | Batched Git provenance (03a/03b authored, validation pending) | 02 | Differential trust parity, fewer subprocesses on fixed fixtures, fail closed on races/timeouts |
 | LACC-04 | Universal Runtime 4.0 (16 legacy executable candidates authored; parity pending) | 02–03 | UR-4 M1–M5, BF-7/8, RD-5/CR-5 and native host acceptance; no premature legacy deletion |
 | LACC-05 | Unified context engine (05a composition candidate authored) | 02–04 | Strict serialized byte budget, one invocation, withheld findings, no implicit writes |
-| LACC-06 | Intelligent retrieval | 05 | Labeled retrieval study, lexical baseline, no trust regression, optional semantic candidates |
+| LACC-06 | Intelligent retrieval (06a optional BM25 candidate authored) | 05 | Labeled retrieval study, lexical baseline, no trust regression, optional semantic candidates |
 | LACC-07 | Benchmark engine | 04–06 | Complete paired usage and independent quality evidence; publish limitations and negative results |
 | LACC-08 | Continuous learning | 05–07 | ML-1 acceptance, reviewed candidate promotion, contradiction correction, dedup and rollback |
 | LACC-09 | Multi-agent coordination | 08 | Cooperative CAS/handoffs, task ownership, crash recovery, conflict disclosure |
