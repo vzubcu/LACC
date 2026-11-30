@@ -34,3 +34,7 @@ Verify deterministic ordering, schema/byte limits (including Unicode), malformed
 ## LACC-06a optional BM25F-style ranking
 
 `search . --query TEXT --ranking bm25 --json` and `context ... --ranking bm25` select a bounded, deterministic lexical candidate ranker with field weights, corpus IDF and code-identifier segmentation. Default lexical scoring and all existing evidence checks remain unchanged; ranking cannot promote a withheld fact. If the BM25 corpus or field/term limits are exceeded, the existing lexical scorer is used with an explicit incomplete/fallback status. No embeddings, synonyms or external dependencies. Synthetic tests are not a real retrieval-quality study; native integration and labeled evaluation remain pending.
+
+## LACC-07a evaluation tooling
+
+The offline [retrieval evaluator](../../benchmarks/README.md#lacc-07a-offline-retrieval-evaluation) compares matched explicit labels and results without model calls. A missing judgment, incomplete scan or review-required exposure blocks comparative claims. This does not create independent real-project labels or prove agent quality/token savings.
