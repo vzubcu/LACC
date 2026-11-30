@@ -64,13 +64,20 @@ function compareCase(name, py, fixture, command, flags = []) {
     return { ...evidence, status: 'UNVERIFIED', reason: 'unexpected-exit-status' };
   if (node.code !== legacy.code)
     return { ...evidence, status: 'DIFFERENT', reason: 'exit-status' };
-  if (command === 'read' && node.code !== 0)
-    return { ...evidence, status: 'UNVERIFIED', reason: 'read-not-successful' };
+  const expectedExit = name === 'health-dirty' ? 1 : 0;
+  if (node.code !== expectedExit)
+    return { ...evidence, status: 'DIFFERENT', reason: 'both-exits-violate-fixture-expectation' };
   if (command === 'read')
     return { ...evidence, status: node.stdout.equals(legacy.stdout) ? 'MATCH' : 'DIFFERENT',
       reason: node.stdout.equals(legacy.stdout) ? null : 'stdout-bytes' };
   try {
     const a = healthSummary(node.stdout), b = healthSummary(legacy.stdout);
+    const expectedStatus = expectedExit === 0 ? 'healthy' : 'review';
+    if (a.status !== expectedStatus || b.status !== expectedStatus ||
+        (expectedExit === 0 && (a.findings_total !== 0 || b.findings_total !== 0)) ||
+        (expectedExit === 1 && (!a.findings.some(([code]) => code === 'changed-source') ||
+                                !b.findings.some(([code]) => code === 'changed-source'))))
+      return { ...evidence, status: 'DIFFERENT', reason: 'health-fixture-expectation' };
     return { ...evidence, status: JSON.stringify(a) === JSON.stringify(b) ? 'MATCH' : 'DIFFERENT',
       reason: JSON.stringify(a) === JSON.stringify(b) ? null : 'health-semantic-fields' };
   } catch {
