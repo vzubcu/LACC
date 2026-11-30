@@ -170,7 +170,9 @@ export function inventory(root, { bounded = true, maximumFacts = Infinity } = {}
         catch (error) { invalid.push({ code: 'invalid-fact', location, reason: error.message }); }
       } else if (line.trim() && !/^\s*[#>]/.test(line)) unsupported.push({ location });
     }
-    if (facts.length >= maximumFacts) break;
+    // Keep scanning bounded topics after exactly reaching the cap. A later
+    // fact proves that coverage is incomplete; an exact fit does not.
+    if (facts.length >= maximumFacts && skipped > 0) break;
   }
   return { facts, invalid, unsupported, files, skipped, bytes, incomplete: skipped > 0 };
 }

@@ -4,17 +4,16 @@ import fs from 'node:fs';
 import { conflicts, emitLimited, git, gitText, inventory, LIMITS, localPath, utf8, verifySources } from './lacc-core.mjs';
 import { analyzeDependencyImpact } from './lacc-impact.mjs';
 import { normalizeMemoryFindings } from './lacc-findings.mjs';
+import { planVerification } from './lacc-verification-plan.mjs';
 
 const HOT = [
   ['MEMORY_INDEX.md', LIMITS.indexLines, LIMITS.indexBytes],
   ['ACTIVE_STATE.md', LIMITS.stateLines, LIMITS.stateBytes],
 ];
 
-export function sessionCheck(root, { json = false, maxBytes = 8192, deps = false, explain = false, semantic = false, cache = false } = {}) {
+export function sessionCheck(root, { json = false, maxBytes = 8192, deps = false, explain = false, semantic = false, cache = false, query, verifyLimit, sourceLimit } = {}) {
   const inv = inventory(root, { bounded: true, maximumFacts: 1000 });
-  const VERIFY_CAP = 64;
-  const facts = inv.facts.slice(0, VERIFY_CAP);
-  const incomplete = inv.incomplete || inv.facts.length > VERIFY_CAP;
+  const { facts, incomplete, coverage } = planVerification(inv, { query, verifyLimit, sourceLimit });
   const findings = [
     ...inv.invalid.map(x => ({ code: 'invalid-fact', location: x.location })),
     ...inv.unsupported.map(x => ({ code: 'invalid-fact-format', location: x.location })),
@@ -100,6 +99,7 @@ export function sessionCheck(root, { json = false, maxBytes = 8192, deps = false
     scanned_topic_bytes: inv.bytes,
     scanned_topics: inv.files.length,
     scan_incomplete: incomplete,
+    ...(coverage ? { verification: coverage } : {}),
     counts,
     total_findings: findings.length,
     items: findings.slice(0, 30),
