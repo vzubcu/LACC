@@ -111,3 +111,7 @@ Raw traces may contain private source, prompts or secrets; they are not automati
 ### Node session-total comparison candidate (UR-4 M4)
 
 `node <skill_dir>/scripts/lacc.mjs session-totals baseline.jsonl optimized.jsonl --json` reads two explicit bounded JSONL files with the existing session-totals fields. No discovered sessions or estimated counts; quality must pass for any savings claim. Keep the Python comparator until differential and native acceptance. This tool is not real-agent benchmark data.
+
+### Node usage-report candidate
+
+Use `node <skill_dir>/scripts/lacc.mjs usage-report compare baseline.jsonl optimized.jsonl --json`. For capture, use `usage-report capture-api|capture-codex|capture-codex-exec TRACE --task-id ID --pair-id ID --model MODEL --fixture-commit SHA --config-id ID --cache-mode cold|warm --quality passed|failed|unverified` (capture-api also requires `--format openai-responses|openai-chat|anthropic|gemini`). Explicit per-million rates are supported only together; cache-write pricing is refused. Legacy contract and real-agent benchmark acceptance remain unchanged. Node bounds and mixed-cohort rejection are intentional candidate differences.

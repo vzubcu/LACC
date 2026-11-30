@@ -140,3 +140,7 @@ Windows/Linux execution; no pass claim is made here.
 ## UR-4 preview: reported session totals
 
 `node <skill_dir>/scripts/lacc.mjs session-totals baseline.jsonl optimized.jsonl --json` compares matched reported totals only (including unsuccessful or expensive attempts). No token breakdown or cost inferred. Quality blocked returns 1, invalid input returns 2. Python remains available until acceptance.
+
+## UR-4 preview: usage-report
+
+`node <skill_dir>/scripts/lacc.mjs usage-report compare baseline.jsonl optimized.jsonl --json` and the three explicit capture subcommands are available as Node candidates. See the benchmark protocol for identity and quality fields. No auto-discovery, network, or inferred token counts; native and legacy parity pending.

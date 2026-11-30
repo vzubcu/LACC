@@ -153,10 +153,10 @@
       "path": "skills/lean-context-memory/scripts/usage-report.py",
       "runtime": "python",
       "role": "tool",
-      "migration": "missing",
-      "node_command": null,
+      "migration": "candidate-unverified",
+      "node_command": "usage-report",
       "risk": "high",
-      "contract": "Codex/API usage imports, matched token savings and cost accounting"
+      "contract": "Codex/API usage imports, matched token savings and cost accounting; Node candidate with bounded explicit traces, safe integers and stricter cohort grouping; parity pending"
     },
     {
       "path": "skills/lean-context-memory/scripts/usage_providers.py",
