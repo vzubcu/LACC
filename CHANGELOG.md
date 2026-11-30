@@ -1,5 +1,11 @@
 # Changes
 
+## UR-4/M0 — reconciled runtime inventory (unreleased)
+
+- Bring PR #41's static inventory gate and isolated read/health differential probe onto the BF/ML-1 develop baseline.
+- Account for all 18 legacy scripts: 12 candidate mappings (not parity-verified), 4 missing tool replacements, and 2 library reviews. No legacy runtime is removed or changed.
+- Distinguish invocation failures from behavioral differences; do not accept unexpected command failures as matching evidence. Local execution remains pending.
+
 ## ML-1 — task-end reconciliation contract (develop candidate, 2026-11-16)
 
 - Add Node-only, read-only `task-end-review` advisory command for HOT

@@ -8,6 +8,17 @@ This is the **canonical forward-looking roadmap**. `CHANGELOG.md` records shippe
 historical `docs/superpowers/plans/` describe earlier implementation plans, not the current backlog.
 Version labels below are *tentative*; priorities and acceptance criteria matter more than version numbers.
 
+## UR-4/M0 — Legacy runtime inventory (develop; validation pending)
+
+Reconcile PR #41 with the BF migration: all 18 legacy scripts remain present.
+12 script mappings have unverified Node alternatives, 4 tools remain gaps,
+and 2 Python libraries require review. The opt-in read/health differential
+probe compares four disposable fixture cases without changing project memory.
+This is inventory and validation tooling, not proof of runtime equivalence.
+See [the UR-4 contract](docs/architecture/universal-runtime-v4.md).
+Continue M1–M5 from that contract; retain all legacy files until reviewed
+native parity and safety acceptance. No full runtime promotion implied.
+
 ## ML-1 — Task-end Memory Reconciliation (develop implementation; host test pending)
 
 **Problem:** Real Rider Claude Agent usage showed that an agent can discover
