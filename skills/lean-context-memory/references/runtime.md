@@ -144,3 +144,7 @@ Windows/Linux execution; no pass claim is made here.
 ## UR-4 preview: usage-report
 
 `node <skill_dir>/scripts/lacc.mjs usage-report compare baseline.jsonl optimized.jsonl --json` and the three explicit capture subcommands are available as Node candidates. See the benchmark protocol for identity and quality fields. No auto-discovery, network, or inferred token counts; native and legacy parity pending.
+
+## UR-4 preview: reviewed maintenance
+
+`node <skill_dir>/scripts/lacc.mjs memory-maintain compact . --json` previews exact duplicate removal. `memory-maintain revalidate . --topic architecture.md --line N --reviewed --json` previews a reviewed source-backed change. Apply only with explicit `--reviewed --apply --expect DIGEST`; private proposals and transaction journal remain for review. Do not automatically promote or delete facts. Retain legacy Python until native and differential acceptance.
