@@ -1,5 +1,10 @@
 # Changes
 
+## UR-4 M5a — Node-only active runtime (candidate)
+
+- Stop Python detection and automatic AST delegation; exact AST requests fail closed. Retain the legacy exact AST baseline for explicit differential checks.
+- Default consolidated tests run Node-only; `--legacy` explicitly runs historical Python/Bash and differential tests. Preserve source-trust cases independently. No release certification or legacy deletion implied.
+
 ## 2026-11-30 — LACC-02–10 public preview (validation pending)
 
 - Publish the integrated candidates from PRs #57–71 under an explicit owner-authorized exception, followed by local tests of the public main snapshot.

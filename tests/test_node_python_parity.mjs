@@ -160,3 +160,14 @@ test('Node and Python agree on the source-trust contract when Python is availabl
       subject.kind + ' exceeded UTF-8 read budget');
   }
 });
+
+test('legacy exact Python AST remains available for historical differential review', t => {
+  const py = locatePython();
+  if (!py) { t.skip('Optional legacy Python baseline unavailable'); return; }
+  const {dir} = fixture(t);
+  fs.writeFileSync(path.join(dir,'example.py'),'class Example:\n    def run(self):\n        return 1\n');
+  const result = invoke(py.bin,[...py.prefix,'-E','-S','-X','utf8',path.join(scripts,'signatures.py'),'example.py'],dir);
+  assert.match(result.stdout,/Python AST definition starts/);
+  assert.match(result.stdout,/class Example/);
+  assert.match(result.stdout,/def run/);
+});

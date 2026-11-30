@@ -10,10 +10,12 @@ import { parseNodeTestSummary } from './consolidated_reporter.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const flags = process.argv.slice(2);
-const allowed = new Set(['--node-only', '--bash-free', '--installer']);
+const allowed = new Set(['--node-only', '--bash-free', '--installer', '--legacy']);
+const legacy = flags.includes('--legacy');
 if (flags.some(flag => !allowed.has(flag)) ||
-    flags.includes('--node-only') && flags.includes('--bash-free')) {
-  console.error('Usage: node tests/run_consolidated.mjs [--node-only | --bash-free] [--installer]');
+    flags.includes('--node-only') && flags.includes('--bash-free') ||
+    legacy && (flags.includes('--node-only') || flags.includes('--bash-free'))) {
+  console.error('Usage: node tests/run_consolidated.mjs [--node-only | --bash-free | --legacy] [--installer]');
   process.exitCode = 2;
 } else {
   run();
@@ -83,13 +85,15 @@ function run() {
   }
   const output = fs.mkdtempSync(path.join(os.tmpdir(), 'lacc-validation-'));
   const node = commandVersion(process.execPath, ['--version']);
-  const py = flags.includes('--node-only') ? null : pythonCandidate();
+  const py = legacy ? pythonCandidate() : null;
   const baseline = {
     schema: 1, scope: 'one-local-native-host',
     head, branch: git('rev-parse', '--abbrev-ref', 'HEAD'),
     platform: process.platform, arch: process.arch, os_release: os.release(),
     node, git: commandVersion('git', ['--version']),
     python: py?.version ?? null,
+    validation_mode: legacy ? 'legacy-differential' : 'node-only',
+    legacy_check: legacy ? 'UNVERIFIED' : 'NOT_RUN',
     filesystem_case_sensitive: fsCaseSensitive(),
     repo_status_before: 'clean',
     started_at: new Date().toISOString(),
@@ -104,7 +108,7 @@ function run() {
   };
   const suites = fs.readdirSync(path.join(root, 'tests'))
     .filter(name => /^test_[a-z0-9_-]+\.mjs$/i.test(name) &&
-      !(flags.includes('--node-only') && name === 'test_node_python_parity.mjs'))
+      (legacy || name !== 'test_node_python_parity.mjs'))
     .sort((a, b) => a.localeCompare(b, 'en'));
   if (!suites.length) {
     console.error('No Node test suites found. Aborting without a PASS claim.');
@@ -140,17 +144,14 @@ function run() {
   }
   for (const file of suites) executeSuite(file, process.execPath,
     ['--test', '--test-reporter=tap', 'tests/' + file]);
-  if (flags.includes('--node-only')) baseline.suite_results.push({
-    suite: 'test_node_python_parity.mjs', status: 'UNVERIFIED',
-    reason: 'explicit node-only run',
-  });
-  if (py && !flags.includes('--bash-free')) executeSuite('python-unittest', py.bin,
-    [...py.prefix, '-m', 'unittest', 'discover', '-s', 'tests', '-v']);
-  else baseline.suite_results.push({
-    suite: 'python-unittest', status: 'UNVERIFIED',
-    reason: flags.includes('--bash-free') ? 'explicit Bash-free core scope; optional legacy test acceptance outstanding' :
-      flags.includes('--node-only') ? 'explicit node-only run' : 'Python 3.9+ not found',
-  });
+  if (legacy) {
+    if (py) executeSuite('python-unittest', py.bin,
+      [...py.prefix, '-m', 'unittest', 'discover', '-s', 'tests', '-v']);
+    else baseline.suite_results.push({suite:'python-unittest',status:'UNVERIFIED',reason:'explicit legacy run: Python 3.9+ unavailable'});
+    baseline.legacy_check = baseline.suite_results.filter(row =>
+      ['test_node_python_parity.mjs','python-unittest'].includes(row.suite))
+      .every(row => row.status === 'PASS') ? 'PASS' : 'INCOMPLETE_OR_FAIL';
+  }
   if (flags.includes('--installer')) {
     // BF-5 opt-in smoke uses Node only: no Bash/WSL/Python prerequisite.
     // Exit 3 means a missing installer prerequisite, never a PASS.
@@ -158,7 +159,7 @@ function run() {
     baseline.installer_check = baseline.suite_results.at(-1).status;
   }
   baseline.node_core_status = baseline.suite_results
-    .filter(row => row.suite.endsWith('.mjs'))
+    .filter(row => row.suite.endsWith('.mjs') && row.suite !== 'test_node_python_parity.mjs')
     .every(row => row.status === 'PASS') ? 'PASS' : 'INCOMPLETE_OR_FAIL';
   baseline.repo_status_after = git('status', '--porcelain=v1', '--untracked-files=all')
     ? 'DIRTY_AFTER_TESTS' : 'clean';
@@ -182,7 +183,8 @@ function run() {
     'No claim of user delivery or token savings.\n', { mode: 0o600 });
   process.stdout.write('Local report: ' + output + '\n');
   process.stdout.write('Bash-free Node core: ' + baseline.node_core_status + '\n');
-  process.stdout.write('Local suite status: ' + baseline.local_suite_status +
+  process.stdout.write('Legacy differential: ' + baseline.legacy_check + '\n');
+  process.stdout.write('Local suite status (' + baseline.validation_mode + '): ' + baseline.local_suite_status +
     '; overall release gate: UNVERIFIED\n');
   if (baseline.local_suite_status !== 'PASS') process.exitCode = 1;
 }

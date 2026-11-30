@@ -7,8 +7,6 @@ LACC is a skill plus optional local helper tools. Installing its SKILL.md does n
 | Environment | Mode | Allowed guarantees |
 |---|---|---|
 | Node.js 22+ + Git | Node CLI (preferred on Windows) | Initialize, read, search, source-backed health/doctor, sync and reviewed checkpoint stamping |
-| Python 3.9+ + Bash + Git | Legacy Python/Bash | Existing fully featured helpers, including selective revalidation and compact preview/apply |
-| Python 3.9+ + Git but no Bash | Python CLI subset | read, search, health, doctor, context and benchmark tools; shell scripts unavailable |
 | Agent file tools + Git, no Node/Python/Bash | Native agent fallback | Read files, check history and edit instructions manually, mark results unverified until independent checks |
 | No executable Git | Degraded/Unverified | Read memory and search only as *unverified* lower-trust notes; no verified provenance claims or stamping |
 
@@ -38,14 +36,9 @@ Read-only commands: capabilities, read, search, health, doctor and sync (without
 
 **Experimental BF-2a/BF-2b:** the Node CLI now supports `ctx-slice`,
 `reference-scan` (bounded lexical candidates, not a resolved call graph),
-and `signatures` (multi-language heuristics). Exact Python declaration
-starts can be delegated directly to the existing Python 3.9+ stdlib AST
-script **without Bash**; `--require-ast` fails closed when it is
-unavailable. The Node CLI also has transaction preview/apply/recovery
+and `signatures` (multi-language heuristics). Exact Python AST is not available in the Node runtime; `--require-ast` fails closed without probing or invoking Python. The Node CLI also has transaction preview/apply/recovery
 functions for the separately documented canonical memory workflow.
-The older Python `memory-maintain.py compact/revalidate` operations and
-detailed benchmark import adapters are **not** claimed as migrated.
-Keep legacy helpers available where their semantic contract differs;
+Node candidates now cover reviewed maintenance and detailed benchmark imports. Historical Python/Bash files remain for explicit differential validation, not active runtime use;
 no native Windows/Linux/macOS release validation has been completed
 for the stacked feature branches. See
 [BF migration contract](../../../docs/BASH_FREE_RUNTIME_MIGRATION.md).
@@ -60,7 +53,7 @@ Use the host's available file read/search/edit and Git tools when available. Man
 node --test tests/test_node_runtime.mjs
 ```
 
-Node tests create isolated temporary Git repositories and do not require Bash or Python. Windows and Linux parity should be validated on a real Windows workstation and at least one Linux runtime. No GitHub Actions workflows or runners are added. See also the existing Python suite for regression parity. Results from helper tests cannot establish token savings.
+Node-only consolidated validation is the default (`node tests/run_consolidated.mjs`); use `--installer` for opt-in installation or `--legacy` for the separate historical differential gate. Node tests create isolated temporary Git repositories and do not require Bash or Python. Windows and Linux parity should be validated on a real Windows workstation and at least one Linux runtime. No GitHub Actions workflows or runners are added. See also the existing Python suite for regression parity. Results from helper tests cannot establish token savings.
 
 ## Develop preview: RD-4 optional JS/TS alias and private parser cache
 
