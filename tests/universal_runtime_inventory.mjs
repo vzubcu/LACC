@@ -47,7 +47,9 @@ export function validateUniversalRuntimeInventory(root, data) {
   const cli = fs.readFileSync(path.join(scripts, 'lacc.mjs'), 'utf8');
   for (const entry of data.legacy.filter(row => row.migration === 'candidate-unverified')) {
     // This proves a CLI dispatch exists, not semantic parity with its predecessor.
-    const earlyDispatch = entry.node_command === 'ctx-slice'
+    const earlyDispatch = entry.node_command === 'context-pressure'
+      ? cli.includes("process.argv[2] === 'context-pressure'")
+      : entry.node_command === 'ctx-slice'
       ? cli.includes("['ctx-slice', 'context-slice'].includes(process.argv[2])")
       : ['reference-scan', 'signatures'].includes(entry.node_command) &&
         cli.includes("['reference-scan', 'signatures'].includes(process.argv[2])");

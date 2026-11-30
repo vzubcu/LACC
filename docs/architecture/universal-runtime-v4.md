@@ -112,3 +112,7 @@ No optional external compiler may be silently installed or executed.
   rehearsed rollback and owner approval.
 - Until then the user-facing project remains LACC v3.2,
   with UR-4 strictly experimental.
+
+## UR-4 M3 context-pressure candidate
+
+Node `context-pressure` is authored with explicit measurements or explicit Codex JSONL input, bounded at 64 MiB / 1 MiB per line / 100000 records, safe integer counts, no auto-compaction, no trace discovery. This changes the current inventory to 13 unverified candidates and 3 gaps (historical M0 counts above remain historical). Python is retained; precise parity including rounding, bounds, native dispatch and host behavior remains pending. The Node trace limits and safe-integer range intentionally reject inputs the legacy tool may accept.
