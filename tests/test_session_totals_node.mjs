@@ -48,3 +48,11 @@ test('explicit file CLI returns 0 for comparable and 1 for quality blocked',asyn
     assert.equal(code,expected,err);assert.equal(JSON.parse(out).savings_pct,q?20:null);
   }
 });
+
+test('cross-pair session reuse and mixed model cohorts cannot claim savings',async()=>{
+  const left=await read([row('a',100),row('b',200,{pair_id:'2'})]);
+  const reused=await read([row('c',80),row('a',120,{pair_id:'2'})]);
+  assert.throws(()=>compareRuns(left,reused),/reused/);
+  const mixed=await read([row('c',80),row('d',120,{pair_id:'2',model:'different'})]);
+  assert.throws(()=>compareRuns(left,mixed),/mixed model/);
+});

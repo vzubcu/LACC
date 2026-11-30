@@ -141,3 +141,12 @@ test('unsafe destinations, oversize HOT proposal and symlink are refused', t => 
   assert.equal(cliRun(p.dir, 'canonical-preview', '--file', p.target,
     '--content-file', contentFile).status, 2);
 });
+
+test('canonical CAS respects shared transaction lock without stealing it',t=>{
+  const p=fixture(t),plan=preview(p);
+  const lock=path.join(p.dir,'memory/.lacc-locks/migration-transaction.lock');
+  fs.mkdirSync(lock,{recursive:true});
+  assert.equal(apply(p,plan.result.expect,'--reviewed').status,2);
+  assert.ok(fs.existsSync(lock));
+  assert.deepEqual(fs.readFileSync(path.join(p.dir,p.target)),p.original);
+});

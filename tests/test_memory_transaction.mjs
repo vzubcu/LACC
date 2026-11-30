@@ -5,6 +5,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { transactionApply, transactionInspect } from '../skills/lean-context-memory/scripts/lacc-transaction.mjs';
+import { verifySources } from '../skills/lean-context-memory/scripts/lacc-core.mjs';
+import { createHash } from 'node:crypto';
 const cli = path.resolve(path.dirname(fileURLToPath(import.meta.url)),
   '../skills/lean-context-memory/scripts/lacc.mjs');
 function exec(bin, args, dir) {
@@ -102,4 +105,34 @@ test('unknown external edits block recover and invalid plan paths are refused', 
   fs.writeFileSync(path.join(p.dir, p.plan), JSON.stringify({ schema: 1,
     files: [{ target: '../outside.md', proposal: '.lacc-proposals/architecture.md' }] }));
   assert.equal(preview(p).code, 2);
+});
+
+test('source drift after first replacement rolls back every canonical file and preserves source edits', t=>{
+  const p=fixture(t), plan=preview(p);
+  assert.equal(plan.code,0,plan.stderr);
+  const revision=git(p.dir,'rev-parse','HEAD');
+  let checks=0;
+  const fact={location:'fixture',revision,sources:['app.txt']};
+  assert.throws(()=>transactionApply(p.dir,{plan:p.plan,expect:plan.payload.expect,reviewed:true,
+    validateEvidence:()=>{
+      checks++;
+      if(checks===3) {
+        assert.notDeepEqual(fs.readFileSync(path.join(p.dir,p.paths[0])),p.before[0]);
+        fs.writeFileSync(path.join(p.dir,'app.txt'),'external source edit\n');
+      }
+      const findings=verifySources(p.dir,[fact]).get(fact.location);
+      if(findings?.length) throw Error('source evidence changed');
+    }}),/aborted and rolled back: source evidence changed/);
+  assert.equal(checks,3);
+  p.paths.forEach((name,i)=>assert.deepEqual(fs.readFileSync(path.join(p.dir,name)),p.before[i]));
+  assert.equal(fs.readFileSync(path.join(p.dir,'app.txt'),'utf8'),'external source edit\n');
+  assert.equal(transactionInspect(p.dir,plan.payload.expect).status,'recovered');
+});
+test('transaction refuses an existing canonical per-target lock',t=>{
+  const p=fixture(t), plan=preview(p);
+  const lock=path.join(p.dir,'memory/.lacc-locks',createHash('sha256').update(p.paths[0]).digest('hex')+'.lock');
+  fs.mkdirSync(lock,{recursive:true});
+  assert.equal(apply(p,plan.payload.expect,'--reviewed').code,2);
+  assert.ok(fs.existsSync(lock));
+  p.paths.forEach((name,i)=>assert.deepEqual(fs.readFileSync(path.join(p.dir,name)),p.before[i]));
 });

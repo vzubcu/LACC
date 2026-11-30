@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { git, gitText, localPath, privateStore, LIMITS } from './lacc-core.mjs';
+import { writeWithMode } from './lacc-file-mode.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const HEX = /^[a-f0-9]{64}$/, SHA40 = /^[a-f0-9]{40}$/;
@@ -102,7 +103,7 @@ export function transactionPreview(root, opts) {
   return { status: 'preview', ...prepare(root, opts), reviewed: false,
     note: 'Read-only. Review complete diff, provenance and current source; token binds all canonical and proposal bytes.' };
 }
-function locked(root, callback) {
+export function withCanonicalWriteLock(root, callback) {
   privateStore(root, 'memory/.lacc-locks');
   const file = localPath(root, LOCK);
   try { fs.mkdirSync(file); }
@@ -110,7 +111,14 @@ function locked(root, callback) {
     if (err.code === 'EEXIST') throw Error('migration lock held; investigate, do not steal');
     throw err;
   }
-  try { return callback(); } finally { fs.rmdirSync(file); }
+  try {
+    // Existing per-target locks (including a stale lock from an older client)
+    // must not be stolen. Updated CAS and transaction writers share this lock.
+    const locks=fs.readdirSync(path.dirname(file));
+    if(locks.some(name=>/^[a-f0-9]{64}\.lock$/.test(name)))
+      throw Error('canonical file locked by another writer; investigate, do not steal');
+    return callback();
+  } finally { fs.rmdirSync(file); }
 }
 function save(root, file, object) {
   const dest = localPath(root, file), temp = localPath(root, file + '.tmp-' + randomUUID());
@@ -124,7 +132,7 @@ function replace(root, name, bytes, mode, expected) {
   if (read(root, name).digest !== expected) throw Error('canonical target changed: ' + name);
   const temp = localPath(root, name + '.lacc-' + randomUUID() + '.tmp');
   try {
-    fs.writeFileSync(temp, bytes, { flag: 'wx', mode });
+    writeWithMode(temp, bytes, mode);
     if (read(root, name).digest !== expected) throw Error('noncooperating writer changed: ' + name);
     fs.renameSync(temp, file);
   } finally { if (fs.existsSync(temp)) fs.unlinkSync(temp); }
@@ -174,7 +182,7 @@ function recoverLocked(root, id, states) {
 export function transactionApply(root, { plan, snapshot, expect, reviewed, validateEvidence = null } = {}) {
   if (!reviewed || !HEX.test(expect ?? ''))
     throw Error('apply requires --reviewed and exact --expect');
-  return locked(root, () => {
+  return withCanonicalWriteLock(root, () => {
     validateEvidence?.();
     const info = prepare(root, { plan, snapshot });
     if (info.expect !== expect) throw Error('stale preview; no changes made');
@@ -189,7 +197,7 @@ export function transactionApply(root, { plan, snapshot, expect, reviewed, valid
       if (current.digest !== row.before) throw Error('canonical drift before backup');
       const dest = localPath(root, base + '/before/' + row.target);
       fs.mkdirSync(path.dirname(dest), { recursive: true });
-      fs.writeFileSync(dest, current.bytes, { flag: 'wx', mode: current.mode });
+      writeWithMode(dest, current.bytes, current.mode);
       if (read(root, base + '/before/' + row.target).digest !== row.before)
         throw Error('rollback copy mismatch');
     }
@@ -231,5 +239,5 @@ export function transactionInspect(root, id) {
 }
 export function transactionRecover(root, { id, reviewed } = {}) {
   if (!reviewed) throw Error('recovery requires --reviewed');
-  return locked(root, () => recoverLocked(root, id, ['prepared','applying','recovering','recovered']));
+  return withCanonicalWriteLock(root, () => recoverLocked(root, id, ['prepared','applying','recovering','recovered']));
 }

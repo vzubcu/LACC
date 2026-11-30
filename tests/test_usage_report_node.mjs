@@ -50,3 +50,20 @@ test('cache-write costs are not priced with unsupported rates',async()=>{
   const left=await loadUsageRuns(stream([run({...usage(),cache_write_input_tokens:5})]));
   assert.throws(()=>compareUsage(left,left,[1,0.5,2]),/cache-write/);
 });
+
+test('zero token denominators remain null and cost can rise despite fewer tokens',async()=>{
+  const zero=await loadUsageRuns(stream([run(usage(0,0,0))]));
+  assert.equal(compareUsage(zero,zero).savings_pct.total_tokens,null);
+  const baseline=await loadUsageRuns(stream([run(usage(1000,50,100))]));
+  const optimized=await loadUsageRuns(stream([run(usage(700,250,100))]));
+  const result=compareUsage(baseline,optimized,[2,0.2,8]);
+  assert.ok(result.savings_pct.total_tokens>0);
+  assert.ok(result.savings_pct.estimated_cost<0);
+});
+test('terminal incomplete and refusal responses count reported usage without double-counting reasoning',()=>{
+  const incomplete={...response(),status:'incomplete',usage:{...response().usage,output_tokens_details:{reasoning_tokens:8}}};
+  const actual=normalizeResponse('openai-responses',incomplete);
+  assert.equal(actual.usage.output_tokens,20);assert.equal(actual.usage.total_tokens,120);
+  const blocked={responseId:'blocked',modelVersion:'pinned',promptFeedback:{blockReason:'SAFETY'},usageMetadata:{promptTokenCount:10,totalTokenCount:10}};
+  assert.equal(normalizeResponse('gemini',blocked).usage.total_tokens,10);
+});
