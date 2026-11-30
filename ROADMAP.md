@@ -16,7 +16,7 @@ This is the canonical forward plan. The [previous detailed roadmap at its exact 
 | LACC-06 | Intelligent retrieval (06a optional BM25 candidate authored) | 05 | Labeled retrieval study, lexical baseline, no trust regression, optional semantic candidates |
 | LACC-07 | Benchmark engine (07a retrieval evaluator and Node usage tools authored) | 04–06 | Complete paired usage and independent quality evidence; publish limitations and negative results |
 | LACC-08 | Continuous learning (08a candidate/review store authored) | 05–07 | ML-1 acceptance, reviewed candidate promotion, contradiction correction, dedup and rollback |
-| LACC-09 | Multi-agent coordination | 08 | Cooperative CAS/handoffs, task ownership, crash recovery, conflict disclosure |
+| LACC-09 | Multi-agent coordination (09a advisory task ownership authored) | 08 | Cooperative CAS/handoffs, task ownership, crash recovery, conflict disclosure |
 | LACC-10 | Skill ecosystem | 04, 05, 08–09 | Independent skill installation and versioned optional integration; no mandatory service |
 
 All rows are planned until implementation and acceptance are recorded separately. Collect performance baseline evidence before LACC-02 and begin the real-host A/B pilot as soon as feasible; do not wait for LACC-07 to design it. LACC-04 comprises multiple small PRs, not a single rewrite. Tentative release families: stability 3.3, universal runtime 4.0, context/retrieval 4.1, learning 4.2, coordination 4.3, ecosystem 5.0; never assign a version just because code is merged.
