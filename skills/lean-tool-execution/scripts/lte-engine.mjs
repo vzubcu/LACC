@@ -2,6 +2,7 @@
 import {createHash} from 'node:crypto';
 import {exactObject,fail,LteError} from './lte-json.mjs';
 import {verifyCatalogSnapshot} from './lte-catalog.mjs';
+import {constraintKeys,validateConstraints,matchesConstraints} from './lte-constraints.mjs';
 const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const size=v=>Buffer.byteLength(JSON.stringify(v),'utf8');
 const safeKey=v=>typeof v==='string'&&/^[A-Za-z_][A-Za-z0-9_-]{0,63}$/.test(v)&&!['__proto__','constructor','prototype'].includes(v);
@@ -22,8 +23,9 @@ export function validatePolicy(p,catalog){
 // Deliberately limited JSON Schema subset. Reject unsupported keywords, even on absent fields.
 export function checkSchema(s,depth=0){
  if(!record(s)||depth>12||!['object','array','string','integer','number','boolean','null'].includes(s.type))fail('unsupported schema');
- const common=['type','description','enum']; const allowed=[...common,...(s.type==='object'?['properties','required','additionalProperties']:s.type==='array'?['items']:[])];
+ const common=['type','description','enum']; const allowed=[...common,...constraintKeys(s.type),...(s.type==='object'?['properties','required','additionalProperties']:s.type==='array'?['items']:[])];
  if(Object.keys(s).some(k=>!allowed.includes(k))||Object.hasOwn(s,'description')&&typeof s.description!=='string'||Object.hasOwn(s,'enum')&&(!Array.isArray(s.enum)||!s.enum.length||s.enum.length>64||s.enum.some(v=>!scalar(v))))fail('unsupported schema keyword');
+ try{validateConstraints(s);}catch{fail('invalid schema constraints');}
  if(s.type==='object'){
   if(!record(s.properties??{})||s.additionalProperties!==false||!distinct(s.required??[],safeKey,128)||Object.keys(s.properties??{}).length>128||(s.required??[]).some(k=>!Object.hasOwn(s.properties??{},k)))fail('closed object schema required');
   for(const [k,v] of Object.entries(s.properties??{})){if(!safeKey(k))fail('unsafe schema property');checkSchema(v,depth+1);}
@@ -34,7 +36,7 @@ export function checkValue(s,v){
  switch(s.type){case 'object':ok=record(v)&&(s.required??[]).every(k=>Object.hasOwn(v,k))&&Object.keys(v).every(k=>Object.hasOwn(s.properties??{},k));if(ok)for(const [k,x] of Object.entries(v))checkValue(s.properties[k],x);break;
  case 'array':ok=Array.isArray(v)&&v.length<=10000;if(ok)for(const x of v)checkValue(s.items,x);break;
  case 'null':ok=v===null;break;case 'integer':ok=Number.isSafeInteger(v);break;case 'number':ok=typeof v==='number'&&Number.isFinite(v);break;default:ok=typeof v===s.type;}
- if(!ok||s.enum&&!s.enum.some(x=>Object.is(x,v)))fail('value does not match supported schema');
+ if(!ok||!matchesConstraints(s,v)||s.enum&&!s.enum.some(x=>Object.is(x,v)))fail('value does not match supported schema');
 }
 const reference=r=>exactObject(r,['step','path'])&&id(r.step)&&Array.isArray(r.path)&&r.path.length<=8&&r.path.every(safeKey);
 const stepKeys={call:['tool','schemaDigest','args'],filter:['input','field','equals'],project:['input','fields'],count:['input'],take:['input','limit'],sort:['input','field','direction'],join:['left','right','leftKey','rightKey','rightFields'],groupCount:['input','field']};

@@ -26,3 +26,7 @@ The byte benchmark uses synthetic data and correct output oracle, not an LLM ben
 ## LTE-06b evidence
 
 Nine isolated SDK bridge tests passed on Linux Node 22.16.0 (mock SDKs). Previous 51-test evidence is historical; the full suite at the new SHA has not run. Catalog capture regression and actual SDK v1 in-memory smoke are authored, not executed. See [bridge contract](../../skills/lean-tool-execution/references/sdk-bridge.md). No changes to memory runtime or hosted validation. Real writes and sandbox remain disabled.
+
+## Enterprise foundation
+
+LTE-14/15/18/19/21 candidates: seven isolated library tests passed on Node 22.16.0; engine and CLI integration not executed. Persistent simulation is not a live approval journal; fixture cache is not a live cache; adaptive advice is not a scheduler. Actual SDK validation, dynamic/conditional calls, parallel live reads, advanced privacy, real sandbox, native and full-suite acceptance remain pending. See skill references/enterprise-foundation.md.
