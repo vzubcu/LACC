@@ -10,7 +10,7 @@
 
 Null storage caps mean unlimited topic storage on disk. Positive integer caps are opt-in;
 legacy numeric caps remain enforced. load_bytes must be at least 512 and limits each
-memory-read.py response, including path headers and notices. Override a read with a smaller
+read response, including path headers and notices. Override a read with a smaller
 `--max-bytes`. Store large topics in separate domains and read selected ranges if truncated.
 The index is capped at 60 lines/4096 UTF-8 bytes, and the checkpoint at
 30 lines/2048 UTF-8 bytes. The default hot read prioritizes the checkpoint.
@@ -46,13 +46,13 @@ Inspect the source diff and run the relevant semantic checks first. This command
 acknowledgement of that review; it does not perform the review or run application tests:
 
 ```bash
-python3 <skill_dir>/scripts/memory-maintain.py revalidate . --topic architecture.md --line 5 --line 8 --reviewed
+node <skill_dir>/scripts/lacc.mjs memory-maintain revalidate . --topic architecture.md --line 5 --line 8 --reviewed
 ```
 
-The preview prints a diff and a `Plan: DIGEST`. Apply the same selection with:
+The Node preview reports affected locations and `Plan: DIGEST`; inspect the proposed changes and current source independently. Apply the same selection with:
 
 ```bash
-python3 <skill_dir>/scripts/memory-maintain.py revalidate . --topic architecture.md --line 5 --line 8 --reviewed --apply --expect DIGEST
+node <skill_dir>/scripts/lacc.mjs memory-maintain revalidate . --topic architecture.md --line 5 --line 8 --reviewed --apply --expect DIGEST
 ```
 
 Only selected fact bullets are changed, their source files must be tracked and clean against HEAD,
@@ -62,12 +62,12 @@ Unreviewed facts keep their old commit and pending state; do not acknowledge the
 
 ## Conversation context vs persisted-memory compaction
 
-These are different operations. `context-pressure.py` observes host-reported request input and
+These are different operations. `context-pressure` observes host-reported request input and
 recommends when to prepare for a host-native conversation compact. It never invokes that command.
 Before compacting the conversation, refresh `memory/ACTIVE_STATE.md` with the current goal,
 decisions, unresolved checks and next step; after compaction, reload the hot memory selection.
 
-`memory-maintain.py compact` only removes exact duplicate persisted fact records with identical
+`memory-maintain compact` only removes exact duplicate persisted fact records with identical
 evidence/state. It does not reduce the host conversation directly and must not be used as a substitute
 for a context checkpoint. If exact usage or the model context window is unavailable, do not estimate a
 pressure percentage from bytes, line counts or memory file size.
@@ -75,8 +75,8 @@ pressure percentage from bytes, line counts or memory file size.
 ## Compact without losing evidence
 
 ```bash
-python3 <skill_dir>/scripts/memory-maintain.py compact . --dry-run
-python3 <skill_dir>/scripts/memory-maintain.py compact . --apply --expect DIGEST
+node <skill_dir>/scripts/lacc.mjs memory-maintain compact . --dry-run
+node <skill_dir>/scripts/lacc.mjs memory-maintain compact . --reviewed --apply --expect DIGEST
 ```
 
 The mechanical operation removes only exact duplicate fact records within each topic, with identical
@@ -93,8 +93,7 @@ load an archive back into context. Run health and relevant tests before stamping
 
 ## Develop preview — lossless migration diagnostics and backup
 
-Existing `memory-maintain.py` transactions still perform selected semantic
-revalidation/compaction with explicit approval. The Node CLI now also offers
+Node `memory-maintain` is a reviewed candidate for selected revalidation/compaction, not semantic proof. The Node CLI now also offers
 a **separate, backup-only migration preparation**:
 
 ```powershell

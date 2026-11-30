@@ -196,33 +196,18 @@ test('Python fallback never pretends to have AST coverage', t => {
     '--no-python', '--require-ast');
   assert.equal(strict.status, 2);
 });
-test('optional genuine Python AST remains exact for nested declarations', t => {
+test('default Python declaration scan never delegates; exact AST fails closed', t => {
   const root = fixture(t);
   write(root, 'example.py', 'class Example:\n    def run(self):\n        return 1\n');
-  const candidates = process.env.LACC_PYTHON
-    ? [[process.env.LACC_PYTHON, []]]
-    : process.platform === 'win32'
-      ? [['py', ['-3']], ['python', []], ['python3', []]]
-      : [['python3', []], ['python', []]];
-  const py = candidates.find(([bin, prefix]) => {
-    const r = spawnSync(bin, [...prefix, '--version'],
-      { encoding: 'utf8', windowsHide: true, timeout: 3000 });
-    const match = (r.stdout || r.stderr || '').match(/Python (\d+)\.(\d+)/);
-    return !r.error && r.status === 0 && match &&
-      (Number(match[1]) > 3 || Number(match[1]) === 3 &&
-        Number(match[2]) >= 9);
-  });
-  if (!py) {
-    const absent = run(root, 'signatures', 'example.py', '--require-ast');
-    assert.equal(absent.status, 2, absent.stderr);
-    assert.match(absent.stderr, /AST is unavailable/);
-    return;
-  }
-  const result = run(root, 'signatures', 'example.py', '--require-ast');
+  const result = run(root, 'signatures', 'example.py');
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /Python AST definition starts/);
-  assert.match(result.stdout, /class Example/);
-  assert.match(result.stdout, /def run/);
+  assert.match(result.stdout, /Heuristic Python declarations; AST unavailable/);
+  assert.match(result.stdout, /1: class Example/);
+  assert.match(result.stdout, /2: def run/);
+  const strict = run(root, 'signatures', 'example.py', '--require-ast');
+  assert.equal(strict.status, 2);
+  assert.equal(strict.stdout, '');
+  assert.match(strict.stderr, /AST is unavailable/);
 });
 test('signatures reject unsafe and oversized inputs without false completeness', t => {
   const root = fixture(t);

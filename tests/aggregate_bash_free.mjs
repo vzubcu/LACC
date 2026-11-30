@@ -48,7 +48,8 @@ function inspect(file, platform, legacy) {
       throw Error('invalid or repeated suite results');
     nameSet.add(suite.suite);
   }
-  for (const name of expected) {
+  const required = !legacy && data.validation_mode === 'node-only' ? expected.filter(name => name !== 'test_node_python_parity.mjs') : expected;
+  for (const name of required) {
     const s = suites.find(x => x.suite === name);
     if (!s || s.status !== 'PASS' || s.exit_code !== 0 ||
         !Number.isSafeInteger(s.tests) || s.tests < 1 ||
@@ -62,7 +63,9 @@ function inspect(file, platform, legacy) {
     if (data.installer_check !== 'PASS')
       throw Error('BF-5 installer smoke not confirmed');
     const py = suites.find(x => x.suite === 'python-unittest');
-    if (!py || !['UNVERIFIED', 'PASS'].includes(py.status))
+    if (data.validation_mode === 'node-only') {
+      if (data.legacy_check !== 'NOT_RUN' || py || suites.some(x=>x.suite==='test_node_python_parity.mjs')) throw Error('inconsistent Node-only legacy scope');
+    } else if (!py || !['UNVERIFIED', 'PASS'].includes(py.status))
       throw Error('missing honest Python legacy status');
   } else {
     const py = suites.find(x => x.suite === 'python-unittest');

@@ -1,10 +1,8 @@
 #!/usr/bin/env node
-// BF-2b: Bash-free declaration candidates. Python AST is delegated to the
-// existing safe stdlib Python parser when available; otherwise Python syntax
-// precision is explicitly unavailable, never silently called an AST.
+// Node-only declaration candidates. Exact Python AST is unavailable;
+// strict callers fail closed rather than invoking another runtime.
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const DEC = new TextDecoder('utf-8', { fatal: true });
@@ -52,23 +50,6 @@ function safeFile(root, file) {
     throw Error('file exceeds 1 MiB; inspect targeted ranges');
   return resolved;
 }
-function pythonRuntime(cwd) {
-  const commands = process.env.LACC_PYTHON
-    ? [[process.env.LACC_PYTHON, []]]
-    : process.platform === 'win32'
-      ? [['py', ['-3']], ['python', []], ['python3', []]]
-      : [['python3', []], ['python', []]];
-  for (const [bin, prefix] of commands) {
-    const result = spawnSync(bin, [...prefix, '--version'], {
-      cwd, encoding: 'utf8', timeout: 3000, windowsHide: true,
-    });
-    const version = (result.stdout || result.stderr || '').match(/Python (\d+)\.(\d+)/);
-    if (!result.error && result.status === 0 && version &&
-        (Number(version[1]) > 3 || Number(version[1]) === 3 && Number(version[2]) >= 9))
-      return { bin, prefix };
-  }
-  return null;
-}
 function formatHeuristic(bytes, file, opts, pythonFallback) {
   const source = DEC.decode(bytes);
   const lines = source.split(/\r\n|\r|\n/);
@@ -97,7 +78,7 @@ export function signatures(argv, { cwd = process.cwd(),
   catch (e) { stderr.write('ERROR: ' + e.message + '\n'); return 2; }
   if (opts.help) {
     stdout.write('Usage: signatures <file> [--limit N] [--max-bytes N] [--require-ast] [--no-python]\n' +
-      'Python AST uses optional Python 3.9+ without Bash. Without Python, output is explicitly heuristic.\n');
+      'Node-only declaration candidates. Exact Python AST is unavailable; --require-ast fails closed.\n');
     return 0;
   }
   try {
@@ -106,31 +87,7 @@ export function signatures(argv, { cwd = process.cwd(),
     const isPython = path.extname(abs).toLowerCase() === '.py';
     if (opts.requireAst && !isPython) throw Error('--require-ast accepts Python files only');
     const bytes = fs.readFileSync(abs);
-    if (isPython && !opts.noPython) {
-      const py = pythonRuntime(root);
-      if (py) {
-        // stdlib ast.parse only; don't import or execute the inspected project.
-        const script = path.join(path.dirname(fileURLToPath(import.meta.url)), 'signatures.py');
-        const result = spawnSync(py.bin, [...py.prefix, '-E', '-S', '-X', 'utf8', script, opts.file,
-          '--limit', String(opts.limit), '--max-bytes', String(opts.maxBytes)], {
-          cwd: root, encoding: 'utf8', windowsHide: true, timeout: 15000,
-          maxBuffer: 2 * 1024 * 1024,
-          env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1',
-            PYTHONNOUSERSITE: '1' },
-        });
-        if (result.error) throw Error('Python AST failed: ' + result.error.message);
-        if (result.status !== 0) {
-          stderr.write('ERROR: Python AST validation failed: ' +
-            String(result.stderr || 'unknown error').slice(0, 512) + '\n');
-          return 2;
-        }
-        if (utf8(result.stdout) > opts.maxBytes)
-          throw Error('Python AST output exceeded max-bytes');
-        stdout.write(result.stdout);
-        return 0;
-      }
-    }
-    if (opts.requireAst) throw Error('Python 3.9+ AST is unavailable');
+    if (opts.requireAst) throw Error('Python AST is unavailable in the Node-only runtime');
     stdout.write(formatHeuristic(bytes, abs, opts, isPython));
     return 0;
   } catch (e) {
