@@ -1,5 +1,9 @@
 # Release and validation
 
+## Develop candidate — UR-4 M5d
+
+PRs #75–77 isolated the active Node runtime and added reviewed-write safety. The M5d candidate adds Node-only native report aggregation. Four isolated tests of this aggregator passed on Linux container Node 22.16.0 (synthetic reports, not native acceptance). The full integrated regression and installer reports are still required on the actual clean candidate SHA. The historical archive, legacy workflow and retirement ledger remain; main unchanged.
+
 ## Develop candidate — UR-4 M5b
 
 The public main preview is unchanged. Develop isolates the 18 original legacy files outside the installed skill; archive blob IDs are recorded in the inventory. New Node regression fixtures and installer assertions are authored, with full local/native validation pending. Historical `--legacy` remains opt-in and exact AST is not available in the active runtime. Final archive retirement and test parity remain open.
