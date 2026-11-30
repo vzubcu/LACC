@@ -1,4 +1,4 @@
-# ML-1 — Task-end memory reconciliation (develop preview)
+# ML-1 — Task-end memory reconciliation (validation pending)
 
 **Scope:** Instructions plus a read-only Node.js inventory. LACC cannot
 observe an agent's hidden reasoning or tool stream, infer novel facts from code
@@ -80,6 +80,6 @@ writes; (5) revalidates the result. Repeat with a user request forbidding
 edits and ensure *no* memory file changes. Use actual session usage counters
 for cost comparisons; the command doesn't measure tokens.
 
-The ML-1 helper is a **candidate on develop**, not proof that automatic
+The ML-1 helper is available in the integrated distribution, not proof that automatic
 agent learning has been achieved across all hosts. No macOS host acceptance
 has been claimed.

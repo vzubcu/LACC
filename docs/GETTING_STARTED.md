@@ -28,7 +28,7 @@ Then ask the agent:
 Initialization prepares the memory structure and instruction bridges. It does
 not automatically analyze the codebase or certify that memory is complete.
 
-**Prefer the experimental build?** Deliberately install a reviewed
+**Prefer a development snapshot?** Deliberately install a reviewed
 [`develop` snapshot](https://github.com/vzubcu/LACC/tree/develop) instead of the
 default branch, and pin a reviewed commit for reproducible testing. The following command selects the moving preview branch:
 
@@ -36,7 +36,7 @@ default branch, and pin a reviewed commit for reproducible testing. The followin
 npx skills add https://github.com/vzubcu/LACC/tree/develop --skill lean-context-memory
 ```
 
-Preview features are not part of the public `main` contract until promoted.
+The current integrated runtime is already on `main`; use `develop` for subsequent work in progress. Check [release status](RELEASE_STATUS.md) for outstanding validation.
 See the [installer commands reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md).
 
 ## Agent and runtime support
@@ -51,22 +51,24 @@ See the [installer commands reference](https://github.com/vercel-labs/skills/blo
 Windows, Linux and macOS (Intel and Apple Silicon) are target platforms.
 Installation and generated bridges do not prove full host-specific behavior.
 See [runtime capabilities](../skills/lean-context-memory/references/runtime.md)
-and the [native acceptance matrix on develop](https://github.com/vzubcu/LACC/blob/develop/docs/BASH_FREE_ACCEPTANCE_MATRIX.md).
+and the [native acceptance matrix](BASH_FREE_ACCEPTANCE_MATRIX.md).
 
 ### Local CLI
 
 Replace `<skill_dir>` with the installed skill directory (or
 `skills/lean-context-memory` in a repository clone). These core commands
-are available on the public v3.2 line:
+are available in the public v3.2 distribution:
 
 ```powershell
 node <skill_dir>/scripts/lacc.mjs capabilities
 node <skill_dir>/scripts/lacc.mjs init . --agent claude
+node <skill_dir>/scripts/lacc.mjs session-check . --json
 node <skill_dir>/scripts/lacc.mjs sync .
 node <skill_dir>/scripts/lacc.mjs read .
 node <skill_dir>/scripts/lacc.mjs search . --query "notification delivery" --json
 node <skill_dir>/scripts/lacc.mjs health . --json
 node <skill_dir>/scripts/lacc.mjs doctor . --json
+node <skill_dir>/scripts/lacc.mjs task-end-review . --json
 ```
 
 There is no standalone published `npx lacc` package. Use the bundled script.

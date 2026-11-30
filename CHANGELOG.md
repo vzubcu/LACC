@@ -1,5 +1,11 @@
 # Changes
 
+## 2026-11-30 — integrated public distribution (validation pending)
+
+- Synchronize the entire develop implementation to the default main branch under explicit owner approval, including the BF runtime, RD/CR diagnostics, memory transactions/handoffs, ML-1 and UR-4/M0 tooling.
+- Preserve legacy Bash/Python entrypoints, public documentation, community assets and history. The skill remains v3.2; no certified v4 release or usage-savings claim.
+- Record the incomplete acceptance evidence and rollback reference in [release status](docs/RELEASE_STATUS.md). The original full validation gate remains open. Historical sections below retain their original implementation-time status.
+
 ## UR-4/M0 — reconciled runtime inventory (unreleased)
 
 - Bring PR #41's static inventory gate and isolated read/health differential probe onto the BF/ML-1 develop baseline.

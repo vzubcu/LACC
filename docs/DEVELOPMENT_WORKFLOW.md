@@ -2,8 +2,9 @@
 
 LACC uses two long-lived branches:
 
-- **main** — last promoted, validated release candidate for skill consumers. Do not
-  merge unvalidated feature branches directly into main.
+- **main** — public distribution branch for skill consumers. Normally promote
+  only after validation; consult [release status](RELEASE_STATUS.md) for any
+  explicitly owner-authorized distribution with outstanding checks.
 - **develop** — integration branch for implementations awaiting the planned
   acceptance and regression test phase. **Code in develop is experimental.**
 
@@ -36,7 +37,7 @@ results for:
 - security checks: symlinks, path traversal, non-UTF8, untrusted memories,
   secrets, unexpected file mutation and truncated/incomplete scans.
 
-An acceptance failure blocks promotion until fixed. No test pass is inferred
+An acceptance failure normally blocks promotion until fixed. No test pass is inferred
 from authored test code; record actual commands, exit statuses, count of
 skips/fails, OS and tool versions.
 
@@ -45,6 +46,15 @@ Only after the validation record is complete open a PR
 approval. If the current `main` already contains a formerly merged untested
 change, preserve history and validate it during the same gate rather than
 rewriting the branch. Tag/version a release only after promotion.
+
+## Recorded exception: 2026-11-30
+
+The owner explicitly authorized publishing the integrated develop snapshot to
+main before full acceptance, with regressions handled through follow-up issues.
+This is a one-time distribution exception, not a passed gate or removal of the
+standard validation policy. See [release status](RELEASE_STATUS.md) for evidence,
+outstanding checks and the previous main rollback SHA. No unverified result is
+marked PASS. Future certified releases still require the full validation gate.
 
 ## Local usage
 

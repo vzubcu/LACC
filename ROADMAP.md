@@ -2,13 +2,15 @@
 
 **Scope:** [LACC — Lean Agent Capabilities Collection](README.md), an extensible collection of installable AI-agent skills.  
 **Current published-in-repository skill:** `lean-context-memory v3.2`.  
-**Last reviewed:** 2026-11-11. **Status:** planning; this document is not evidence that future work is implemented.
+**Last reviewed:** 2026-11-30. **Status:** planning; this document is not evidence that future work is implemented.
 
 This is the **canonical forward-looking roadmap**. `CHANGELOG.md` records shipped changes;
 historical `docs/superpowers/plans/` describe earlier implementation plans, not the current backlog.
 Version labels below are *tentative*; priorities and acceptance criteria matter more than version numbers.
 
-## UR-4/M0 — Legacy runtime inventory (develop; validation pending)
+**Current distribution:** main contains the integrated develop implementation, by explicit owner approval with acceptance pending. See [release status](docs/RELEASE_STATUS.md). Historical milestone notes below describe their earlier implementation stages, not the current branch location.
+
+## UR-4/M0 — Legacy runtime inventory (public distribution; validation pending)
 
 Reconcile PR #41 with the BF migration: all 18 legacy scripts remain present.
 12 script mappings have unverified Node alternatives, 4 tools remain gaps,
@@ -17,16 +19,16 @@ probe compares four disposable fixture cases without changing project memory.
 This is inventory and validation tooling, not proof of runtime equivalence.
 See [the UR-4 contract](docs/architecture/universal-runtime-v4.md).
 Continue M1–M5 from that contract; retain all legacy files until reviewed
-native parity and safety acceptance. No full runtime promotion implied.
+native parity and safety acceptance. No full runtime parity or certification implied.
 
-## ML-1 — Task-end Memory Reconciliation (develop implementation; host test pending)
+## ML-1 — Task-end Memory Reconciliation (available; host test pending)
 
 **Problem:** Real Rider Claude Agent usage showed that an agent can discover
 a false HOT hypothesis (incorrectly claiming no CoreService unit tests)
 but leave it uncorrected unless the user explicitly requests a memory edit.
 A source-backed memory database alone does not guarantee task-end learning.
 
-**Implemented on this feature branch for develop integration:**
+**Implemented and integrated:**
 - A read-only, bounded `task-end-review . --json` Node/Git command exposing
   pending HOT hypotheses, unchecked items, exact-text duplicate candidates
   and the existing freshness gate. No auto-promotion or memory mutation.

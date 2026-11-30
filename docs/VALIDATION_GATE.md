@@ -1,6 +1,11 @@
 # Consolidated acceptance gate: develop -> main
 
-**Status: NOT COMPLETE for current develop.** An earlier Windows agent
+**Status: NOT COMPLETE for the integrated public distribution.**
+The owner authorized a 2026-11-30 early distribution exception; see
+[release status](RELEASE_STATUS.md). This gate remains open and no native
+certification or passed full-suite result is implied. Historical evidence follows.
+
+ An earlier Windows agent
 run reported 34 Node tests passed and one optional Python-parity skip on
 the former PR #23 head. Fixes were incorporated via PR #26, and RD-1
 changes were added later. **No complete validation of current develop has

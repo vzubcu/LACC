@@ -31,7 +31,7 @@ later local test phase. Do not mark authored regression tests as executed.
 Changes may be integrated into develop before the consolidated local
 validation phase, but must remain marked **validation pending**. Promote
 `develop` to `main` only after the [validation gate](docs/DEVELOPMENT_WORKFLOW.md)
-passes and the owner approves. No hosted GitHub Actions, and no edits to
+passes and the owner approves, except for a specifically documented owner-authorized early distribution. See [release status](docs/RELEASE_STATUS.md). No hosted GitHub Actions, and no edits to
 `.github/` are part of this workflow.
 
 Run the Node runtime tests from the repository root, without Bash or Python:
