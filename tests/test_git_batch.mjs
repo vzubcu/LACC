@@ -26,3 +26,31 @@ test('ambiguous metadata or non-root checkout does not produce batch entries',()
   assert.equal(batchMetadata('.',byRev,()=>response('nested/\n')).size,0);
   assert.equal(batchMetadata('.',byRev,(_r,args)=>args[0]==='rev-parse'?response('\n'):response('100644 a 0\tother\0')).size,0);
 });
+
+test('index is queried once across revisions but history remains revision-bound',()=>{
+  const byRev=new Map([['old',new Set(['a','b'])],['new',new Set(['a','b'])]]);
+  const calls=[];
+  const data=batchMetadata('.',byRev,(_r,args)=>{
+    calls.push(args);
+    if(args[0]==='rev-parse') return response('\n');
+    const rev=args[0]==='ls-tree'?args[4]:'index';
+    return response(['a','b'].map(p=>'100644 '+rev+' 0\t'+p+'\0').join(''));
+  });
+  assert.equal(calls.filter(x=>x[0]==='ls-files').length,1);
+  assert.equal(calls.filter(x=>x[0]==='ls-tree').length,2);
+  assert.equal(data.size,4);
+  assert.deepEqual(data.get('old\0a').indexEntries,data.get('new\0a').indexEntries);
+  assert.notDeepEqual(data.get('old\0a').histEntries,data.get('new\0a').histEntries);
+});
+test('aliases across revisions cannot share batched index entries',()=>{
+  const byRev=new Map([['old',new Set(['A','b'])],['new',new Set(['a','c'])]]);
+  const calls=[];
+  const data=batchMetadata('.',byRev,(_r,args)=>{
+    calls.push(args);
+    if(args[0]==='rev-parse') return response('\n');
+    return response('');
+  });
+  assert.ok(calls.filter(x=>x[0]==='ls-files').every(x=>!x.includes('A')&&!x.includes('a')));
+  assert.equal(data.has('old\0A'),false);
+  assert.equal(data.has('new\0a'),false);
+});

@@ -36,23 +36,31 @@ export function parseBatchEntries(result, paths) {
 // literal paths are eligible. Ambiguous output returns to the existing oracle.
 export function batchMetadata(root, byRevision, runGit, guard = null) {
   const result = new Map();
-  if (![...byRevision.values()].some(paths => paths.size > 1)) return result;
+  if (new Set([...byRevision.values()].flatMap(set => [...set])).size < 2) return result;
   const prefix = runGit(root,['rev-parse','--show-prefix']);
   if (!prefix.ok || prefix.stdout.toString('utf8').replace(/\r?\n$/,'') !== '') return result;
+  // Index entries describe the current index, not the historical revision.
+  // Build a union only for eligible exact paths, and keep history revision-bound.
+  const all = [...new Set([...byRevision.values()].flatMap(set => [...set]))];
+  const eligible = new Set(all.filter(source => !/[\\\x00-\x1f\x7f]/.test(source) &&
+    !all.some(other => other !== source && (other.toLowerCase() === source.toLowerCase() ||
+      other.toLowerCase().startsWith(source.toLowerCase()+'/') ||
+      source.toLowerCase().startsWith(other.toLowerCase()+'/')))));
+  const indexEntries = new Map();
+  for (const chunk of chunkPaths([...eligible])) {
+    guard?.check();
+    if (chunk.length < 2) continue;
+    const index = parseBatchEntries(runGit(root,['ls-files','--stage','-z','--',...chunk]),chunk);
+    if (index) for (const source of chunk) indexEntries.set(source,index.get(source));
+  }
   for (const [revision, set] of byRevision) {
-    const all = [...set];
-    const paths = all.filter(source => !/[\\\x00-\x1f\x7f]/.test(source) &&
-      !all.some(other => other !== source && (other.toLowerCase() === source.toLowerCase() ||
-        other.toLowerCase().startsWith(source.toLowerCase()+'/') ||
-        source.toLowerCase().startsWith(other.toLowerCase()+'/'))));
+    const paths = [...set].filter(source => indexEntries.has(source));
     for (const chunk of chunkPaths(paths)) {
       guard?.check();
-      if (chunk.length < 2) continue;
-      const index = parseBatchEntries(runGit(root,['ls-files','--stage','-z','--',...chunk]),chunk);
       const history = parseBatchEntries(runGit(root,['ls-tree','-r','-z','--full-tree',revision,'--',...chunk]),chunk);
-      if (!index || !history) continue;
+      if (!history) continue;
       for (const source of chunk) result.set(revision+'\0'+source,{
-        indexEntries:index.get(source),histEntries:history.get(source)
+        indexEntries:indexEntries.get(source),histEntries:history.get(source)
       });
     }
   }
