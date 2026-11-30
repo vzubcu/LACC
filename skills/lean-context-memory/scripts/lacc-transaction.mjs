@@ -171,10 +171,11 @@ function recoverLocked(root, id, states) {
   return { status: 'recovered', transaction: id, files: data.files.length,
     note: 'Restored journal before-hashes. No semantic review was inferred.' };
 }
-export function transactionApply(root, { plan, snapshot, expect, reviewed } = {}) {
+export function transactionApply(root, { plan, snapshot, expect, reviewed, validateEvidence = null } = {}) {
   if (!reviewed || !HEX.test(expect ?? ''))
     throw Error('apply requires --reviewed and exact --expect');
   return locked(root, () => {
+    validateEvidence?.();
     const info = prepare(root, { plan, snapshot });
     if (info.expect !== expect) throw Error('stale preview; no changes made');
     const id = info.expect;
@@ -199,12 +200,14 @@ export function transactionApply(root, { plan, snapshot, expect, reviewed } = {}
       state.status = 'applying';
       save(root, base + '/journal.json', state);
       for (const row of state.files) {
+        validateEvidence?.();
         if (head(root) !== state.head) throw Error('Git HEAD changed during transaction');
         const next = read(root, row.source);
         if (next.digest !== row.after) throw Error('proposal changed during transaction');
         const old = read(root, base + '/before/' + row.target);
         replace(root, row.target, next.bytes, old.mode, row.before);
       }
+      validateEvidence?.();
       state.status = 'complete';
       save(root, base + '/journal.json', state);
       return { status: 'applied', transaction: id, mode: state.mode,

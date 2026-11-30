@@ -99,10 +99,10 @@
       "path": "skills/lean-context-memory/scripts/memory-maintain.py",
       "runtime": "python",
       "role": "tool",
-      "migration": "missing",
-      "node_command": null,
+      "migration": "candidate-unverified",
+      "node_command": "memory-maintain",
       "risk": "critical",
-      "contract": "Compact/revalidate preview, digest CAS, --reviewed and --apply writes"
+      "contract": "Compact/revalidate preview, digest CAS, --reviewed and --apply writes; Node candidate uses reviewed recoverable transaction and stricter Git/budget rules; parity pending"
     },
     {
       "path": "skills/lean-context-memory/scripts/memory-read.py",
