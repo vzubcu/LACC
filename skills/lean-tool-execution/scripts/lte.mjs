@@ -31,7 +31,6 @@ function main(argv) {
   else if(command==='memory inspect') result=inspectMemory(readLocalJson(process.cwd(),options.get('--contract'),8192),readLocalJson(process.cwd(),options.get('--context'),8192));
   else if(command==='metrics compare') result=compareMetrics(readLocalJson(process.cwd(),options.get('--file'),262144,30000));
   else if(command.startsWith('plan ')||command.startsWith('workflow ')||command==='run') {
-
     const root=process.cwd(),catalog=loadCatalog(root,options.get('--catalog'));
     const compiled=compilePlan(readLocalJson(root,options.get(command==='run'?'--plan':'--file'),262144,30000),catalog,readLocalJson(root,options.get('--policy')));
     if(command==='run') {if(options.has('--receipt'))verifyWorkflow(compiled,readLocalJson(root,options.get('--receipt')));result=runFixture(compiled,readLocalJson(root,options.get('--fixture'),2097152,200000),options.get('--expect'));}
