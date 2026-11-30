@@ -40,3 +40,7 @@ LTE-02 isolated validation: `node --test tests/test_lte_foundation.mjs tests/tes
 ## Deterministic offline workflows
 
 See [fixture engine contract](references/fixture-engine.md) and `tests/test_lte_engine.mjs`. Preview validates a plan against an explicit catalog and policy; run requires the exact preview digest and synthetic fixture. Eight fixed operators; no generated code. Partial/blocked runs exit 3. 27/27 isolated LTE tests passed (Linux Node 22.16.0); integrated/native gates remain open.
+
+## Optional connected-client embedding
+
+[LTE-06 adapter candidate](references/connected-client.md) accepts an explicitly authorized, already-connected client in trusted embedding code. CLI remains offline; real SDK and transport acceptance pending. No live write dispatch. 34/34 isolated LTE tests passed, including seven mock-client cases.

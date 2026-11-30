@@ -58,3 +58,5 @@ Git freshness is not semantic truth. Current verified source/tests outrank memor
 Use separate branches (no worktrees required), reviewed PRs to develop and `[skip ci]`. Do not change .github or intentionally consume hosted Actions minutes. Follow the [development workflow](docs/DEVELOPMENT_WORKFLOW.md). The 2026-11-30 early distribution exception is not a general waiver. Certified releases require same-SHA native matrix and real host responses, recorded failures/skips and owner approval. No savings claim without complete matched real-agent data and quality checks.
 
 Status vocabulary: planned; authored/implemented; locally validated (scope and SHA); pilot reported; partial; certified (all applicable gates). Record exact source SHA and environment for every validation claim.
+
+LTE-06a connected-client embedding candidate authored; mock-client validation 7/7. Standalone transport integration, SDK pinning and live acceptance remain pending. LTE-07 live write dispatch disabled by design, not implemented.

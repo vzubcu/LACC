@@ -141,3 +141,7 @@ Explicit project-local catalog import validates metadata without persistence; bo
 ## LTE-03–05 implementation
 
 [Fixture contract](../../skills/lean-tool-execution/references/fixture-engine.md): restricted schema subset, revision-bound preview, sequential bounded DAG and output allowlist/masking. 27 isolated tests passed. No live transport, hard sandbox, dynamic tool arguments, retries or general DLP. Full acceptance pending.
+
+## LTE-06a connected-client candidate
+
+[Embedding adapter](../../skills/lean-tool-execution/references/connected-client.md) uses a caller-supplied trusted connected client and independently reviewed read-only policy. Seven mock tests passed; actual SDK version/lockfile, ingress bounds, transport/auth/protocol and real host acceptance remain open. LTE-07 live writes deliberately unavailable. No standalone live CLI.

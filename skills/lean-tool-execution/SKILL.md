@@ -22,3 +22,5 @@ For synthetic fixture execution follow [fixture engine](references/fixture-engin
 LTE-05 never calls MCP tools, executes model-generated code, starts a sandbox, mutates files, accesses host sessions or installs dependencies. Never bypass host restrictions. If Node is unavailable, continue with direct authorized host tools. Do not claim measured token savings.
 
 See [runtime contract](references/execution-contract.md) and [security](references/security.md).
+
+An optional trusted application embedding adapter is described in [connected-client.md](references/connected-client.md). Do not instantiate or use it from model-generated code to bypass host permissions; actual SDK and host acceptance are pending. The CLI remains fixture-only and never authorizes or performs live writes.
