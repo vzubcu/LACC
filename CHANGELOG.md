@@ -1,5 +1,10 @@
 # Changes
 
+## UR-4 M5c — reviewed-write safety and regression candidates
+
+- Preserve POSIX permission bits independently of umask during canonical replacement and transaction rollback backup. Coordinate CAS and migration writes under the same cooperative lock; refuse existing legacy per-target locks without stealing them.
+- Add source-drift rollback, cross-topic maintenance, retrieval and accounting regression cases. Native validation and final historical archive removal remain pending.
+
 ## UR-4 M5b — isolate legacy distribution (candidate)
 
 - Move all 18 Python/Bash scripts outside the installable skill, preserving original Git blobs and modes. Verify archive and installed payload inventory; retain explicit historical tests without installing the archived scripts.

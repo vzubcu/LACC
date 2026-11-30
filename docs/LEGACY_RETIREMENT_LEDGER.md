@@ -25,3 +25,7 @@ The physical package is Node-only on the M5b candidate; the repository keeps
 the archived implementation and the test oracle for now. Final archival
 deletion is gated on reviewed evidence. Use the exact candidate SHA and
 preserve the previous public rollback SHA.
+
+## M5c write-safety and regression candidates
+
+Added source mutation after the first transaction replacement, cooperative CAS/transaction lock exclusion, mode preservation under restrictive umask, cross-topic compaction, hidden worktree drift, the legacy labeled top-five retrieval fixture, cross-pair session reuse, zero token denominators and terminal provider usage/cost cases. POSIX permission bits are explicitly restored on newly created files. All updated cooperating writers share the migration lock; older clients or noncooperating editors are not made atomic by this protocol. Full integrated and native runs remain pending. Historical test methods remain inventoried, not waived.

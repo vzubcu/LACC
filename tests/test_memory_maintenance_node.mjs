@@ -54,3 +54,34 @@ test('reviewed revalidation rejects fenced lines and uses the actual current rev
   const preview=maintain(dir,opts);const result=maintain(dir,{...opts,apply:true,expect:preview.expect});
   assert.equal(result.status,'applied');assert.ok(fs.readFileSync(file,'utf8').includes(head));assert.ok(!fs.readFileSync(file,'utf8').includes('| state: review'));
 });
+
+test('compaction preserves cross-topic discoverability and exact POSIX permissions under restrictive umask',t=>{
+  const {dir,file,fact}=fixture(t);
+  const second=path.join(dir,'memory/topics/security.md');
+  fs.writeFileSync(second,'# Security\n'+fact+'\n');
+  const originalSecond=fs.readFileSync(second);
+  if(process.platform!=='win32')fs.chmodSync(file,0o644);
+  const preview=maintain(dir,{command:'compact'});
+  assert.deepEqual(preview.files.map(x=>x.target),['memory/topics/facts.md']);
+  const previous=process.umask(0o077);
+  let applied;
+  try {applied=maintain(dir,{command:'compact',apply:true,reviewed:true,expect:preview.expect});}
+  finally {process.umask(previous);}
+  assert.equal(applied.status,'applied');
+  assert.deepEqual(fs.readFileSync(second),originalSecond);
+  assert.ok(fs.readFileSync(file,'utf8').includes(fact+'\r\n'));
+  if(process.platform!=='win32') {
+    assert.equal(fs.statSync(file).mode&0o777,0o644);
+    const backup=path.join(dir,'memory/archive/lacc-transactions',applied.transaction,'before/memory/topics/facts.md');
+    assert.equal(fs.statSync(backup).mode&0o777,0o644);
+  }
+});
+test('assume-unchanged cannot bypass reviewed revalidation',t=>{
+  const {dir,file}=fixture(t);
+  const r=spawnSync('git',['-C',dir,'update-index','--assume-unchanged','source.txt'],{encoding:'utf8',timeout:15000,windowsHide:true});
+  assert.equal(r.status,0,r.stderr);
+  fs.writeFileSync(path.join(dir,'source.txt'),'changed while hidden\n');
+  const before=fs.readFileSync(file);
+  assert.throws(()=>maintain(dir,{command:'revalidate',topic:'facts.md',lines:[4],reviewed:true}),/source/);
+  assert.deepEqual(fs.readFileSync(file),before);
+});

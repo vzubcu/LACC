@@ -186,3 +186,13 @@ test('fenced examples and inline pipes cannot bypass fact parsing',t=>{
   assert.equal(search.results.length,1);
   assert.match(search.results[0].fact,/npm test \| tee test.log/);
 });
+
+test('legacy labeled retrieval fixture remains discoverable in the top five',t=>{
+  const {dir,fact}=fixture(t),runtime={bin:process.execPath};
+  fs.writeFileSync(path.join(dir,'memory/topics/decisions.md'),'# Decisions\n'+fact('Decision OIDC session renewal follows refresh-token rotation because replay is unsafe').replace('auth.tenant.isolation','auth.oidc.rotation'));
+  fs.writeFileSync(path.join(dir,'memory/topics/lessons.md'),'# Lessons\n'+fact('Lesson event consumers require compatibility checks before payload changes').replace('auth.tenant.isolation','events.compatibility'));
+  for(const [query,topic] of [['OIDC session renewal rotation','decisions.md'],['event consumers payload compatibility','lessons.md'],['tenant isolation','architecture.md']]){
+    const result=jsonCommand(runtime,dir,'search',['--query',query,'--limit','5']);
+    assert.ok(result.results.some(row=>row.location.includes(topic)),query);
+  }
+});

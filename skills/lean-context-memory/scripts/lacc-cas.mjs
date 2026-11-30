@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { git, gitText, localPath, privateStore, LIMITS } from './lacc-core.mjs';
+import { withCanonicalWriteLock } from './lacc-transaction.mjs';
+import { writeWithMode } from './lacc-file-mode.mjs';
 
 const sha = data => createHash('sha256').update(data).digest('hex');
 const HEX = /^[a-f0-9]{64}$/;
@@ -54,13 +56,16 @@ export function canonicalPreview(root, { file, contentFile } = {}) {
   return {
     status: 'preview', ...p,
     reviewed: false,
-    note: 'Preview only. Review the proposed diff and every new/changed source fact. The expect token is invalidated by any source/proposal/HEAD change.',
+    note: 'Preview only. Review the proposed diff and every new/changed source fact. The expect token binds canonical bytes, proposal bytes and HEAD, not arbitrary application source bytes.',
   };
 }
 export function canonicalApply(root, { file, contentFile, expect, reviewed } = {}) {
   if (!reviewed || !HEX.test(expect ?? ''))
     throw Error('apply requires --reviewed and exact --expect preview token');
-  // Exclusive per-target lock. Never remove another agent's lock or auto-steal.
+  return withCanonicalWriteLock(root, () => applyLocked(root, {file,contentFile,expect}));
+}
+function applyLocked(root, {file,contentFile,expect}) {
+  // Exclusive per-target lock, nested within the shared write lock. Never steal.
   // Used before re-reading the current file and proposal, preventing competing
   // LACC writers from interleaving the compare-and-swap.
   const dest = targetPath(file);
@@ -100,7 +105,7 @@ export function canonicalApply(root, { file, contentFile, expect, reviewed } = {
     // supported filesystems. No truncation-in-place or last-writer-wins.
     const temp = localPath(root, dest + '.lacc-' + randomUUID() + '.tmp');
     try {
-      fs.writeFileSync(temp, next.bytes, { flag: 'wx', mode: before.st.mode & 0o777 });
+      writeWithMode(temp, next.bytes, before.st.mode & 0o777);
       // File digest rechecked while lock is held; non-LACC writers are not
       // locked by this protocol and require separate coordination.
       if (sha(fs.readFileSync(before.file)) !== p.before_sha256 ||
