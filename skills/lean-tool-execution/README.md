@@ -57,3 +57,5 @@ See [fixture engine contract](references/fixture-engine.md) and `tests/test_lte_
 ## SDK bridge (LTE-06b)
 
 [Explicit SDK v1/v2 bridge](references/sdk-bridge.md): trusted host authorization per request, shared pagination/call/byte/time limits, cancellation and fail-closed result handling. Nine mock bridge tests passed. Actual SDK in-memory smoke harness authored, not run; SDK must be reviewed and provisioned independently. Standalone CLI remains offline.
+
+[Enterprise foundation candidates](references/enterprise-foundation.md): persistent synthetic journal, extended schema bounds, fixture-cache library, advisory routing and regression decision. Seven isolated library tests passed; integration and native acceptance pending.

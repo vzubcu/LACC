@@ -1,5 +1,9 @@
 # Changes
 
+## LTE enterprise foundations (candidate)
+
+- Persistent synthetic replay/recovery journal, extended schema bounds, bounded session fixture cache, adaptive advice and quality-gated regression decision. Seven isolated library tests passed; integrated validation pending. No real writes or sandbox.
+
 ## LTE-06b — explicit SDK bridge and session limits (candidate)
 
 - Add optional v1/v2 request bridge with host-provided per-request approval, combined discovery/call budgets, deadline/cancellation and sealed failures. Explicit capture API and actual SDK smoke harness authored. Nine mock bridge tests passed; integrated and real SDK smoke pending.

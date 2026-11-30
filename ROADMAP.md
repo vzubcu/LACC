@@ -68,3 +68,7 @@ LTE-08a portable fixture review receipts, LTE-09a explicit memory export compati
 [Consolidated LTE acceptance ledger](docs/architecture/lte-acceptance.md). LTE-07a synthetic write-safety, LTE-08b explicit local receipt registry, LTE-09b bounded memory candidate selection and LTE-12a standalone demo/installer assertions implemented. 51 isolated tests passed. Actual SDK transport, live writes, authenticated review, real isolated code, host A/B pilot and native/release gates remain open; no stage is certified merely by implementation.
 
 LTE-06b: explicit SDK v1/v2 request bridge and discovery capture authored; nine isolated mock bridge tests passed. Actual SDK smoke harness authored, execution/pinning/transport/host acceptance remain pending. No new mandatory dependencies or live write path.
+
+## Enterprise LTE-13–22
+
+LTE-13 actual SDK execution remains gated on reviewed installed dependency. LTE-14 persistent synthetic journal, LTE-15 bounded schema constraints, LTE-18 session fixture-cache library, LTE-19 advisory routing, LTE-21 regression decision implemented candidates. Seven isolated library tests PASS. LTE-16 dynamic/conditional calls, LTE-17 parallel MCP, LTE-20 advanced privacy and LTE-22 genuine isolation remain open. No production live writes.
