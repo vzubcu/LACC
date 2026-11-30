@@ -45,7 +45,13 @@ metrics such as Recall@5, stale-fact exposure and output bytes. Measure total
 agent tokens separately using complete paired model sessions. No percentage
 for either quality or token savings is published from these synthetic cases.
 
-## Initial pilot
+## LACC-01 measurement update (planned)
+
+Before LACC-02 collect an offline baseline for 10/100/1000 facts (shared and unique sources): Git subprocesses, wall time, checked/withheld counts, output bytes and peak memory where available. Repeat identical fixtures after LACC-02/03, record OS/runtime/SHA and report failures. Bytes and latency are not tokens.
+
+For the new real-host pilot, pin the current integrated LACC candidate and native memory setting, compare no skill / native memory / LACC / LACC with context engine when available. Use paired tasks, cold and warm cohorts, independent quality checks and complete usage traces including maintenance, retries and delegated agents. Keep the historical v2.4 experiment below as historical methodology, not the current candidate. Pre-register task prompts, retrieval labels and acceptance thresholds before testing; publish aggregate sanitized data and negative outcomes, not private raw traces. Measure Recall@k, Precision@k, MRR and stale exposure separately from full-run token/cost results. A missing trace is unmeasured, not zero.
+
+## Initial pilot (historical protocol)
 
 Run three fixed tasks with five matched repetitions per task, in separate fresh sessions:
 

@@ -11,12 +11,11 @@ the former PR #23 head. Fixes were incorporated via PR #26, and RD-1
 changes were added later. **No complete validation of current develop has
 been run.** Do not advertise develop as the stable release.
 
-**Integration candidate (after PR #40, BF feature drafts):**
+**Historical integration candidate (after PR #40, BF feature drafts; not the current baseline):**
 `integration/bash-free-v4-windows-stabilization-20261113`
 includes the PR #40 source corrections and the BF-1..BF-7
 Node/installer/test work. The earlier Windows 19/19 suite report
-does **not** validate this new combined SHA. Native BF acceptance
-must use this same candidate commit across three OSes with the
+does **not** validate this new combined SHA. New native BF acceptance must use one explicitly selected current candidate commit across three OSes with the
 [BF-7 matrix](BASH_FREE_ACCEPTANCE_MATRIX.md), including Linux/macOS
 legacy shell parity. The Node installer intentionally no longer has
 a Bash prerequisite. Real generated host responses and a reviewed
@@ -127,8 +126,9 @@ locally when Git Bash is broken on Windows.
   added to agent context. Avoid `git add -f` and private file commits.
 - Handoff writes are exclusive/idempotent, read as untrusted proposals,
   and cannot automatically modify canonical memory.
-- Canonical multi-writer memory merges and transaction-based restore are
-  **not implemented**; their acceptance gates remain open.
+- Cooperative single-file CAS and journaled transaction restore are integrated;
+  noncooperating writers and atomic multi-file visibility are not guaranteed.
+  Their acceptance gates remain open.
 - Test secrets, malformed UTF-8, large files, Git index-only changes,
   `assume-unchanged`, Windows path handling and bounded output.
 
